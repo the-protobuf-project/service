@@ -141,6 +141,9 @@ type serviceView struct {
 	// Handlers are every method's handler, in proto order: the handler
 	// model's <S>Handlers fields.
 	Handlers []handlerView
+	// Errors is set when the package declares error reasons: the server's
+	// default translator then registers its Kinds() and Reasons().
+	Errors bool
 }
 
 // handlerView is one field of the handler model's <S>Handlers.
@@ -258,6 +261,7 @@ func serviceFileView(pkg *spec.Package, svc *spec.Service, servicex string, stor
 		FullName: svc.FullName,
 		Grpc:     im.use(svc.Grpc.Path, svc.Grpc.Name),
 		Domain:   svc.Domain,
+		Errors:   len(pkg.Errors) > 0,
 	}
 	rv := map[*spec.Resource]*resourceView{}
 	for _, r := range svc.Resources {

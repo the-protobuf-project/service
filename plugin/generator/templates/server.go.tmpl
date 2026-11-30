@@ -62,7 +62,8 @@ type {{ .GoName }}Server struct {
 var _ {{ .Grpc }}.{{ .GoName }}Server = (*{{ .GoName }}Server)(nil)
 
 // New{{ .GoName }}Server returns the {{ .GoName }}Server over repos running hooks
-// (nil runs none). Errors carry the ErrorInfo domain {{ quote .Domain }}
+// (nil runs none). Errors carry the ErrorInfo domain {{ quote .Domain }}{{ if .Errors }}
+// and the reasons this package declares (Kinds, Reasons) their codes,{{ end }}
 // unless servicex.WithTranslator says otherwise.
 func New{{ .GoName }}Server(repos {{ .GoName }}Repositories, hooks {{ .GoName }}Hooks, opts ...servicex.Option) *{{ .GoName }}Server {
 	if hooks == nil {
@@ -71,7 +72,7 @@ func New{{ .GoName }}Server(repos {{ .GoName }}Repositories, hooks {{ .GoName }}
 	return &{{ .GoName }}Server{
 		repos: repos,
 		hooks: hooks,
-		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator({{ quote .Domain }}).Handle(repox.ReferenceStatus)}, opts),
+		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator({{ quote .Domain }}{{ if .Errors }}, Kinds()...).Declare(Reasons()...){{ else }}){{ end }}.Handle(repox.ReferenceStatus)}, opts),
 	}
 }
 
