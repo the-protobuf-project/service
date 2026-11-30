@@ -74,7 +74,8 @@ var _ {{ .Grpc }}.{{ .GoName }}Server = (*{{ .GoName }}Server)(nil)
 // New{{ .GoName }}Server returns the {{ .GoName }}Server answering through
 // handlers and running hooks (nil runs none), or a *servicex.MissingHandlers
 // naming every RPC handlers leave unanswered. Errors carry the ErrorInfo
-// domain {{ quote .Domain }} unless servicex.WithTranslator says otherwise.
+// domain {{ quote .Domain }}{{ if .Errors }} and the reasons this package declares (Kinds,
+// Reasons) their codes,{{ end }} unless servicex.WithTranslator says otherwise.
 func New{{ .GoName }}Server(handlers {{ .GoName }}Handlers, hooks {{ .GoName }}Hooks, opts ...servicex.Option) (*{{ .GoName }}Server, error) {
 	if missing := handlers.Missing(); len(missing) > 0 {
 		return nil, &servicex.MissingHandlers{Service: {{ quote .FullName }}, Methods: missing}
@@ -85,7 +86,7 @@ func New{{ .GoName }}Server(handlers {{ .GoName }}Handlers, hooks {{ .GoName }}H
 	return &{{ .GoName }}Server{
 		handlers: handlers,
 		hooks:    hooks,
-		opts:     servicex.Apply(servicex.Options{Translator: servicex.NewTranslator({{ quote .Domain }})}, opts),
+		opts:     servicex.Apply(servicex.Options{Translator: servicex.NewTranslator({{ quote .Domain }}{{ if .Errors }}, Kinds()...).Declare(Reasons()...){{ else }}){{ end }}}, opts),
 	}, nil
 }
 
