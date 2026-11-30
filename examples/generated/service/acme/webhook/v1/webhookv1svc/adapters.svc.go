@@ -6,7 +6,7 @@
 //
 // runtime-go store adapters over package acme.webhook.v1's repositories.
 // annotations: entity.v1 v1.9.1, service.v1 dev
-// engine:      protokit v1.4.1
+// engine:      protokit v1.4.2
 //
 // service — https://github.com/the-protobuf-project/service
 
