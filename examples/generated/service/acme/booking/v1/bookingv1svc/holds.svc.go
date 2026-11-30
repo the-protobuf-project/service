@@ -88,6 +88,7 @@ var _ bookingv1.HoldsServer = (*HoldsServer)(nil)
 
 // NewHoldsServer returns the HoldsServer over repos running hooks
 // (nil runs none). Errors carry the ErrorInfo domain "booking.acme.example"
+// and the reasons this package declares (Kinds, Reasons) their codes,
 // unless servicex.WithTranslator says otherwise.
 func NewHoldsServer(repos HoldsRepositories, hooks HoldsHooks, opts ...servicex.Option) *HoldsServer {
 	if hooks == nil {
@@ -96,7 +97,7 @@ func NewHoldsServer(repos HoldsRepositories, hooks HoldsHooks, opts ...servicex.
 	return &HoldsServer{
 		repos: repos,
 		hooks: hooks,
-		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator("booking.acme.example").Handle(repox.ReferenceStatus)}, opts),
+		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator("booking.acme.example", Kinds()...).Declare(Reasons()...).Handle(repox.ReferenceStatus)}, opts),
 	}
 }
 

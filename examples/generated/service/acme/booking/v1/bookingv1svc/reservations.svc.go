@@ -89,6 +89,7 @@ var _ bookingv1.ReservationsServer = (*ReservationsServer)(nil)
 
 // NewReservationsServer returns the ReservationsServer over repos running hooks
 // (nil runs none). Errors carry the ErrorInfo domain "booking.acme.example"
+// and the reasons this package declares (Kinds, Reasons) their codes,
 // unless servicex.WithTranslator says otherwise.
 func NewReservationsServer(repos ReservationsRepositories, hooks ReservationsHooks, opts ...servicex.Option) *ReservationsServer {
 	if hooks == nil {
@@ -97,7 +98,7 @@ func NewReservationsServer(repos ReservationsRepositories, hooks ReservationsHoo
 	return &ReservationsServer{
 		repos: repos,
 		hooks: hooks,
-		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator("booking.acme.example").Handle(repox.ReferenceStatus)}, opts),
+		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator("booking.acme.example", Kinds()...).Declare(Reasons()...).Handle(repox.ReferenceStatus)}, opts),
 	}
 }
 
