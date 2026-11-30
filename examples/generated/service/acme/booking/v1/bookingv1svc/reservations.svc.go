@@ -5,8 +5,8 @@
 // source: acme/booking/v1/booking.proto
 //
 // AIP standard-method server for acme.booking.v1.Reservations.
-// annotations: entity.v1 v1.8.0, service.v1 dev
-// engine:      protokit v1.4.0
+// annotations: entity.v1 v1.9.1, service.v1 dev
+// engine:      protokit v1.4.1
 //
 // service — https://github.com/the-protobuf-project/service
 
@@ -89,6 +89,7 @@ var _ bookingv1.ReservationsServer = (*ReservationsServer)(nil)
 
 // NewReservationsServer returns the ReservationsServer over repos running hooks
 // (nil runs none). Errors carry the ErrorInfo domain "booking.acme.example"
+// and the reasons this package declares (Kinds, Reasons) their codes,
 // unless servicex.WithTranslator says otherwise.
 func NewReservationsServer(repos ReservationsRepositories, hooks ReservationsHooks, opts ...servicex.Option) *ReservationsServer {
 	if hooks == nil {
@@ -97,7 +98,7 @@ func NewReservationsServer(repos ReservationsRepositories, hooks ReservationsHoo
 	return &ReservationsServer{
 		repos: repos,
 		hooks: hooks,
-		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator("booking.acme.example").Handle(repox.ReferenceStatus)}, opts),
+		opts:  servicex.Apply(servicex.Options{Translator: servicex.NewTranslator("booking.acme.example", Kinds()...).Declare(Reasons()...).Handle(repox.ReferenceStatus)}, opts),
 	}
 }
 

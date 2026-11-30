@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -75,6 +76,26 @@ func TestErrorReasons(t *testing.T) {
 	if !bookingv1svc.Retryable(bookingv1svc.ReasonEngineBusy) || bookingv1svc.Retryable(bookingv1svc.ReasonHoldNotActive) {
 		t.Error("Retryable disagrees with the proto")
 	}
+}
+
+// TestServerTranslatesDeclaredReasons checks that a generated server renders
+// its package's declared reasons with their codes by default: a logic error
+// wrapping ErrEngineBusy is RESOURCE_EXHAUSTED ENGINE_BUSY without the caller
+// passing servicex.WithTranslator.
+func TestServerTranslatesDeclaredReasons(t *testing.T) {
+	srv := bookingv1svc.NewHoldsServer(bookingv1svc.HoldsRepositories{}, nil).WithLogic(busyHolds{})
+	_, err := srv.ReleaseHold(context.Background(), &bookingv1.ReleaseHoldRequest{Name: "organizationalUnits/o/holds/h"})
+	st := wantStatus(t, err, codes.ResourceExhausted, bookingv1svc.ReasonEngineBusy)
+	if domainOf(st) != "booking.acme.example" {
+		t.Errorf("domain %q", domainOf(st))
+	}
+}
+
+// busyHolds is a HoldsLogic whose engine is always busy.
+type busyHolds struct{}
+
+func (busyHolds) ReleaseHold(context.Context, *bookingv1.ReleaseHoldRequest) (*bookingv1.Hold, error) {
+	return nil, fmt.Errorf("release: %w", bookingv1svc.ErrEngineBusy)
 }
 
 // TestDispatcher runs runtime-go's webhook dispatcher end to end over the
