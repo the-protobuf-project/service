@@ -22,9 +22,7 @@ permissions:
 env:
   STORE_VERSION: v1.9.1
   BUF_VERSION: 1.72.0
-  # feat/events-watch carries events.Watch (runtime-go#132), which the
-  # generated <Resource>Watch needs. Set back to main once that PR merges.
-  RUNTIME_GO_REF: feat/events-watch
+  RUNTIME_GO_REF: main
 
 jobs:
   test:
