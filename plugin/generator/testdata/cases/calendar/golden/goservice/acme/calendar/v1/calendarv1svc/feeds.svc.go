@@ -66,6 +66,20 @@ func EventFeed(repo calendaracmeexample.EventRepository) events.Feed {
 	return events.NewFeed(EventFeedSpec(repo))
 }
 
+// EventWatch pushes the name of every Event this process
+// writes to its subscribers, and re-reads each through repo: the in-process
+// change stream of a server-streaming Watch over calendars/*/events/*.
+// Register it on the connection the repositories are built from (the app
+// shell's Connection.Observe). It hears only this process's writes; see
+// events.Watch.
+func EventWatch(repo calendaracmeexample.EventRepository) *events.Watch[*calendarv1.Event] {
+	return events.NewWatch(events.WatchSpec[*calendarv1.Event]{
+		Pattern:  "calendars/*/events/*",
+		Get:      repo.Get,
+		NotFound: repox.IsNotFound,
+	})
+}
+
 // EventTypes are every event type this package's feeds send, for a
 // subscription to be checked against.
 func EventTypes() []string {

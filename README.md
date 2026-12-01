@@ -516,7 +516,7 @@ handler model's `<service>.svc.go` holds `<S>Handlers` in place of
 |---|---|
 | `<service>.svc.go` | `<S>Server` implementing the gRPC server interface; `<S>Repositories` (the store repositories it persists through); `<S>Hooks` and `Nop<S>Hooks`. |
 | `register.svc.go` | `Servers` and `RegisterAll(Servers) []grpc.Option` (runtime-go): every server on gRPC, its grpc-gateway handlers and its `Serve<S>MCP`; `RegisterGRPC` for a standalone server. |
-| `feeds.svc.go` | For resources with `(service.v1.event)`: CloudEvents type constants, `<R>EventType`, `<R>StateEventType`, `<R>FeedSpec(repo) events.FeedSpec[*R]`, `<R>Feed`, `EventTypes()`. |
+| `feeds.svc.go` | For resources with `(service.v1.event)`: CloudEvents type constants, `<R>EventType`, `<R>StateEventType`, `<R>FeedSpec(repo) events.FeedSpec[*R]`, `<R>Feed`, `<R>Watch(repo) *events.Watch[*R]` (see [Change feeds](#change-feeds)), `EventTypes()`. |
 | `errors.svc.go`, `errors.svc.md` | For enums with `(service.v1.error_domain)`: `ErrorDomain`, `Reason…` constants, sentinels, `Kinds()`, `Reasons()`, `NewTranslator()`, `Retryable()`, a `New<Reason>` constructor per reason; and the Markdown table for your error reference, between `protoc-gen-service:errors` markers. |
 | `adapters.svc.go` | For resources with `(service.v1.adapter)`: `EventStore` (runtime-go `events.Store`) over webhook, delivery and feed cursor repositories; `IdempotencyStore` (`idempotency.Store`) over an idempotency key repository. |
 
@@ -616,6 +616,80 @@ translated status. A custom method with no
 `Logic` (and no override) stops the assembly at startup with the list of what
 is missing; the generated `cmd/<name>` is a skeleton and opts out with
 `Provision{Unimplemented: true}`, serving those as UNIMPLEMENTED.
+
+### Change feeds
+
+A resource with `(service.v1.event)` is read two ways from `feeds.svc.go`:
+
+- **Webhooks, across replicas.** `<R>Feed(repo)` is an `events.Feed` for
+  runtime-go's dispatcher, which reads the records themselves ordered by
+  `update_time` from a stored cursor and needs an `events.Store` (the
+  `(service.v1.adapter)` records). The app shell runs it under `[webhooks]`.
+- **An in-process change stream.** `<R>Watch(repo)` is an `events.Watch`: a
+  `repox.ChangeObserver` that hears the name of every `<R>` a repository or
+  Batch on the connection commits, filters it by the resource's pattern
+  (`calendars/*/events/*`) and pushes it to bounded per-subscriber queues. It
+  needs no store. It is the business logic of a server-streaming Watch RPC.
+
+```go
+func provision(d *server.Deps) (server.Provision, error) {
+	watch := calendarv1svc.EventWatch(d.Repos.Calendar.Events)
+	d.Conn.Observe(watch) // hears every write through d.Repos
+	return server.Provision{Logic: server.Logic{Activity: activity{events: d.Repos.Calendar.Events, watch: watch}}}, nil
+}
+
+func (a activity) WatchCalendar(req *activityv1.WatchCalendarRequest, stream grpc.ServerStreamingServer[activityv1.WatchCalendarResponse]) error {
+	ctx := stream.Context()
+	names, overflowed, cancel := a.watch.Subscribe(ctx) // 1. subscribe
+	defer cancel()
+	if err := a.snapshot(ctx, req.GetCalendar(), stream); err != nil { // 2. then the snapshot
+		return err
+	}
+	for name := range names { // 3. then every change, until the client hangs up
+		if overflowed() { // names were dropped: the client resubscribes
+			return status.Error(codes.Unavailable, "the watch fell behind; subscribe again")
+		}
+		if !strings.HasPrefix(name, req.GetCalendar()+"/") { // the watch hears every calendar
+			continue
+		}
+		u, err := a.watch.Read(ctx, name) // re-read: what is stored, u.Deleted for a delete
+		if err != nil {
+			return err
+		}
+		if err := stream.Send(toResponse(u)); err != nil {
+			return err
+		}
+	}
+	return ctx.Err()
+}
+```
+
+The pattern is snapshot, then changes:
+
+1. **Subscribe first**, then read the snapshot. A write that commits while the
+   snapshot is read is delivered too, at worst twice; the other order could
+   miss it.
+2. **Re-read every name** with `Read`. A name is reported after a commit
+   whether or not it succeeded, so the stream sends what is stored and is
+   never told about a write that did not land. A soft delete reads as
+   `Deleted` with the record, a hard delete or purge as `Deleted` without one.
+   A repeat is the same record again; compare etags to drop it.
+3. **Check `overflowed()` after each receive.** A full queue drops names rather
+   than block the writer, and `overflowed()` reports that once. End the
+   stream then: the client subscribes again and replaces what it holds with
+   the new snapshot. (Resending the snapshot on the open stream works only if
+   the client knows it replaces its state: a list of live records cannot tell
+   it about a delete it missed.)
+
+**A Watch is single-process.** It hears only the writes made through this
+process's connection: not another replica's, and not SQL run beside the
+repositories. Behind a load balancer with several replicas, a client
+subscribed to one replica does not see writes that land on another. Until
+runtime-go has a poll-based catch-up over `update_time`, run a service that
+streams changes as one replica, or use the webhook feed, which reads the
+records and has no such limit. `examples/integration/watch_test.go` serves
+`WatchCalendar` this way end to end. The Rust target generates the feeds but
+no watch.
 
 ## Rust
 

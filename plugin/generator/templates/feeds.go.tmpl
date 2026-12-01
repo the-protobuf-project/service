@@ -71,6 +71,20 @@ func {{ .GoName }}FeedSpec(repo {{ .Repo }}) events.FeedSpec[*{{ .PB }}] {
 func {{ .GoName }}Feed(repo {{ .Repo }}) events.Feed {
 	return events.NewFeed({{ .GoName }}FeedSpec(repo))
 }
+
+// {{ .GoName }}Watch pushes the name of every {{ .GoName }} this process
+// writes to its subscribers, and re-reads each through repo: the in-process
+// change stream of a server-streaming Watch over {{ .Names }}.
+// Register it on the connection the repositories are built from (the app
+// shell's Connection.Observe). It hears only this process's writes; see
+// events.Watch.
+func {{ .GoName }}Watch(repo {{ .Repo }}) *events.Watch[*{{ .PB }}] {
+	return events.NewWatch(events.WatchSpec[*{{ .PB }}]{
+		Pattern:  {{ quote .Names }},
+		Get:      repo.Get,
+		NotFound: repox.IsNotFound,
+	})
+}
 {{ end }}
 // EventTypes are every event type this package's feeds send, for a
 // subscription to be checked against.

@@ -75,6 +75,20 @@ func HoldFeed(repo booking.HoldRepository) events.Feed {
 	return events.NewFeed(HoldFeedSpec(repo))
 }
 
+// HoldWatch pushes the name of every Hold this process
+// writes to its subscribers, and re-reads each through repo: the in-process
+// change stream of a server-streaming Watch over organizationalUnits/*/holds/*.
+// Register it on the connection the repositories are built from (the app
+// shell's Connection.Observe). It hears only this process's writes; see
+// events.Watch.
+func HoldWatch(repo booking.HoldRepository) *events.Watch[*bookingv1.Hold] {
+	return events.NewWatch(events.WatchSpec[*bookingv1.Hold]{
+		Pattern:  "organizationalUnits/*/holds/*",
+		Get:      repo.Get,
+		NotFound: repox.IsNotFound,
+	})
+}
+
 // The CloudEvents types of Reservation's changes.
 const (
 	ReservationCreatedEvent = "acme.booking.v1.reservation.created"
@@ -117,6 +131,20 @@ func ReservationFeedSpec(repo booking.ReservationRepository) events.FeedSpec[*bo
 // ReservationFeed is ReservationFeedSpec as an events.Feed.
 func ReservationFeed(repo booking.ReservationRepository) events.Feed {
 	return events.NewFeed(ReservationFeedSpec(repo))
+}
+
+// ReservationWatch pushes the name of every Reservation this process
+// writes to its subscribers, and re-reads each through repo: the in-process
+// change stream of a server-streaming Watch over organizationalUnits/*/reservations/*.
+// Register it on the connection the repositories are built from (the app
+// shell's Connection.Observe). It hears only this process's writes; see
+// events.Watch.
+func ReservationWatch(repo booking.ReservationRepository) *events.Watch[*bookingv1.Reservation] {
+	return events.NewWatch(events.WatchSpec[*bookingv1.Reservation]{
+		Pattern:  "organizationalUnits/*/reservations/*",
+		Get:      repo.Get,
+		NotFound: repox.IsNotFound,
+	})
 }
 
 // EventTypes are every event type this package's feeds send, for a
