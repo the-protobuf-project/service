@@ -30,6 +30,7 @@ type feedView struct {
 	ID         string
 	Mask       string // Go literal
 	Wildcard   string // List's parent, "" for a top-level resource
+	Names      string // the names a Watch hears, "organizationalUnits/*/holds/*"
 	Lifecycle  []spec.Lifecycle
 	States     []typesState
 	StateEnum  string
@@ -72,6 +73,11 @@ func feedsFileView(pkg *spec.Package) (*feedsFile, error) {
 			}
 			fv.Wildcard = strings.Join(parts, "/")
 		}
+		var names []string
+		for _, c := range r.Collections() {
+			names = append(names, c, "*")
+		}
+		fv.Names = strings.Join(names, "/")
 		for _, fd := range r.Message.Fields {
 			switch fd.Desc.Name() {
 			case "create_time":
