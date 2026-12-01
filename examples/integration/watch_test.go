@@ -11,7 +11,9 @@ import (
 	"testing"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -28,7 +30,9 @@ import (
 
 // watchLogic serves WatchCalendar from the generated in-process watch
 // (calendarv1svc.EventWatch): subscribe, then send the snapshot, then every
-// change as it lands, until the client hangs up.
+// change as it lands, until the client hangs up. A stream that fell behind
+// ends UNAVAILABLE; the client subscribes again and replaces what it holds
+// with the new snapshot.
 type watchLogic struct {
 	logic
 	events calendar.EventRepository
@@ -43,11 +47,8 @@ func (l watchLogic) WatchCalendar(req *activityv1.WatchCalendarRequest, stream g
 		return err
 	}
 	for name := range names {
-		if overflowed() { // the queue dropped names: send the snapshot again
-			if err := l.snapshot(ctx, req.GetCalendar(), stream); err != nil {
-				return err
-			}
-			continue
+		if overflowed() { // names were dropped: the client resubscribes and replaces its state
+			return status.Error(codes.Unavailable, "the watch fell behind; subscribe again")
 		}
 		if !strings.HasPrefix(name, req.GetCalendar()+"/") {
 			continue

@@ -646,10 +646,10 @@ func (a activity) WatchCalendar(req *activityv1.WatchCalendarRequest, stream grp
 		return err
 	}
 	for name := range names { // 3. then every change, until the client hangs up
-		if overflowed() {
-			if err := a.snapshot(ctx, req.GetCalendar(), stream); err != nil {
-				return err
-			}
+		if overflowed() { // names were dropped: the client resubscribes
+			return status.Error(codes.Unavailable, "the watch fell behind; subscribe again")
+		}
+		if !strings.HasPrefix(name, req.GetCalendar()+"/") { // the watch hears every calendar
 			continue
 		}
 		u, err := a.watch.Read(ctx, name) // re-read: what is stored, u.Deleted for a delete
@@ -675,8 +675,11 @@ The pattern is snapshot, then changes:
    `Deleted` with the record, a hard delete or purge as `Deleted` without one.
    A repeat is the same record again; compare etags to drop it.
 3. **Check `overflowed()` after each receive.** A full queue drops names rather
-   than block the writer, and `overflowed()` reports that once: send the
-   snapshot again, or end the stream and let the client resubscribe.
+   than block the writer, and `overflowed()` reports that once. End the
+   stream then: the client subscribes again and replaces what it holds with
+   the new snapshot. (Resending the snapshot on the open stream works only if
+   the client knows it replaces its state: a list of live records cannot tell
+   it about a delete it missed.)
 
 **A Watch is single-process.** It hears only the writes made through this
 process's connection: not another replica's, and not SQL run beside the
