@@ -72,6 +72,6 @@ updates:
       - 'dependencies'
       - 'ci'
     groups:
-      actions:
+      actions-minor-and-patch:
         patterns: ['*']
         update-types: ['minor', 'patch']
