@@ -6,7 +6,7 @@
 //
 // AIP standard-method server for acme.calendar.v1.Events.
 // annotations: entity.v1 v1.9.1, service.v1 dev
-// engine:      protokit v1.4.2
+// engine:      protokit v1.4.3
 //
 // service — https://github.com/the-protobuf-project/service
 

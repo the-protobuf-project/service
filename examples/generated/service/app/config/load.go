@@ -6,7 +6,7 @@
 //
 // Application shell of acme: loading the release defaults, the development profile and the environment.
 // annotations: entity.v1 v1.9.1, service.v1 dev
-// engine:      protokit v1.4.2
+// engine:      protokit v1.4.3
 //
 // service — https://github.com/the-protobuf-project/service
 
