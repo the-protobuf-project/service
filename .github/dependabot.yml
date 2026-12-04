@@ -45,20 +45,9 @@ updates:
   # gorm, grpc-gateway — would never be updated. It is also the only module here
   # that depends on runtime-go, which is untagged: expect pseudo-version bumps
   # rather than releases.
-  - package-ecosystem: 'gomod'
-    directory: '/examples'
-    schedule:
-      interval: 'weekly'
-      day: 'monday'
-    open-pull-requests-limit: 5
-    labels:
-      - 'dependencies'
-      - 'go'
-      - 'examples'
-    groups:
-      examples-minor-and-patch:
-        patterns: ['*']
-        update-types: ['minor', 'patch']
+  # examples/ is not listed: its go.mod replaces this module with ../ and
+  # resolves runtime-go through CI's sibling checkout, which Dependabot cannot
+  # reproduce, so every update run for it fails. Bump it by hand with the root.
 
   - package-ecosystem: 'cargo'
     directories:
