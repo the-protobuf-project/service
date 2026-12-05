@@ -5,7 +5,7 @@
 // source: acme/booking/v1/booking.proto
 //
 // Error reasons of package acme.booking.v1 (AIP-193).
-// annotations: entity.v1 v1.9.1, service.v1 dev
+// annotations: entity.v1 v1.10.1, service.v1 dev
 // engine:      protokit v1.4.3
 //
 // service — https://github.com/the-protobuf-project/service

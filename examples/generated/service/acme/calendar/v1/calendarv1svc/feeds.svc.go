@@ -5,7 +5,7 @@
 // source: acme/calendar/v1/calendar.proto
 //
 // Change feeds of package acme.calendar.v1's resources, for runtime-go/events.
-// annotations: entity.v1 v1.9.1, service.v1 dev
+// annotations: entity.v1 v1.10.1, service.v1 dev
 // engine:      protokit v1.4.3
 //
 // service — https://github.com/the-protobuf-project/service
