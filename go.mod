@@ -19,7 +19,7 @@ module github.com/the-protobuf-project/service
 go 1.26.5
 
 require (
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
 	buf.build/gen/go/the-protobuf-project/service/protocolbuffers/go v1.36.12-20261205105025-fd8222cd6991.2
 	github.com/the-protobuf-project/protokit v1.4.3
 	github.com/the-protobuf-project/store v1.10.1
