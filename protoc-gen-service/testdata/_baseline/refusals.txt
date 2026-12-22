@@ -1,0 +1,104 @@
+Inputs the old plugin (origin/main f7f270e) cannot run, with the exact text protoc prints.
+Run as: protoc ... --plugin=protoc-gen-service=BIN --service_opt=PARAMS --service_out=DIR FILE.proto
+protokit "warning:" lines (printed before some errors) are left out; they are warnings.
+Paths of the working directory are written $PROBE. Exit status and files written follow each text.
+
+== Editions are refused by protoc, not by the plugin: it never says it supports them
+Both generators (lang=go and lang=rust) answer without FEATURE_SUPPORTS_EDITIONS, and
+the response has no supported_edition range, so protoc refuses any file written with
+"edition = ...". The text is identical for 2023 and 2024.
+input:  edition = "2023"; (inputs: _baseline/refusals/ed2023/e.proto) and edition = "2024"; (ed2024/e.proto)
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository   (lang=go); lang=rust (lang=rust)
+e.proto: is an editions file, but code generator protoc-gen-service hasn't been updated to support editions yet.  Please ask the owner of this code generator to add support or switch back to proto2/proto3.
+
+See https://protobuf.dev/editions/overview/ for more information.--service_out: 
+[exit 1, files written: 0]
+
+== cache=true without store=true (go and rust)
+input:  any file
+params: go_module=...,repository_module=...,cache=true  /  lang=rust,cache=true
+--service_out: service: cache=true requires store=true: the generated cache wiring wraps protoc-gen-store's repositories, which only store=true servers persist through; a handler-model server (the default) reads through whatever its handlers call, so cache there, or add store=true
+[exit 1, files written: 0]
+
+== lang other than go or rust
+input:  any file
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,lang=c
+--service_out: service: unsupported lang "c" (use go or rust)
+[exit 1, files written: 0]
+
+== app=NAME with lang=go and without store=true
+input:  any file
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,app=acme
+--service_out: service: app=acme needs store=true for Go: the Go application shell opens the database and builds every server over protoc-gen-store's repositories; add store=true, or build the handler-model servers (New<S>Server over <S>Handlers) into a process of your own
+[exit 1, files written: 0]
+
+== store=true without repository_module (go)
+input:  any file
+params: go_module=example.com/gen/service,store=true
+--service_out: service: the repository_module opt is required: the Go import path of protoc-gen-store's repository output (its go_module opt, e.g. repository_module=github.com/me/gen/repository); store=true servers persist through the repositories under it
+[exit 1, files written: 0]
+
+== no go_module (go)
+input:  any file
+params: (empty)
+--service_out: service: the go_module opt is required: the Go import path of this plugin's out directory (e.g. go_module=github.com/me/gen/service), which the generated servers import servicex by
+[exit 1, files written: 0]
+
+== unknown parameter
+input:  any file
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,bogus=1
+--service_out: no such flag -bogus
+[exit 1, files written: 0]
+
+== rust_database not postgres, mysql, sqlite or d1
+input:  any file
+params: lang=rust,store=true,rust_database=oracle
+--service_out: service: rust_database=oracle: want postgres, mysql, sqlite or d1
+[exit 1, files written: 0]
+
+== config file that does not exist
+input:  any file
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,config=nosuch.yaml
+--service_out: service: read config nosuch.yaml: open nosuch.yaml: no such file or directory
+[exit 1, files written: 0]
+
+== Go output for a file with no go_package (and no M mapping)
+input:  purge.proto without its option go_package
+params: go_module=...,repository_module=...
+--service_out: unable to determine Go import path for "purge.proto"
+
+Please specify either:
+	• a "go_package" option in the .proto source file, or
+	• a "M" argument on the command line.
+
+See https://protobuf.dev/reference/go/go-generated#package for more information.
+
+[exit 1, files written: 0]
+(lang=rust accepts the same file: it synthesises the mapping, exit 0.)
+
+== two imports named idempotency (Go, store=true, app=acme, the layout gives the schema the leaf name)
+input:  examples idempotency.proto; layout: datasources acme.** -> schema {leaf}
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,store=true,config=LAYOUT,app=acme
+--service_out: service: acme/idempotency/v1/idempotencyv1svc/adapters.svc.go would import two packages both named idempotency (example.com/gen/repository/acme/idempotency and github.com/the-protobuf-project/runtime-go/grpc/idempotency), which only an import alias could resolve, and generated code never aliases. Give one of them another name: a datasources: rule naming the repository schema, or a bindings: template naming the gRPC, gateway or MCP package
+[exit 1, files written: 0]
+
+== strict= naming an error rule (see strict.txt)
+input:  strict/ref
+params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,store=true,strict=ref:error
+--service_out: protokit: strict: 1 schema problem(s):
+  - [ref] table "things" column "owner" references unknown model "Owner" (no table built in this run or discoverable from its imports and reference images matches "nowhere.example/Owner"); kept as a soft FK (scalar column + index, no relation)
+[exit 1, files written: 0]
+
+== The three cases of the old test plugin/generator/testdata/errors (copied to _errors/NAME/, text in _errors/NAME/error)
+-- bad_code
+--service_out: service: bad.v1.ERROR_REASON_ODD: code "TEAPOT" is not a google.rpc.Code name (OK is not an error); use one such as "FAILED_PRECONDITION"
+protoc exit=1
+-- no_domain
+--service_out: service: bad.v1.ErrorReason: (service.v1.error_domain) needs a domain, the ErrorInfo domain its reasons are returned in (AIP-193), e.g. "example.com"
+protoc exit=1
+-- partial_mask_field
+--service_out: service: bad.v1.FeedCursor: (service.v1.adapter).fields maps position to "nowhere", which the message does not have
+protoc exit=1
+
+== Not refused (checked): a file with no service and no resource (exit 0, no files written, lang=go and lang=rust);
+   lang=rust for a file with no go_package; an unknown strict= value (see strict.txt).

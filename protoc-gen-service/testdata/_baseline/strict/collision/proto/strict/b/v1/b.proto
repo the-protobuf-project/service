@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package strict.b.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+option go_package = "example.com/strict/strict/b/v1;strictv1";
+
+// Things serves things.
+service Things {
+  // Gets a thing.
+  rpc GetThing(GetThingRequest) returns (Thing);
+}
+
+// A thing.
+message Thing {
+  option (google.api.resource) = {
+    type: "b.strict.example/Thing"
+    pattern: "things/{thing}"
+    singular: "thing"
+    plural: "things"
+  };
+  // A state.
+  enum State {
+    // Unset.
+    STATE_UNSPECIFIED = 0;
+    // On.
+    STATE_ON = 1;
+  }
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The state.
+  State state = 2;
+}
+
+// Request for GetThing.
+message GetThingRequest {
+  // The thing.
+  string name = 1 [(google.api.resource_reference).type = "b.strict.example/Thing"];
+}

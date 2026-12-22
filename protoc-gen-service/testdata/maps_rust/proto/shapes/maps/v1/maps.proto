@@ -1,0 +1,159 @@
+// maps: scalar, message and enum values, and a map in a request.
+
+syntax = "proto3";
+
+package shapes.maps.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/maps/v1;mapsv1";
+
+// Widgets serves widgets.
+service Widgets {
+  option (google.api.default_host) = "maps.shapes.example";
+
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget) {
+    option (google.api.http) = {get: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists widgets.
+  rpc ListWidgets(ListWidgetsRequest) returns (ListWidgetsResponse) {
+    option (google.api.http) = {get: "/v1/widgets"};
+  }
+
+  // Creates a widget.
+  rpc CreateWidget(CreateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      post: "/v1/widgets"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,widget_id";
+  }
+
+  // Updates a widget.
+  rpc UpdateWidget(UpdateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      patch: "/v1/{widget.name=widgets/*}"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,update_mask";
+  }
+
+  // Deletes a widget.
+  rpc DeleteWidget(DeleteWidgetRequest) returns (Widget) {
+    option (google.api.http) = {delete: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A widget.
+message Widget {
+  option (google.api.resource) = {
+    type: "maps.shapes.example/Widget"
+    pattern: "widgets/{widget}"
+    singular: "widget"
+    plural: "widgets"
+  };
+
+  // A kind.
+  enum Kind {
+    // Unset.
+    KIND_UNSPECIFIED = 0;
+    // A.
+    KIND_A = 1;
+  }
+
+  // A part.
+  message Part {
+    // Its count.
+    int32 count = 1;
+  }
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Labels.
+  map<string, string> labels = 10;
+  // Parts by name.
+  map<string, Part> parts = 11;
+  // Kinds by number.
+  map<int32, Kind> kinds = 12;
+  // Flags by id.
+  map<int64, bool> flags = 13;
+  // Blobs by key.
+  map<string, bytes> blobs = 14;
+}
+
+// Request for GetWidget.
+message GetWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "maps.shapes.example/Widget"
+  ];
+}
+
+// Request for ListWidgets.
+message ListWidgetsRequest {
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted widgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListWidgets.
+message ListWidgetsResponse {
+  // The page.
+  repeated Widget widgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateWidget.
+message CreateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string widget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateWidget.
+message UpdateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteWidget.
+message DeleteWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "maps.shapes.example/Widget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

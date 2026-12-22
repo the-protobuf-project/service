@@ -1,0 +1,79 @@
+PROVENANCE of testdata/ (the baseline of the old protoc-gen-service)
+
+Old plugin: origin/main f7f270e7178e9c596e41f18ac13028384be76d8f
+  ("chore(deps): bump buf.build/gen/go/the-protobuf-project/service/protocolbuffers/go (#40)"),
+  protokit v1.4.3, store v1.10.1. Built from a pristine export of that commit
+  (no .git), which is "ORIG" below. It reports itself as "protoc-gen-service dev".
+Tools: libprotoc 37.0 (headers say "protoc v7.37.0"), buf 1.76.0, go1.27.5 darwin/arm64,
+  rustfmt 1.11.0, cargo 1.100.1, kiln 0.4.0 (only to check that the cases compile).
+Includes: google/api and buf/validate for protoc come from
+  buf export buf.build/googleapis/googleapis:c17df5b2beca46928cc87d5656bd5343
+  buf export buf.build/bufbuild/protovalidate:511051f7f4374c3ca873b53ae68a9288
+  (the commits of buf.lock). service/v1 comes from ORIG/protobuf (the capture) or, in
+  diff-baseline.sh without SERVICE_PROTO, from the proto/service link of each case.
+
+1. The old binary
+   cd ORIG && go build -o OLD/protoc-gen-service ./plugin/cmd/protoc-gen-service
+
+2. golden/ of each case: the raw output of the old binary under protoc, header included.
+   PROTO_INCLUDE=OLD/include SERVICE_PROTO=ORIG/protobuf WORK=OLD/work GOLDEN_FROM=capture \
+     scripts/diff-baseline.sh OLD/protoc-gen-service [CASE...]
+   which runs, in protoc-gen-service/, for each case:
+     protoc -I STAGE/proto [-I CASE/imports] -I OLD/include --plugin=protoc-gen-service=BIN \
+       --service_opt="$(head -n 1 CASE/params)" --service_out=OUT  <every .proto of STAGE/proto>
+   STAGE/proto is a dereferenced copy of CASE/proto. diff-baseline.sh without GOLDEN_FROM
+   compares instead; it ignores the leading header comment block only.
+
+3. Case names and what they are
+   booking cache calendar directory handlers-activity handlers-calendar handlers-directory
+   handlers-purge idempotency purge webhook   plugin/generator/testdata/cases/NAME. Their
+     inputs are copied: the "source" cases from ORIG/examples/proto/acme/X/v1, the others
+     from the case directory; cache/imports/cache/v1 is in cache/proto/cache because
+     kiln plugin test generates every file in proto/. Params: testSettings of
+     golden_test.go (go_module=example.com/gen/service, repository_module=
+     example.com/gen/repository, package_suffix=svc) + the case's "opts" file +
+     MFILE=example.com/test/gen for each file of the case itself (protokit's golden
+     BuildRequest passes that mapping, which is why the committed goldens import
+     "example.com/test/gen"). Result: equal to the committed goldens, see 5.
+   examples_go examples_rust examples_rust_store   buf.gen.example.yaml's options and the
+     options of TestRustExamples (lang=rust,app=acme) and TestRustStoreExamples
+     (lang=rust,app=acme,store=true,cache=true,rust_database=sqlite). examples_go has
+     layout.yaml beside it (config=testdata/examples_go/layout.yaml, run from protoc-gen-service/).
+   rustgen_streaming   plugin/rustgen/testdata/streaming, lang=rust.
+   proto2 oneofs maps wellknown nested nested_resource options_all streaming
+     new, written for this baseline. Each has NAME (handler model), NAME_store
+     (store=true) and NAME_rust (lang=rust). They have no M mapping: go_package is set.
+   _imports/resource_import[_store|_rust]   a resource (tenancy.v1.Tenant) reached through
+     imports/tenancy/v1/tenant.proto, which is importable but not generated. Not a kiln case:
+     kiln plugin test cannot do that, see KILN GAPS. diff-baseline.sh runs it.
+   _errors/NAME  the three cases of plugin/generator/testdata/errors; error holds the
+     text and exit status. Made with:
+       protoc -I STAGE/proto -I OLD/include --plugin=protoc-gen-service=BIN \
+         --service_opt=<params> --service_out=OUT bad.proto service/v1/... (all files)  2>&1; echo protoc exit=$?
+   Directories that start with "_" are not cases. No edition case exists on purpose.
+
+4. _baseline/
+   refusals.txt   inputs the old plugin cannot run; refusals/ has the two edition files.
+   strict.txt, strict.sh, strict/   what strict= does (PROTO_INCLUDE=... strict.sh BIN).
+   naming.json    naming/ (Go, own go.mod, protokit v1.4.3): for every identifier of every
+     proto under testdata (cases, _imports, _errors, strict inputs, with service.v1 and the
+     imports): the output of naming.SnakeCase, PascalGo, Pluralize, CamelFirst and
+     GoPackage. Pluralize also gets SnakeCase of every identifier. Redo:
+       cd _baseline/naming && GOFLAGS=-mod=mod go build -o naming . && \
+       ./naming -I CASE/proto [-I CASE/imports] -I OLD/include -o one.json FILE.proto...
+     for each case dir, then merge the pairs (keep one per input, sort by input).
+
+5. Checks made when this was written
+   - the 11 cases equal plugin/generator/testdata/cases/NAME/golden/goservice below the header
+   - examples_go equals examples/generated/service; examples_rust equals
+     examples/rust/src/generated; examples_rust_store equals examples/rust-store/src/generated
+     (descriptor.bin is written by the Go test, not by the plugin, and is not covered)
+   - scripts/diff-baseline.sh BIN exits 0 on every case with the old binary, and 1 after
+     a one-byte change of a body, a removed golden file or an extra one.
+
+KILN GAPS (v0.4.0, no workaround used)
+   - kiln plugin test compiles Inputs=[NAME/proto] only (cmd/kiln/plugintest.go, compileCase):
+     there is no way to give it an import that is not generated, so the case with an
+     import that is not generated is under _imports/ and cannot run under kiln plugin test.
+   - Params cannot hold ":" under protoc --NAME_out=PARAMS:DIR (protoc splits at the first colon),
+     which strict=ref:error needs; diff-baseline.sh uses --service_opt.

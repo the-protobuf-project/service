@@ -1,0 +1,2 @@
+--service_out: service: bad.v1.ErrorReason: (service.v1.error_domain) needs a domain, the ErrorInfo domain its reasons are returned in (AIP-193), e.g. "example.com"
+protoc exit=1

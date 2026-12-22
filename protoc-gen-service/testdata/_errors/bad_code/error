@@ -1,0 +1,2 @@
+--service_out: service: bad.v1.ERROR_REASON_ODD: code "TEAPOT" is not a google.rpc.Code name (OK is not an error); use one such as "FAILED_PRECONDITION"
+protoc exit=1

@@ -1,0 +1,76 @@
+// A resource nested in a message: the service serves Catalog.Gadget.
+syntax = "proto3";
+
+package shapes.nested_resource.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/nested_resource/v1;nested_resourcev1";
+
+// Gadgets serves gadgets.
+service Gadgets {
+  option (google.api.default_host) = "nested.shapes.example";
+
+  // Gets a gadget.
+  rpc GetGadget(GetGadgetRequest) returns (Catalog.Gadget) {
+    option (google.api.http) = {get: "/v1/{name=gadgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists gadgets.
+  rpc ListGadgets(ListGadgetsRequest) returns (ListGadgetsResponse) {
+    option (google.api.http) = {get: "/v1/gadgets"};
+  }
+}
+
+// A catalog of things.
+message Catalog {
+  // A gadget.
+  message Gadget {
+    option (google.api.resource) = {
+      type: "nested.shapes.example/Gadget"
+      pattern: "gadgets/{gadget}"
+      singular: "gadget"
+      plural: "gadgets"
+    };
+    // The resource name.
+    string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+    // The title.
+    string title = 2 [(google.api.field_behavior) = REQUIRED];
+    // The concurrency token.
+    string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+    // When it was created.
+    google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  }
+  // The title of the catalog.
+  string title = 1;
+}
+
+// Request for GetGadget.
+message GetGadgetRequest {
+  // The gadget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "nested.shapes.example/Gadget"
+  ];
+}
+
+// Request for ListGadgets.
+message ListGadgetsRequest {
+  // The page size.
+  int32 page_size = 1 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListGadgets.
+message ListGadgetsResponse {
+  // The page.
+  repeated Catalog.Gadget gadgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}

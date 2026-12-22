@@ -1,0 +1,9 @@
+edition = "2024";
+
+package probe.ed2024;
+
+option go_package = "example.com/probe/ed2024;ed2024";
+
+message Thing {
+  string name = 1;
+}
