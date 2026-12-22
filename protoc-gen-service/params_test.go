@@ -54,7 +54,6 @@ func TestDefaults(t *testing.T) {
 		"rust_repository":      p.rustRepositoryModule == "crate::repository",
 		"rust_database":        p.rustDatabase == "postgres",
 		"rust_cdn":             !p.rustCDN,
-		"go params":            len(p.goParams.Raw) == 0,
 	} {
 		if !ok {
 			t.Errorf("default of %s is wrong: %+v", name, p)
@@ -132,8 +131,9 @@ func TestEmptyName(t *testing.T) {
 // TestAccepted: what is parsed and kept, or accepted with no effect yet.
 func TestAccepted(t *testing.T) {
 	// strict= takes any value, an unknown one too (SEAM(strict)); config= is
-	// kept and not read (SEAM(config)); protoc-gen-go's parameters are kept raw,
-	// in order, with no check (SEAM(go-identifiers)).
+	// kept and not read (SEAM(config)); protoc-gen-go's parameters never reach
+	// the flag set: gonames reads and checks them (seam_go.go), so even a bad
+	// paths= is accepted here.
 	p, err := parseParams(goOK + ",strict=ref:error,strict=nonsense:what,config=nosuch.yaml,paths=bogus,Mx.proto=a.b/c,module=m,,apilevelMx.proto=API_OPEN")
 	if err != nil {
 		t.Fatal(err)
@@ -143,15 +143,5 @@ func TestAccepted(t *testing.T) {
 	}
 	if p.strict != "nonsense:what" || p.config != "nosuch.yaml" {
 		t.Errorf("strict=%q config=%q", p.strict, p.config)
-	}
-	var names []string
-	for _, r := range p.goParams.Raw {
-		names = append(names, r.Name+"="+r.Value)
-	}
-	if got, want := strings.Join(names, " "), "paths=bogus Mx.proto=a.b/c module=m apilevelMx.proto=API_OPEN"; got != want {
-		t.Errorf("go params %q, want %q", got, want)
-	}
-	if p.goParams.Raw[3].Pos != 9 {
-		t.Errorf("Pos of the last = %d, want 9", p.goParams.Raw[3].Pos)
 	}
 }

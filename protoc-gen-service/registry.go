@@ -17,8 +17,9 @@ type run struct {
 	params *params
 	graph  *graph.Graph
 	gen    *plugin.Gen
-	// namer is nil until newGoNamer is set. Only the Go generator asks for it.
-	namer GoNamer
+	// goNames are protoc-gen-go's names (seam_go.go), nil for lang=rust. Only
+	// the Go generator asks for them.
+	goNames *goNames
 }
 
 // SEAM(generators): the generators of each language, registered by the

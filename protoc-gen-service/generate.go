@@ -20,6 +20,12 @@ func generate(g *plugin.Gen) error {
 	if err != nil {
 		return err
 	}
+	// The Go names come first, as protogen's did: its refusals (a file with no
+	// Go import path, a bad paths=) came before any of validate's.
+	names, err := newGoNames(g, p.lang)
+	if err != nil {
+		return err
+	}
 	if err := p.validate(); err != nil {
 		return err
 	}
@@ -27,11 +33,5 @@ func generate(g *plugin.Gen) error {
 	if err != nil {
 		return err
 	}
-	r := &run{params: p, graph: gr, gen: g}
-	if newGoNamer != nil && p.lang == "go" {
-		if r.namer, err = newGoNamer(p.goParams, g); err != nil {
-			return err
-		}
-	}
-	return generateLang(r)
+	return generateLang(&run{params: p, graph: gr, gen: g, goNames: names})
 }

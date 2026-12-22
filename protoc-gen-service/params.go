@@ -50,9 +50,6 @@ type params struct {
 	// nothing. The rules were the old engine's schema checks; whether
 	// the kiln port keeps them, and in what form, is not decided.
 	strict string
-
-	// goParams are protoc-gen-go's parameters, kept raw. See GoParams.
-	goParams GoParams
 }
 
 // parseParams reads the parameter string. A name it does not know is an
@@ -84,13 +81,13 @@ func parseParams(param string) (*params, error) {
 	flags.StringVar(&p.rustDatabase, "rust_database", "postgres", "the database the Rust app shell opens with store=true: postgres, mysql, sqlite or d1 (Cloudflare D1)")
 	flags.BoolVar(&p.rustCDN, "rust_cdn", false, "with app=<name>, Rust: also open a Cloudflare CDN purger from [cdn] (app::open_cdn; needs tpp-cache's cdn feature)")
 
-	for i, one := range strings.Split(param, ",") {
+	for _, one := range strings.Split(param, ",") {
 		name, value, _ := strings.Cut(one, "=")
 		switch {
 		case name == "":
 			// Ignored, as the old plugin ignored it.
 		case isGoParam(name):
-			p.goParams.Raw = append(p.goParams.Raw, RawParam{Pos: i, Name: name, Value: value})
+			// protoc-gen-go's: gonames reads them from the request (seam_go.go).
 		default:
 			if err := flags.Set(name, value); err != nil {
 				return nil, err

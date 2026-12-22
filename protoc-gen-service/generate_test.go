@@ -43,7 +43,6 @@ func TestNoGeneratorYet(t *testing.T) {
 		goOK + ",lang=c":         `service: unsupported lang "c" (use go or rust)`,
 		"lang=rust,cache=true":   "service: cache=true requires store=true",
 		"":                       "service: the go_module opt is required",
-		goOK + ",paths=nowhere":  "service: the kiln port has no generator for lang=go yet",
 		goOK + ",strict=anyrule": "service: the kiln port has no generator for lang=go yet",
 	} {
 		if got := serve(t, param); !strings.HasPrefix(got, want) {
