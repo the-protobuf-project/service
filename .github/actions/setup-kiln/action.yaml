@@ -1,0 +1,46 @@
+name: Set up kiln
+description: >-
+  Installs the pinned kiln release binary (linux or macOS, amd64 or arm64),
+  checked against the sha256 of that release's SHA256SUMS before it is
+  extracted, and puts it on PATH. kiln is the one version the plugin is tested
+  with: keep it at the version of github.com/the-protobuf-project/kiln/abi/go
+  in go.mod and of tpp_kiln.abi in MODULE.bazel.
+runs:
+  using: composite
+  steps:
+    - name: Install kiln
+      shell: bash
+      env:
+        KILN_VERSION: v0.4.0
+        SHA_LINUX_AMD64: b06060974b2a5780f95f39a595cc7c3b459ecb805df911dd2ed0ac0a0e1ef8ea
+        SHA_LINUX_ARM64: f4114a3b1f008e3ccfde84de68c38483f607c5a871bd3b8a6bca65f5c25e9478
+        SHA_DARWIN_AMD64: 2ad11c6df816f6d841870acf41a36a9c60ac51803a43abfa895d39844e996c62
+        SHA_DARWIN_ARM64: 8016ca97e7b8ec831e809c0289e7e47f5df7ee0953c266c3063ff1ea0a23909d
+      run: |
+        set -euo pipefail
+        case "$RUNNER_OS/$RUNNER_ARCH" in
+          Linux/X64)   platform=linux-amd64;  want=$SHA_LINUX_AMD64 ;;
+          Linux/ARM64) platform=linux-arm64;  want=$SHA_LINUX_ARM64 ;;
+          macOS/X64)   platform=darwin-amd64; want=$SHA_DARWIN_AMD64 ;;
+          macOS/ARM64) platform=darwin-arm64; want=$SHA_DARWIN_ARM64 ;;
+          *)
+            echo "::error::setup-kiln: no kiln $KILN_VERSION release for $RUNNER_OS/$RUNNER_ARCH (linux and macOS on amd64 and arm64 only)"
+            exit 1
+            ;;
+        esac
+        archive="kiln-$KILN_VERSION-$platform.tar.gz"
+        cd "$RUNNER_TEMP"
+        curl -fsSLO "https://github.com/the-protobuf-project/kiln/releases/download/$KILN_VERSION/$archive"
+        if command -v sha256sum >/dev/null; then
+          got=$(sha256sum "$archive" | cut -d' ' -f1)
+        else
+          got=$(shasum -a 256 "$archive" | cut -d' ' -f1)
+        fi
+        if [[ "$got" != "$want" ]]; then
+          echo "::error::setup-kiln: sha256 mismatch for $archive: expected $want, got $got"
+          exit 1
+        fi
+        mkdir -p kiln-bin
+        tar -xzf "$archive" -C kiln-bin kiln
+        echo "$RUNNER_TEMP/kiln-bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/kiln-bin/kiln" --version
