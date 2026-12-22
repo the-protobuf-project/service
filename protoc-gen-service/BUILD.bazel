@@ -73,6 +73,7 @@ go_binary(
 go_test(
     name = "protoc-gen-service_test",
     srcs = [
+        "cases_test.go",
         "generate_test.go",
         "naming_test.go",
         "params_test.go",

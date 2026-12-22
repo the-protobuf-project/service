@@ -8,9 +8,8 @@
 # status 1. Use it to hold the kiln port to the output of the old plugin.
 #
 # CASE is a directory name below protoc-gen-service/testdata (booking,
-# examples_go, _imports/resource_import) or a path to a case directory. With
-# none, every case runs: each testdata/NAME that is not named with a leading
-# "_", and each testdata/_imports/NAME.
+# examples_go, resource_import) or a path to a case directory. With none,
+# every case runs: each testdata/NAME that is not named with a leading "_".
 #
 # A case is NAME/proto (every .proto in it is generated), NAME/params (one
 # line, the whole parameter string, which may hold ":"; it goes to protoc as
@@ -149,7 +148,7 @@ run_case() {
 
 cases=("$@")
 if [ ${#cases[@]} -eq 0 ]; then
-	for d in "$testdata"/*/ "$testdata"/_imports/*/; do
+	for d in "$testdata"/*/; do
 		d=${d%/}
 		base=$(basename "$d")
 		[ -d "$d/proto" ] || continue

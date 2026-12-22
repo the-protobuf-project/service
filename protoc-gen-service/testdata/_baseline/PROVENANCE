@@ -43,9 +43,10 @@ Includes: google/api and buf/validate for protoc come from
    proto2 oneofs maps wellknown nested nested_resource options_all streaming
      new, written for this baseline. Each has NAME (handler model), NAME_store
      (store=true) and NAME_rust (lang=rust). They have no M mapping: go_package is set.
-   _imports/resource_import[_store|_rust]   a resource (tenancy.v1.Tenant) reached through
-     imports/tenancy/v1/tenant.proto, which is importable but not generated. Not a kiln case:
-     kiln plugin test cannot do that, see KILN GAPS. diff-baseline.sh runs it.
+   resource_import[_store|_rust]   a resource (tenancy.v1.Tenant) reached through
+     imports/tenancy/v1/tenant.proto, which is importable but not generated. They were
+     captured under _imports/ and moved to testdata/ when kiln 0.4.1 gained imports/ (kiln#71),
+     so that kiln plugin test runs them as cases. diff-baseline.sh runs them.
    _errors/NAME  the three cases of plugin/generator/testdata/errors; error holds the
      text and exit status. Made with:
        protoc -I STAGE/proto -I OLD/include --plugin=protoc-gen-service=BIN \
@@ -56,7 +57,7 @@ Includes: google/api and buf/validate for protoc come from
    refusals.txt   inputs the old plugin cannot run; refusals/ has the two edition files.
    strict.txt, strict.sh, strict/   what strict= does (PROTO_INCLUDE=... strict.sh BIN).
    naming.json    naming/ (Go, own go.mod, protokit v1.4.3): for every identifier of every
-     proto under testdata (cases, _imports, _errors, strict inputs, with service.v1 and the
+     proto under testdata (cases, _errors, strict inputs, with service.v1 and the
      imports): the output of naming.SnakeCase, PascalGo, Pluralize, CamelFirst and
      GoPackage. Pluralize also gets SnakeCase of every identifier. Redo:
        cd _baseline/naming && GOFLAGS=-mod=mod go build -o naming . && \
@@ -74,6 +75,7 @@ Includes: google/api and buf/validate for protoc come from
 KILN GAPS (v0.4.0, no workaround used)
    - kiln plugin test compiles Inputs=[NAME/proto] only (cmd/kiln/plugintest.go, compileCase):
      there is no way to give it an import that is not generated, so the case with an
-     import that is not generated is under _imports/ and cannot run under kiln plugin test.
+     import that is not generated was under _imports/ and could not run under kiln plugin test
+     (fixed in kiln 0.4.1: a case may have imports/, kiln#71; the cases moved to testdata/).
    - Params cannot hold ":" under protoc --NAME_out=PARAMS:DIR (protoc splits at the first colon),
      which strict=ref:error needs; diff-baseline.sh uses --service_opt.

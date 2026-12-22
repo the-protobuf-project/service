@@ -77,7 +77,7 @@ func TestServiceAndResource(t *testing.T) {
 // imported is found by the facts that name it (of a field and of a method),
 // and that file is the only one decoded for it.
 func TestResourceInImportedFile(t *testing.T) {
-	dir := "../../testdata/_imports/resource_import"
+	dir := "../../testdata/resource_import"
 	kiln, err := plugin.FindKiln()
 	if err != nil {
 		t.Fatal(err)
