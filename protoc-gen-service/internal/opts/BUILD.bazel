@@ -1,0 +1,38 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "opts",
+    srcs = ["opts.go"],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/opts",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = [
+        "//protobuf/service/v1:servicepbv1_go_proto",
+        "@org_golang_google_protobuf//proto",
+        "@tpp_kiln.abi//go/irv1",
+    ],
+)
+
+go_test(
+    name = "opts_test",
+    srcs = ["opts_test.go"],
+    # The cases and kiln, from //protoc-gen-service (see its testdata_links).
+    data = [
+        "//protoc-gen-service:testdata_files",
+        "//protoc-gen-service:testdata_links",
+    ],  # keep
+    # keep
+    env = {
+        "KILN": "../../_tools/kiln",
+        "KILN_PLUGIN_CACHE": "off",
+    },
+    deps = [
+        ":opts",
+        "//protobuf/service/v1:servicepbv1_go_proto",
+        "//protoc-gen-service/internal/graph",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/plugintest",
+    ],
+)

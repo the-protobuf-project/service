@@ -1,0 +1,49 @@
+name: Bazel
+
+# The Bazel module tpp_service (MODULE.bazel): the plugin, the service.v1
+# protos and their tests, on Bazel 8 and 9. .bazelversion pins 9; the matrix
+# overrides it through USE_BAZEL_VERSION, which bazelisk reads.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, 'walle/deps-*']
+
+permissions:
+  contents: read
+
+jobs:
+  bazel:
+    name: Build & Test (Bazel ${{ matrix.bazel }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        bazel: ['8.x', '9.x']
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          # Cache the bazelisk download, the repository cache (external deps),
+          # and the disk cache (build outputs), per workflow and Bazel version.
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-${{ matrix.bazel }}
+          repository-cache: true
+      # CI runners ship the Android SDK (ANDROID_HOME set), which activates the
+      # transitive android_sdk_repository_extension. On Bazel 8+ that extension
+      # references the removed @local_config_platform and breaks toolchain
+      # resolution. Clear ANDROID_HOME so the extension stays a no-op stub.
+      - name: Bazel test
+        run: bazel test //... --repo_env=ANDROID_HOME= --test_output=errors
+      # e2e is a module that depends on tpp_service as a user's would; the BCR
+      # presubmit runs it against every release (.bcr/presubmit.yml).
+      - name: Bazel test (e2e)
+        working-directory: e2e
+        run: bazel test //... --repo_env=ANDROID_HOME= --test_output=errors
+      # Every BUILD file of the repository, except protobuf/service/v1's and
+      # the ones of e2e, is gazelle's.
+      - name: The BUILD files are current
+        run: bazel run //:gazelle --repo_env=ANDROID_HOME= -- -mode=diff

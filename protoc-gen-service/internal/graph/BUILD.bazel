@@ -1,0 +1,44 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "graph",
+    srcs = [
+        "facts.go",
+        "graph.go",
+        "lookup.go",
+        "resources.go",
+        "version.go",
+    ],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/graph",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = [
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@tpp_kiln.abi//go/factsv1",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/plugin",
+    ],
+)
+
+go_test(
+    name = "graph_test",
+    srcs = [
+        "graph_test.go",
+        "resources_test.go",
+    ],
+    # The cases and kiln, from //protoc-gen-service (see its testdata_links).
+    data = [
+        "//protoc-gen-service:testdata_files",
+        "//protoc-gen-service:testdata_links",
+    ],  # keep
+    # keep
+    env = {
+        "KILN": "../../_tools/kiln",
+        "KILN_PLUGIN_CACHE": "off",
+    },
+    deps = [
+        ":graph",
+        "@tpp_kiln.abi//go/factsv1",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/plugintest",
+    ],
+)

@@ -1,0 +1,3 @@
+# The tests of protoc-gen-service need the symlinks of their cases' proto
+# directories in their runfiles (protoc-gen-service/bazel/testdata.bzl).
+common --allow_unresolved_symlinks

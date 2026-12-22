@@ -1,0 +1,68 @@
+load("@protobuf//bazel:proto_descriptor_set.bzl", "proto_descriptor_set")
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_go//go:def.bzl", "go_test")
+load("@rules_go//proto:def.bzl", "go_proto_library")
+load("@tpp_service//protoc-gen-service/bazel:defs.bzl", "service_compile")
+
+proto_library(
+    name = "shop_proto",
+    srcs = ["shop/v1/shop.proto"],
+    deps = ["@tpp_service//protobuf/service/v1:servicepbv1_proto"],
+)
+
+go_proto_library(
+    name = "shop_go_proto",
+    importpath = "example.com/shop/v1",
+    proto = ":shop_proto",
+    deps = ["@tpp_service//protobuf/service/v1:servicepbv1_go_proto"],
+)
+
+# shop.proto and everything it imports, for protoc (--descriptor_set_in).
+proto_descriptor_set(
+    name = "shop_descriptor_set",
+    deps = [":shop_proto"],
+)
+
+# The option is readable from Go: service.v1 is the Go package of
+# tpp_service, linked once.
+go_test(
+    name = "option_test",
+    srcs = ["option_test.go"],
+    deps = [
+        ":shop_go_proto",
+        "@org_golang_google_protobuf//proto",
+        "@tpp_service//protobuf/service/v1:servicepbv1_go_proto",
+    ],
+)
+
+# protoc runs the plugin of tpp_service, and the plugin runs kiln (the one
+# tpp_service pins), on shop.proto.
+go_test(
+    name = "plugin_test",
+    srcs = ["plugin_test.go"],
+    data = [
+        ":shop_descriptor_set",
+        "@protobuf//:protoc",
+        "@tpp_service//protoc-gen-service",
+        "@tpp_service//protoc-gen-service/bazel:kiln",
+    ],
+    env = {
+        "DESCRIPTOR_SET": "$(rlocationpath :shop_descriptor_set)",
+        "KILN": "$(rlocationpath @tpp_service//protoc-gen-service/bazel:kiln)",
+        "PLUGIN": "$(rlocationpath @tpp_service//protoc-gen-service)",
+        "PROTOC": "$(rlocationpath @protobuf//:protoc)",
+    },
+    deps = ["@rules_go//go/runfiles"],
+)
+
+# How a user runs the plugin as a build action. Manual: the plugin has no
+# generator yet (see plugin_test.go), so the action fails today. Once it has
+# one, name the files it writes in outs (this name is a placeholder) and drop
+# the tag.
+service_compile(
+    name = "shop_service",
+    outs = ["shop/v1/shop_service.go"],
+    params = "go_module=example.com/shop/service",
+    proto = ":shop_proto",
+    tags = ["manual"],
+)

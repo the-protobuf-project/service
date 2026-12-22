@@ -1,0 +1,47 @@
+load("@gazelle//:def.bzl", "gazelle")
+load("@rules_go//go:def.bzl", "go_library")
+
+# gazelle:prefix github.com/the-protobuf-project/service
+
+# Go package .../service/plugin/pb/servicepbv1 is
+# //protobuf/service/v1:servicepbv1_go_proto under Bazel. plugin/pb/servicepbv1
+# holds the same package as checked-in protoc-gen-go output for the go tool,
+# and its link_test runs go list over the Go modules, so it is not a Bazel
+# package.
+# gazelle:resolve go github.com/the-protobuf-project/service/plugin/pb/servicepbv1 //protobuf/service/v1:servicepbv1_go_proto
+
+# The kiln helpers come from the Bazel module tpp_kiln.abi, at the version
+# that go.mod requires (github.com/the-protobuf-project/kiln/abi/go).
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/factsv1 @tpp_kiln.abi//go/factsv1
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/header @tpp_kiln.abi//go/header
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/irv1 @tpp_kiln.abi//go/irv1
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/naming @tpp_kiln.abi//go/naming
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/plugin @tpp_kiln.abi//go/plugin
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/plugintest @tpp_kiln.abi//go/plugintest
+
+# Not Bazel's: the old plugin and its tooling are removed by a later package
+# of the port, and the examples are modules of their own (see .bazelignore).
+# TEMPORARY, until that package lands:
+# gazelle:exclude plugin/cmd
+# gazelle:exclude plugin/generator
+# gazelle:exclude plugin/rustgen
+# gazelle:exclude plugin/spec
+# gazelle:exclude plugin/servicev1
+# gazelle:exclude internal/aliasgen
+# TEMPORARY: tests the old plugin through protokit and store, which Bazel does
+# not build.
+# gazelle:exclude manifest_test.go
+# Permanent: plugin/pb/servicepbv1 is protobuf/service/v1's go_proto_library
+# (see gazelle:resolve above); the examples are Go modules of their own.
+# gazelle:exclude plugin/pb/servicepbv1
+# gazelle:exclude examples
+# The test cases are data (protoc-gen-service/BUILD.bazel globs them).
+# gazelle:exclude **/testdata
+gazelle(name = "gazelle")
+
+go_library(
+    name = "service",
+    srcs = ["doc.go"],
+    importpath = "github.com/the-protobuf-project/service",
+    visibility = ["//visibility:public"],
+)
