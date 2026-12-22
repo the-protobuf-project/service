@@ -1,0 +1,15 @@
+edition = "2023";
+
+package feat.v1;
+
+option features.utf8_validation = NONE;
+
+message N {
+  string name = 1;
+  string checked = 2 [features.utf8_validation = VERIFY];
+  repeated string tags = 3;
+  int32 count = 4;
+  map<string, string> labels = 5;
+  map<string, int32> counts = 6;
+  map<int32, string> by_id = 7;
+}

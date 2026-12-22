@@ -1,0 +1,11 @@
+syntax = "proto2";
+
+package feat.v1;
+
+message P2 {
+  optional string name = 1;
+  required string code = 2;
+  repeated string tags = 3;
+  optional int32 count = 4;
+  map<string, string> labels = 5;
+}

@@ -7,6 +7,7 @@ go_library(
         "graph.go",
         "lookup.go",
         "resources.go",
+        "utf8.go",
         "version.go",
     ],
     importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/graph",
@@ -24,6 +25,7 @@ go_test(
     srcs = [
         "graph_test.go",
         "resources_test.go",
+        "utf8_test.go",
     ],
     # The cases and kiln, from //protoc-gen-service (see its testdata_links).
     data = [
