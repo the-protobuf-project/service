@@ -1,7 +1,5 @@
 buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2 h1:NbnlmV26O7oZ1iM5tsCI+GEx+3ZSdrhvnKQ/eWSrLiY=
 buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.2/go.mod h1:TCt1lluMFnctISJXvkIQ4x3ABrPuUKCWKyjKdkJNBpw=
-buf.build/gen/go/the-protobuf-project/service/protocolbuffers/go v1.36.12-20261205105025-fd8222cd6991.2 h1:WGJMLTFMnUke8YyU+a0QxUJKBGctMla0Netmb/duKgU=
-buf.build/gen/go/the-protobuf-project/service/protocolbuffers/go v1.36.12-20261205105025-fd8222cd6991.2/go.mod h1:ikBqkG3WhX0y40cHT3bH5I7Wt8eVNlCpvfyRoqJBKpo=
 github.com/agnivade/levenshtein v1.2.2 h1:fI8RgiztYX1Nn5pBHHqQ9EMCCklhrmXqPRIedFmx5M4=
 github.com/agnivade/levenshtein v1.2.2/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
 github.com/arbovm/levenshtein v0.0.0-20160628152529-48b4e1c0c4d0 h1:jfIu9sQUG6Ig+0+Ap1h4unLjW6YQJpKZVmUzxsD4E/Q=
@@ -16,6 +14,8 @@ github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
+github.com/the-protobuf-project/kiln/abi/go v0.4.0 h1:GEkFebpB69p//0xbqS7clXg8i+L/M7F8T0PtxFNzThc=
+github.com/the-protobuf-project/kiln/abi/go v0.4.0/go.mod h1:58J5vGBi5lvST0Xr2akRPA00wPIw7BZ4rpkg6035sc8=
 github.com/the-protobuf-project/protokit v1.4.3 h1:a2NvhaH7AtZPgMvj0Ic878+TLPKq/BvilGiMvcEcVI8=
 github.com/the-protobuf-project/protokit v1.4.3/go.mod h1:sHgcO7Z4/Lb0YLhr2jBqEdWKmc9+tbIwHNOdt37IfYM=
 github.com/the-protobuf-project/store v1.10.1 h1:eur04JCOj9djQOr4c1VoCGdNuG7Ib/ee4xEVJv+Duyo=

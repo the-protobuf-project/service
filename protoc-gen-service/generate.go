@@ -1,0 +1,37 @@
+// Copyright 2026 The Protobuf Project authors.
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"github.com/the-protobuf-project/kiln/abi/go/plugin"
+
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
+)
+
+// generate validates the parameters and the graph kiln sent, and runs the
+// generator of the language (registry.go).
+//
+// The graph and the facts are read a file at a time (internal/graph): the
+// files to generate, and a file that is only imported when a type leads into
+// it. g.IR() and g.Facts() would decode every dependency.
+func generate(g *plugin.Gen) error {
+	p, err := parseParams(g.Param())
+	if err != nil {
+		return err
+	}
+	if err := p.validate(); err != nil {
+		return err
+	}
+	gr, err := graph.New(g)
+	if err != nil {
+		return err
+	}
+	r := &run{params: p, graph: gr, gen: g}
+	if newGoNamer != nil && p.lang == "go" {
+		if r.namer, err = newGoNamer(p.goParams, g); err != nil {
+			return err
+		}
+	}
+	return generateLang(r)
+}
