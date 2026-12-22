@@ -13,6 +13,7 @@ load("@rules_go//go:def.bzl", "go_library")
 # The kiln helpers come from the Bazel module tpp_kiln.abi, at the version
 # that go.mod requires (github.com/the-protobuf-project/kiln/abi/go).
 # gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/factsv1 @tpp_kiln.abi//go/factsv1
+# gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/gonames @tpp_kiln.abi//go/gonames
 # gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/header @tpp_kiln.abi//go/header
 # gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/irv1 @tpp_kiln.abi//go/irv1
 # gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/naming @tpp_kiln.abi//go/naming

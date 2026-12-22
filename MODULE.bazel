@@ -30,21 +30,21 @@ bazel_dep(name = "platforms", version = "1.1.0")
 
 # The plugin helpers (@tpp_kiln.abi//go/plugin and the rest), at the version
 # of the kiln that the plugin is tested with.
-bazel_dep(name = "tpp_kiln.abi", version = "0.4.0")
+bazel_dep(name = "tpp_kiln.abi", version = "0.4.1")
 
-# TEMPORARY: tpp_kiln.abi@0.4.0 is not in the Bazel Central Registry yet
-# (https://github.com/bazelbuild/bazel-central-registry/pull/12560 is open).
+# TEMPORARY: tpp_kiln.abi@0.4.1 is not in the Bazel Central Registry yet
+# (https://github.com/bazelbuild/bazel-central-registry/pull/12561 is open).
 # Remove this override once that pull request merges. An override applies only
 # when this module is the root, so a module that depends on tpp_service needs the
 # same override until then, and the BCR presubmit of tpp_service cannot pass
-# before #12560 merges.
+# before #12561 merges.
 # The integrity is the one in that pull request's source.json, and the sha256
-# of the release's kiln-abi-0.4.0.tar.gz.sha256.
+# of the release's kiln-abi-0.4.1.tar.gz.sha256.
 archive_override(
     module_name = "tpp_kiln.abi",
-    integrity = "sha256-gkSJ2tnTGkX/Ncn1Ub3GM67M0syExwCjM/Jg5G3TnA0=",
-    strip_prefix = "kiln-abi-0.4.0",
-    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.0/kiln-abi-0.4.0.tar.gz"],
+    integrity = "sha256-uunBHyQvTWOpZ/5t3KCSPrvP75G/hEGfgHC7X+khZh8=",
+    strip_prefix = "kiln-abi-0.4.1",
+    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.1/kiln-abi-0.4.1.tar.gz"],
 )
 
 # The Go modules that go.mod requires. The kiln helpers come from
@@ -80,13 +80,13 @@ go_sdk.download(version = "1.27.5")
 # @tpp_service//protoc-gen-service/bazel:kiln.
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
-KILN_VERSION = "0.4.0"
+KILN_VERSION = "0.4.1"
 
 KILN_SHA256 = {
-    "darwin-amd64": "2ad11c6df816f6d841870acf41a36a9c60ac51803a43abfa895d39844e996c62",
-    "darwin-arm64": "8016ca97e7b8ec831e809c0289e7e47f5df7ee0953c266c3063ff1ea0a23909d",
-    "linux-amd64": "b06060974b2a5780f95f39a595cc7c3b459ecb805df911dd2ed0ac0a0e1ef8ea",
-    "linux-arm64": "f4114a3b1f008e3ccfde84de68c38483f607c5a871bd3b8a6bca65f5c25e9478",
+    "darwin-amd64": "6110d74b0cfe8bd3aab92436dd9186cea82699d9dd2a357ab9bdd4d2c73e7416",
+    "darwin-arm64": "5e6d33796b7911896f759fa9272d0ebf2df5197b39488f284368d3938a682607",
+    "linux-amd64": "88bf20ad56b6c0c959ef1187a7d4f4d941a08fdf5de5b87fb5dae4d708ce5afe",
+    "linux-arm64": "8fb68579d5e2dc1f78848d9cd03574b2bc6e5c35c1bd3df8819b95a0f824b71a",
 }
 
 [

@@ -15,17 +15,17 @@ local_path_override(
     path = "..",
 )
 
-# TEMPORARY: tpp_kiln.abi@0.4.0 is not in the Bazel Central Registry yet
-# (https://github.com/bazelbuild/bazel-central-registry/pull/12560 is open).
+# TEMPORARY: tpp_kiln.abi@0.4.1 is not in the Bazel Central Registry yet
+# (https://github.com/bazelbuild/bazel-central-registry/pull/12561 is open).
 # Remove this override once that pull request merges. Overrides apply only
 # in the root module, so this module needs its own.
 # The integrity is the one in that pull request's source.json, and the sha256
-# of the release's kiln-abi-0.4.0.tar.gz.sha256.
+# of the release's kiln-abi-0.4.1.tar.gz.sha256.
 archive_override(
     module_name = "tpp_kiln.abi",
-    integrity = "sha256-gkSJ2tnTGkX/Ncn1Ub3GM67M0syExwCjM/Jg5G3TnA0=",
-    strip_prefix = "kiln-abi-0.4.0",
-    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.0/kiln-abi-0.4.0.tar.gz"],
+    integrity = "sha256-uunBHyQvTWOpZ/5t3KCSPrvP75G/hEGfgHC7X+khZh8=",
+    strip_prefix = "kiln-abi-0.4.1",
+    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.1/kiln-abi-0.4.1.tar.gz"],
 )
 
 bazel_dep(name = "rules_go", version = "0.66.0")
