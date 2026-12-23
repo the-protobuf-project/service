@@ -30,21 +30,21 @@ bazel_dep(name = "platforms", version = "1.1.0")
 
 # The plugin helpers (@tpp_kiln.abi//go/plugin and the rest), at the version
 # of the kiln that the plugin is tested with.
-bazel_dep(name = "tpp_kiln.abi", version = "0.4.1")
+bazel_dep(name = "tpp_kiln.abi", version = "0.4.2")
 
-# TEMPORARY: tpp_kiln.abi@0.4.1 is not in the Bazel Central Registry yet
-# (https://github.com/bazelbuild/bazel-central-registry/pull/12561 is open).
+# TEMPORARY: tpp_kiln.abi@0.4.2 is not in the Bazel Central Registry yet
+# (https://github.com/bazelbuild/bazel-central-registry/pull/12593 is open).
 # Remove this override once that pull request merges. An override applies only
 # when this module is the root, so a module that depends on tpp_service needs the
 # same override until then, and the BCR presubmit of tpp_service cannot pass
-# before #12561 merges.
+# before #12593 merges.
 # The integrity is the one in that pull request's source.json, and the sha256
-# of the release's kiln-abi-0.4.1.tar.gz.sha256.
+# of the release's kiln-abi-0.4.2.tar.gz.sha256.
 archive_override(
     module_name = "tpp_kiln.abi",
-    integrity = "sha256-uunBHyQvTWOpZ/5t3KCSPrvP75G/hEGfgHC7X+khZh8=",
-    strip_prefix = "kiln-abi-0.4.1",
-    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.1/kiln-abi-0.4.1.tar.gz"],
+    integrity = "sha256-59Cz6QlBhOt3zLmovN6NXTE5+kZF8dXet6ZNQrV4evA=",
+    strip_prefix = "kiln-abi-0.4.2",
+    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.2/kiln-abi-0.4.2.tar.gz"],
 )
 
 # The Go modules that go.mod requires. The kiln helpers come from
@@ -62,8 +62,12 @@ use_repo(
 # so a module that depends on tpp_service builds the plugin without declaring
 # an SDK. If that module declares its own SDK, its SDK is registered first and
 # wins; the plugin then builds only if that SDK is Go 1.27 or newer.
-# tpp_kiln.abi itself does not build without a Go 1.27 SDK either: that is
-# the-protobuf-project/kiln#79.
+# Still needed with tpp_kiln.abi 0.4.2, which declares a Go 1.27 SDK itself
+# (kiln#79): that SDK is registered after rules_go's default (1.26) whenever
+# rules_go comes earlier in the module order, as it does here (rules_go is
+# declared above tpp_kiln.abi) and in a consumer that lists rules_go itself.
+# Measured: without this line a consumer of tpp_service fails to compile
+# @tpp_kiln.abi//go/plugin (encoding/json/v2) on Bazel 8.x and 9.x.
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.5")
 
@@ -74,13 +78,13 @@ go_sdk.download(version = "1.27.5")
 # @tpp_service//protoc-gen-service/bazel:kiln.
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
-KILN_VERSION = "0.4.1"
+KILN_VERSION = "0.4.2"
 
 KILN_SHA256 = {
-    "darwin-amd64": "6110d74b0cfe8bd3aab92436dd9186cea82699d9dd2a357ab9bdd4d2c73e7416",
-    "darwin-arm64": "5e6d33796b7911896f759fa9272d0ebf2df5197b39488f284368d3938a682607",
-    "linux-amd64": "88bf20ad56b6c0c959ef1187a7d4f4d941a08fdf5de5b87fb5dae4d708ce5afe",
-    "linux-arm64": "8fb68579d5e2dc1f78848d9cd03574b2bc6e5c35c1bd3df8819b95a0f824b71a",
+    "darwin-amd64": "dc8bb05baeb337c8ea5288b282d242748c891f506bbd6261ba3085901d59b2f1",
+    "darwin-arm64": "33d4ab00802d73b5cb281c0011da35f012d39533c73f393e1d281f417d9fa1fb",
+    "linux-amd64": "794fdacfb6548f96aa77b12912af254a2b7c6f383f833a40c40a9e7bcfc18d96",
+    "linux-arm64": "0e9a3d44f10608e09270bff27aa152518bcd085be2524247bdc8bfd17468b31f",
 }
 
 [

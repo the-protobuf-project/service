@@ -29,10 +29,10 @@ tracing and error translation.
 ## What it is
 
 protoc-gen-service is a [kiln](https://github.com/the-protobuf-project/kiln)
-plugin (`abi/go` v0.4.1; Go 1.27 to build it). It is also an ordinary protoc
+plugin (`abi/go` v0.4.2; Go 1.27 to build it). It is also an ordinary protoc
 plugin, so kiln, `protoc` and `buf` all run it, and they write the same files.
 
-**kiln 0.4.1 or newer must be installed in all three cases**, on `PATH` or named
+**kiln 0.4.2 or newer must be installed in all three cases**, on `PATH` or named
 by the `KILN` environment variable. Under kiln the API graph and the facts come
 with the request; under protoc and buf the plugin runs kiln to get them. Without
 kiln it stops with:
@@ -41,7 +41,7 @@ kiln it stops with:
 --service_out: this plugin reads the API graph and facts from kiln, which is not installed: install it ("brew install --cask the-protobuf-project/tap/kiln", or see https://github.com/the-protobuf-project/kiln), or set KILN to its path
 ```
 
-(The plugin does not check the version of the kiln it finds; use 0.4.1 or newer.)
+(The plugin does not check the version of the kiln it finds; use 0.4.2 or newer.)
 
 ## Install
 

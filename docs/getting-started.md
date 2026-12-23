@@ -5,7 +5,7 @@ Install the plugin and kiln first ([README](../README.md#install)); the steps
 below assume `protoc-gen-service --version` and `kiln --version` both answer.
 
 **You need:** [buf](https://buf.build/docs/installation) (or `protoc`), kiln
-0.4.1 or newer, and your language's toolchain. Go is **not** required unless
+0.4.2 or newer, and your language's toolchain. Go is **not** required unless
 you generate Go; for Rust, `rustfmt` must be on the generator's `PATH`
 (`rustup component add rustfmt`), since generation formats and parses every
 Rust file it writes. Under `buf generate` and `protoc` the plugin runs kiln

@@ -15,17 +15,17 @@ local_path_override(
     path = "..",
 )
 
-# TEMPORARY: tpp_kiln.abi@0.4.1 is not in the Bazel Central Registry yet
-# (https://github.com/bazelbuild/bazel-central-registry/pull/12561 is open).
+# TEMPORARY: tpp_kiln.abi@0.4.2 is not in the Bazel Central Registry yet
+# (https://github.com/bazelbuild/bazel-central-registry/pull/12593 is open).
 # Remove this override once that pull request merges. Overrides apply only
 # in the root module, so this module needs its own.
 # The integrity is the one in that pull request's source.json, and the sha256
-# of the release's kiln-abi-0.4.1.tar.gz.sha256.
+# of the release's kiln-abi-0.4.2.tar.gz.sha256.
 archive_override(
     module_name = "tpp_kiln.abi",
-    integrity = "sha256-uunBHyQvTWOpZ/5t3KCSPrvP75G/hEGfgHC7X+khZh8=",
-    strip_prefix = "kiln-abi-0.4.1",
-    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.1/kiln-abi-0.4.1.tar.gz"],
+    integrity = "sha256-59Cz6QlBhOt3zLmovN6NXTE5+kZF8dXet6ZNQrV4evA=",
+    strip_prefix = "kiln-abi-0.4.2",
+    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.2/kiln-abi-0.4.2.tar.gz"],
 )
 
 bazel_dep(name = "rules_go", version = "0.66.0")
@@ -40,7 +40,9 @@ go_deps.module(
 )
 use_repo(go_deps, "org_golang_google_protobuf")
 
-# tpp_kiln.abi's own failure to build without a Go 1.27 SDK is
-# the-protobuf-project/kiln#79.
+# Optional here (tpp_service declares the same SDK, not as a dev dependency).
+# tpp_kiln.abi 0.4.2 declares its own Go 1.27 SDK (kiln#79), but rules_go's
+# older default is registered before it when rules_go comes earlier in the
+# module order, so a consumer that lists rules_go still needs a 1.27 SDK.
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.5")

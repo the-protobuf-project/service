@@ -67,15 +67,19 @@ bazel_dep(name = "tpp_service", version = "X.Y.Z")  # a published release
 
 Two things the module needs today:
 
-- **A TEMPORARY `archive_override` of `tpp_kiln.abi` 0.4.1.** That module is not
-  in the registry yet (bazelbuild/bazel-central-registry#12561 is open). An
+- **A TEMPORARY `archive_override` of `tpp_kiln.abi` 0.4.2.** That module is not
+  in the registry yet (bazelbuild/bazel-central-registry#12593 is open). An
   override applies only in the root module, so the module that depends on
   `tpp_service` needs the same one until the pull request merges: copy it from
   [`e2e/MODULE.bazel`](../e2e/MODULE.bazel). The same holds for the BCR
   presubmit of `tpp_service` itself, which cannot pass before then.
 - **The Go SDK: nothing, unless you declare one.** The plugin needs Go 1.27, and
-  `tpp_kiln.abi` does not build without it either
-  (the-protobuf-project/kiln#79). `tpp_service` registers 1.27.5 itself (not as
+  `tpp_kiln.abi` 0.4.2 declares a Go 1.27 SDK of its own
+  (the-protobuf-project/kiln#79), but rules_go's default (1.26) is registered
+  before it whenever rules_go comes earlier in the module order, so that SDK
+  alone does not help a module that depends on `tpp_service` or lists
+  `rules_go` itself (measured on Bazel 8.x and 9.x: `encoding/json/v2` not
+  found). `tpp_service` registers 1.27.5 itself (not as
   a dev dependency), so a module whose `MODULE.bazel` has only the
   `bazel_dep` above, and declares no Go SDK, builds on Bazel 8.x and 9.x. A
   module that declares its own SDK must make it 1.27 or newer: it is

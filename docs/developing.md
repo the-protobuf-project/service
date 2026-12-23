@@ -94,7 +94,7 @@ any language's templates run. A new language is done when:
 
 - **The `archive_override` of `tpp_kiln.abi`.** `MODULE.bazel` and
   `e2e/MODULE.bazel` each hold a TEMPORARY `archive_override` for `tpp_kiln.abi`
-  0.4.1, until bazelbuild/bazel-central-registry#12561 merges. Remove both
+  0.4.2, until bazelbuild/bazel-central-registry#12593 merges. Remove both
   then. Until then the BCR presubmit of `tpp_service` cannot pass
   ([`.bcr/presubmit.yml`](../.bcr/presubmit.yml) says so).
 - **The wording of the header of generated files.** It is undecided. The header
@@ -106,4 +106,4 @@ any language's templates run. A new language is done when:
   stamps the release version into `MODULE.bazel` before the tag. Users now need
   kiln, which is a reason to choose the number with care; it is not chosen here.
 - **kiln.** `setup-kiln`, `go.mod` and `MODULE.bazel` pin one kiln version
-  (0.4.1 today); move them together.
+  (0.4.2 today); move them together.
