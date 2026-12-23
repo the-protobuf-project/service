@@ -11,7 +11,7 @@ import (
 )
 
 // The elements of the request that the model holds: what the old model held as
-// protogen's Message, Field, Enum, EnumValue, Service and Method. Each gives
+// the Go plugin framework's Message, Field, Enum, EnumValue, Service and Method. Each gives
 // its proto full name, its descriptor (what options and kinds a descriptor
 // answers), its node of kiln's graph, the file that declares it, and its Go
 // names (internal/goseam). For lang=rust the Go import paths are synthetic;

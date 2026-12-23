@@ -4,10 +4,8 @@
 package integration
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -15,23 +13,16 @@ import (
 	"testing"
 	"time"
 
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/timestamppb"
-	"google.golang.org/protobuf/types/known/wrapperspb"
 
 	"github.com/the-protobuf-project/runtime-go/events"
-	"github.com/the-protobuf-project/runtime-go/grpc/idempotency"
 	"github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1"
 	"github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1"
-	"github.com/the-protobuf-project/service/examples/generated/go/acme/idempotency/v1"
 	"github.com/the-protobuf-project/service/examples/generated/go/acme/webhook/v1"
 	"github.com/the-protobuf-project/service/examples/generated/repository/acme/calendar"
-	"github.com/the-protobuf-project/service/examples/generated/repository/acme/requestkeys"
 	"github.com/the-protobuf-project/service/examples/generated/repository/acme/webhook"
 	"github.com/the-protobuf-project/service/examples/generated/service/acme/booking/v1/bookingv1svc"
 	"github.com/the-protobuf-project/service/examples/generated/service/acme/calendar/v1/calendarv1svc"
-	"github.com/the-protobuf-project/service/examples/generated/service/acme/idempotency/v1/idempotencyv1svc"
 	"github.com/the-protobuf-project/service/examples/generated/service/acme/webhook/v1/webhookv1svc"
 )
 
@@ -58,44 +49,6 @@ func TestEventTypes(t *testing.T) {
 	if n := len(bookingv1svc.EventTypes()); n != 6 {
 		t.Errorf("booking declares %d event types, want 6: %v", n, bookingv1svc.EventTypes())
 	}
-}
-
-// TestErrorReasons checks the translator generated from the proto's
-// error_domain enum.
-func TestErrorReasons(t *testing.T) {
-	tr := bookingv1svc.NewTranslator()
-	st := wantStatus(t, tr.ToStatus(errors.Join(bookingv1svc.ErrCapacityExhausted)), codes.FailedPrecondition, bookingv1svc.ReasonCapacityExhausted)
-	if domainOf(st) != bookingv1svc.ErrorDomain {
-		t.Errorf("domain %q", domainOf(st))
-	}
-	wantStatus(t, tr.ToStatus(bookingv1svc.NewHoldNotActive("booking.acme.example/Hold", "organizationalUnits/o/holds/h", "hold h is released")),
-		codes.FailedPrecondition, bookingv1svc.ReasonHoldNotActive)
-	wantStatus(t, tr.ToStatus(bookingv1svc.NewHoldNotFound("reservation.hold", "hold h does not exist")),
-		codes.InvalidArgument, bookingv1svc.ReasonHoldNotFound)
-	wantStatus(t, tr.ToStatus(bookingv1svc.ErrEngineBusy), codes.ResourceExhausted, bookingv1svc.ReasonEngineBusy)
-	if !bookingv1svc.Retryable(bookingv1svc.ReasonEngineBusy) || bookingv1svc.Retryable(bookingv1svc.ReasonHoldNotActive) {
-		t.Error("Retryable disagrees with the proto")
-	}
-}
-
-// TestServerTranslatesDeclaredReasons checks that a generated server renders
-// its package's declared reasons with their codes by default: a logic error
-// wrapping ErrEngineBusy is RESOURCE_EXHAUSTED ENGINE_BUSY without the caller
-// passing servicex.WithTranslator.
-func TestServerTranslatesDeclaredReasons(t *testing.T) {
-	srv := bookingv1svc.NewHoldsServer(bookingv1svc.HoldsRepositories{}, nil).WithLogic(busyHolds{})
-	_, err := srv.ReleaseHold(context.Background(), &bookingv1.ReleaseHoldRequest{Name: "organizationalUnits/o/holds/h"})
-	st := wantStatus(t, err, codes.ResourceExhausted, bookingv1svc.ReasonEngineBusy)
-	if domainOf(st) != "booking.acme.example" {
-		t.Errorf("domain %q", domainOf(st))
-	}
-}
-
-// busyHolds is a HoldsLogic whose engine is always busy.
-type busyHolds struct{}
-
-func (busyHolds) ReleaseHold(context.Context, *bookingv1.ReleaseHoldRequest) (*bookingv1.Hold, error) {
-	return nil, fmt.Errorf("release: %w", bookingv1svc.ErrEngineBusy)
 }
 
 // TestDispatcher runs runtime-go's webhook dispatcher end to end over the
@@ -186,33 +139,5 @@ func TestDispatcher(t *testing.T) {
 	}
 	if due := must(store.DueDeliveries(c, time.Now().Add(time.Hour), 10)); len(due) != 0 {
 		t.Errorf("%d deliveries still due after the endpoint accepted", len(due))
-	}
-}
-
-// TestIdempotency runs runtime-go's idempotency interceptor over the
-// generated idempotency.Store: a request_id replayed returns the first
-// response without running the handler again.
-func TestIdempotency(t *testing.T) {
-	conn, c := open(t), ctx(t)
-	store := &idempotencyv1svc.IdempotencyStore{Keys: requestkeys.New(conn).IdempotencyKeys}
-	intercept := idempotency.Interceptor(store, idempotency.Options{Domain: "booking.acme.example"})
-
-	runs := 0
-	handler := func(context.Context, any) (any, error) {
-		runs++
-		return wrapperspb.String("first"), nil
-	}
-	info := &grpc.UnaryServerInfo{FullMethod: "/acme.booking.v1.Reservations/CreateReservation"}
-	// Any request declaring a string request_id opts in; the key message
-	// itself has one.
-	withID := func(id string) any { return &idempotencyv1.IdempotencyKey{RequestId: id} }
-
-	first := must(intercept(c, withID("7f9c2a52-1b9e-4d3f-9a8e-0c1d2e3f4a5b"), info, handler))
-	again := must(intercept(c, withID("7f9c2a52-1b9e-4d3f-9a8e-0c1d2e3f4a5b"), info, handler))
-	if runs != 1 {
-		t.Fatalf("the handler ran %d times for one request_id", runs)
-	}
-	if first.(*wrapperspb.StringValue).GetValue() != again.(*wrapperspb.StringValue).GetValue() {
-		t.Fatalf("the replay returned %v, want %v", again, first)
 	}
 }

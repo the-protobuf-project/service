@@ -9,7 +9,7 @@ import "strings"
 var genericWords = []string{"resource", "entity", "record", "item"}
 
 // deStutter renames the tables of d whose names stutter with their schema
-// (protokit's deStutterTables, for dedupe_schema_table): "schedule_exceptions"
+// (the store engine's deStutterTables, for dedupe_schema_table): "schedule_exceptions"
 // in "schedule" is "exceptions", and the eponymous "bookings" in "booking" is
 // "resource", or stays with keepEponymous. The schema "public" is skipped.
 func deStutter(d *database, keepEponymous bool) {

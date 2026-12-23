@@ -1,0 +1,94 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "servicecmd",
+    srcs = [
+        "gen_go.go",
+        "gen_rust.go",
+        "generate.go",
+        "main.go",
+        "model.go",
+        "params.go",
+        "registry.go",
+        "validate.go",
+        "version.go",
+    ],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/servicecmd",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//protoc-gen-service/internal/config",
+        "//protoc-gen-service/internal/gogen",
+        "//protoc-gen-service/internal/goseam",
+        "//protoc-gen-service/internal/graph",
+        "//protoc-gen-service/internal/layout",
+        "//protoc-gen-service/internal/rustgen",
+        "//protoc-gen-service/internal/spec",
+        "@tpp_kiln.abi//go/header",
+        "@tpp_kiln.abi//go/plugin",
+    ],
+)
+
+go_test(
+    name = "servicecmd_test",
+    srcs = [
+        "cases_test.go",
+        "editions_test.go",
+        "errors_test.go",
+        "generate_test.go",
+        "golden_files_test.go",
+        "golden_names_ast_test.go",
+        "golden_names_catalog_test.go",
+        "golden_names_rules_test.go",
+        "golden_names_test.go",
+        "golden_names_vars_test.go",
+        "golden_test.go",
+        "main_test.go",
+        "model_test.go",
+        "naming_test.go",
+        "params_test.go",
+        "registry_test.go",
+        "validate_test.go",
+        "version_test.go",
+    ],
+    # The cases, the service.v1 protos their symlinks point to, and kiln at
+    # _tools/kiln (see testdata_links), relative to protoc-gen-service/, the
+    # directory TestMain (main_test.go) changes to.
+    data = [
+        "//protoc-gen-service:testdata_files",
+        "//protoc-gen-service:testdata_links",
+    ],  # keep
+    embed = [":servicecmd"],
+    # keep
+    env = {
+        "KILN": "_tools/kiln",
+        "KILN_PLUGIN_CACHE": "off",
+    },
+    # The Rust cases run the program rustfmt (internal/rustgen/format.go), which
+    # Bazel's test environment does not have: take PATH and what rustup needs
+    # from the environment of the bazel command.
+    env_inherit = [
+        "CARGO_HOME",
+        "HOME",
+        "PATH",
+        "RUSTUP_HOME",
+        "RUSTUP_TOOLCHAIN",
+    ],  # keep
+    deps = [
+        "//protoc-gen-service/internal/goseam",
+        "//protoc-gen-service/internal/graph",
+        "//protoc-gen-service/internal/layout",
+        "//protoc-gen-service/internal/spec",
+        "//protoc-gen-service/internal/spectest",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/gonames",
+        "@tpp_kiln.abi//go/header",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/naming",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/plugintest",
+    ],
+)

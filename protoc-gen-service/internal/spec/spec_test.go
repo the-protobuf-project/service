@@ -115,7 +115,7 @@ func orElse(a, b string) string {
 }
 
 // TestModelIsTheOldModel: the model of every case, from kiln's graph, has the
-// dump of the model the old plugin built from protogen and protokit.
+// dump of the model the old plugin built from the Go plugin framework and the store engine.
 func TestModelIsTheOldModel(t *testing.T) {
 	spectest.Run(t, "../../testdata", build)
 }

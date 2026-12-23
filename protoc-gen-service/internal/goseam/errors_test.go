@@ -11,7 +11,7 @@ import (
 
 // TestGoNamesRefusalTexts: the texts protoc-gen-go v1.36 gives for the
 // refusals of its parameters and files, which the old plugin passed on as
-// protogen gave them and which testdata/_baseline/refusals.txt records for the
+// the Go plugin framework gave them and which testdata/_baseline/refusals.txt records for the
 // first. gonames words some of them differently, which is kiln#78, not
 // something to patch here: a case whose text differs is skipped, with both
 // texts, and it passes by itself when gonames says what protoc-gen-go says.

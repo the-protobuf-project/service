@@ -59,7 +59,8 @@ Includes: google/api and buf/validate for protoc come from
    naming.json    naming/ (Go, own go.mod, protokit v1.4.3): for every identifier of every
      proto under testdata (cases, _errors, strict inputs, with service.v1 and the
      imports): the output of naming.SnakeCase, PascalGo, Pluralize, CamelFirst and
-     GoPackage. Pluralize also gets SnakeCase of every identifier. Redo:
+     GoPackage. Pluralize also gets SnakeCase of every identifier. The program is removed from
+     the tree with the old plugin (P11); build it as in 8, then redo:
        cd _baseline/naming && GOFLAGS=-mod=mod go build -o naming . && \
        ./naming -I CASE/proto [-I CASE/imports] -I OLD/include -o one.json FILE.proto...
      for each case dir, then merge the pairs (keep one per input, sort by input).
@@ -85,7 +86,7 @@ KILN GAPS (v0.4.0, no workaround used)
      plugin/spec (packages, services, methods with their kind and request fields by proto
      name, resources, pattern segments, events, error reasons, adapters, bindings, warnings;
      the section "repositories", which is the layout of protoc-gen-store, only for a case with
-     store=true). specdump/ is the program: a protoc plugin with its own go.mod, which replaces
+     store=true). specdump/ (removed in P11, see 8) was the program: a protoc plugin with its own go.mod, which replaces
      the service module with this repository, so it builds against plugin/spec, plugin/generator
      and plugin/rustgen as they are in it (plugin/ is the old plugin, unchanged), and runs them as
      plugin/cmd/protoc-gen-service/main.go does (the same flag set, request handling, LoadConfig
@@ -93,7 +94,7 @@ KILN GAPS (v0.4.0, no workaround used)
      GenerateIR do, and writes the dump as spec.txt instead of rendering). Redo:
        cd _baseline/specdump && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/specdump .
        cd ../../.. && PROTO_INCLUDE=OLD/include _baseline/specdump/run.sh BIN/specdump OUT
-     (run.sh, from protoc-gen-service/, runs protoc on a dereferenced copy of each case exactly as
+     (run.sh, from protoc-gen-service/, as built in 8, runs protoc on a dereferenced copy of each case exactly as
      step 2 does, with --specdump_opt=params; OUT/CASE.txt are then copied to _baseline/spec/.)
      The test internal/spectest (run by internal/spec and by the main package) builds the new
      model under kiln for every case and compares its dump (spec.Dump): whole for a case without
@@ -154,3 +155,20 @@ KILN GAPS (v0.4.0, no workaround used)
    - resource_import_layout_store: the imported tenancy.v1 messages get tables (gorm/shop/tenancy, "tenancy.tenant_rows",
      the table name of the import is used, its datasource database "tenants_db" is not: they land in database "shop"),
      and the plugin's section "repositories" lists only the repository of the importing package.
+
+8. The two old-plugin tools, removed in P11 (the removal of the old plugin)
+   testdata/_baseline/naming/ and testdata/_baseline/specdump/ built against the old plugin's
+   packages (protokit, plugin/spec, plugin/generator, plugin/rustgen), which no longer exist in
+   the tree. Their outputs stay frozen here: naming.json and spec/*.txt. To rebuild them, take
+   the old plugin at f7f270e and the two directories from the last commit that had them, 4d409f6
+   (this branch, feat/on-kiln, before the removal; both are in its history), into one scratch
+   directory outside the checkout:
+       T=$(mktemp -d)
+       git -C CHECKOUT archive f7f270e | tar -x -C "$T"
+       git -C CHECKOUT archive 4d409f6 protoc-gen-service/testdata/_baseline/naming \
+           protoc-gen-service/testdata/_baseline/specdump | tar -x -C "$T"
+       cd "$T/protoc-gen-service/testdata/_baseline/specdump" && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/specdump .
+       cd "$T/protoc-gen-service/testdata/_baseline/naming"   && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/naming .
+   specdump's go.mod replaces the service module with ../../../.., the tree of f7f270e at that
+   depth, which is why both go in the same tree. The old binary of 1 is built in "$T" too:
+   go build -o OLD/protoc-gen-service ./plugin/cmd/protoc-gen-service.

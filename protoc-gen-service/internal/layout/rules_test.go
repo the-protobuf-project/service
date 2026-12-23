@@ -16,7 +16,7 @@ import (
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/layout"
 )
 
-// TestProviders: protokit's two refusals of a datasource.
+// TestProviders: the store engine's two refusals of a datasource.
 func TestProviders(t *testing.T) {
 	ds := func(provider string) string {
 		return "option (entity.v1.datasource) = {database: \"d\" provider: \"" + provider + "\"};\n"

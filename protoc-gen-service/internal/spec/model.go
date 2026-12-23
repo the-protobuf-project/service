@@ -12,7 +12,7 @@
 // service.v1 options of the nodes (internal/opts) and the Go names of
 // protoc-gen-go (internal/goseam). It holds elements of the request as
 // Message, Field, Enum and EnumValue (elements.go), where the old model held
-// protogen's. What the store's layout decides (the repositories of the
+// the Go plugin framework's. What the store's layout decides (the repositories of the
 // resources) comes from Options.Layout; see internal/layout.
 //
 // Dump writes the model as canonical text.

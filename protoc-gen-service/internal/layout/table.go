@@ -135,7 +135,7 @@ func (b *builder) materialize(d *database, schemaName string, ref graph.Ref[irv1
 }
 
 // normalizeJoins builds the join table of each repeated reference whose
-// target is a table of the database, as protokit does; one whose target is
+// target is a table of the database, as the store engine does; one whose target is
 // not keeps a column.
 func (b *builder) normalizeJoins() {
 	for _, j := range b.joins {

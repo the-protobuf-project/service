@@ -326,56 +326,6 @@
     "@@gazelle+//:extensions.bzl%go_deps": {
       "module_sums_v1": [
         {
-          "importpath": "github.com/fsnotify/fsnotify",
-          "sum": "h1:b0/UzAf9yR5rhf3RPm9gf3ehBPpf0oZKIjtpKrx59Ho=",
-          "version": "v1.10.1"
-        },
-        {
-          "importpath": "github.com/go-logr/logr",
-          "sum": "h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=",
-          "version": "v1.4.4"
-        },
-        {
-          "importpath": "github.com/golang/glog",
-          "sum": "h1:DrW6hGnjIhtvhOIiAKT6Psh/Kd/ldepEa81DKeiRJ5I=",
-          "version": "v1.2.5"
-        },
-        {
-          "importpath": "github.com/pmezard/go-difflib",
-          "sum": "h1:Jamvg5psRIccs7FGNTlIRMkT8wgtp5eCXdBlqhYGL6U=",
-          "version": "v1.0.1-0.20181226105442-5d4384ee4fb2"
-        },
-        {
-          "importpath": "go.opentelemetry.io/auto/sdk",
-          "sum": "h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=",
-          "version": "v1.2.1"
-        },
-        {
-          "importpath": "go.opentelemetry.io/otel",
-          "sum": "h1:j7ALJ/zgkS7Z6aeJW09p8VC9804bC+PpeTfCD4XPnOM=",
-          "version": "v1.47.0"
-        },
-        {
-          "importpath": "go.opentelemetry.io/otel/metric",
-          "sum": "h1:4PptaldXx3Eat1XjMZ68pPJEs5wrhlemctZE9a3UdWY=",
-          "version": "v1.47.0"
-        },
-        {
-          "importpath": "go.opentelemetry.io/otel/sdk",
-          "sum": "h1:zWXEr4j2lFefG87TU6Yg8a7ngfohIKFZHKp0Hf5hC6I=",
-          "version": "v1.47.0"
-        },
-        {
-          "importpath": "go.opentelemetry.io/otel/sdk/metric",
-          "sum": "h1:lfISg2j93VT6yqdk9OfUaZmw/GfcZqCCV3jdXtsPnKw=",
-          "version": "v1.47.0"
-        },
-        {
-          "importpath": "go.opentelemetry.io/otel/trace",
-          "sum": "h1:JOjX/Oci8K94QHddo+bbfya/Ai/nf6/dt9ZfrFNWSrM=",
-          "version": "v1.47.0"
-        },
-        {
           "importpath": "gopkg.in/check.v1",
           "sum": "h1:Hei/4ADfdWqJk1ZMxUNpqntNwaWcugrBjAiHlqqRiVk=",
           "version": "v1.0.0-20201130134442-10cb98267c6c"
@@ -388,89 +338,14 @@
           "version": "v1.36.12"
         },
         {
-          "importpath": "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go",
-          "sha256": "cd04279292dccb893e9d4bbdab10a88b723f3a034db81e3c425e35d7da7e7d9c",
-          "version": "v1.36.12-20260825204119-511051f7f437.2"
-        },
-        {
           "importpath": "github.com/the-protobuf-project/kiln/abi/go",
           "sha256": "f7160f67a578da228179667fdb5dfd1ecb756ba25a398b4160d0a4247507a75c",
           "version": "v0.4.1"
         },
         {
-          "importpath": "github.com/the-protobuf-project/protokit",
-          "sha256": "5f2a5db5cd0f28c7e5a65706b2ee0f96798227f72af5e4c6bd31fea347b8829c",
-          "version": "v1.4.3"
-        },
-        {
-          "importpath": "github.com/the-protobuf-project/store",
-          "sha256": "2d21d89590eefea9e92a4c3580daf6b5fa07bb4ac7cb1cfe4103681b7b888d69",
-          "version": "v1.10.1"
-        },
-        {
-          "importpath": "google.golang.org/genproto/googleapis/api",
-          "sha256": "29536182f06c9d72611974b2b097dc295d250cf061a5af673b9778661e896926",
-          "version": "v0.0.0-20261110000943-09e21b237f2c"
-        },
-        {
           "importpath": "gopkg.in/yaml.v3",
           "sha256": "21579860a20306fcf43b1bd234d1fba319499c77611b71c05f9bf3ba90dab939",
           "version": "v3.0.1"
-        },
-        {
-          "importpath": "github.com/agnivade/levenshtein",
-          "sha256": "906aeda3683a94012746e557441b778a4c35c9742565fb63979cbbeef1c252b8",
-          "version": "v1.2.2"
-        },
-        {
-          "importpath": "github.com/bufbuild/protocompile",
-          "sha256": "078602f8c57881b9ec4445d39018513ead5f6e8888855c82231d394404f7b755",
-          "version": "v0.14.1"
-        },
-        {
-          "importpath": "github.com/the-protobuf-project/store/plugin/entity",
-          "sha256": "bc3aa8134b120079ca97cb3ef2e865e4c55858ff3ae64594810c1e76d966cae5",
-          "version": "v0.1.0"
-        },
-        {
-          "importpath": "github.com/the-protobuf-project/telemetry/telemetry-go",
-          "sha256": "1319465391f9229982b4ecf3c81091a8842c64b9d1da38b16d9e306def801ae9",
-          "version": "v1.4.0"
-        },
-        {
-          "importpath": "github.com/vektah/gqlparser/v2",
-          "sha256": "c2bc0a469898c571afea0b229c5937d1ca9954c03104fe28e3d281113c9e6791",
-          "version": "v2.5.64"
-        },
-        {
-          "importpath": "golang.org/x/net",
-          "sha256": "7bbcec6b6af859939ec01bbe5234e556c867bf80e171abc23ad16c2c8e3951fe",
-          "version": "v0.62.0"
-        },
-        {
-          "importpath": "golang.org/x/sync",
-          "sha256": "febf4fed5dc12c0de24528f7065bf071cc74a2424070194aaf24617b91066cda",
-          "version": "v0.25.0"
-        },
-        {
-          "importpath": "golang.org/x/sys",
-          "sha256": "9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831",
-          "version": "v0.50.0"
-        },
-        {
-          "importpath": "golang.org/x/text",
-          "sha256": "3ca6d2dce274503d9a474a63448b0afac858be1cac8e6ea5dfdb1d0c38bb64da",
-          "version": "v0.44.0"
-        },
-        {
-          "importpath": "google.golang.org/genproto/googleapis/rpc",
-          "sha256": "cc87a436b5812cd113ef688ec9252354ecd570f2f58095ad3d1d45e0a4a15f1a",
-          "version": "v0.0.0-20261110000943-09e21b237f2c"
-        },
-        {
-          "importpath": "google.golang.org/grpc",
-          "sha256": "cefeec472544b4affa46dcf08a02af961f421f57d4514373713a2d7fd54dcaed",
-          "version": "v1.85.0"
         },
         {
           "importpath": "github.com/aymanbagabas/go-udiff",
@@ -541,6 +416,21 @@
           "importpath": "golang.org/x/mod",
           "sha256": "5d7532210906b985f7a3eb81f3f1ee248aa7e7cf1e179fdd8c2b7715671e522c",
           "version": "v0.43.0"
+        },
+        {
+          "importpath": "golang.org/x/sync",
+          "sha256": "febf4fed5dc12c0de24528f7065bf071cc74a2424070194aaf24617b91066cda",
+          "version": "v0.25.0"
+        },
+        {
+          "importpath": "golang.org/x/sys",
+          "sha256": "9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831",
+          "version": "v0.50.0"
+        },
+        {
+          "importpath": "golang.org/x/text",
+          "sha256": "3ca6d2dce274503d9a474a63448b0afac858be1cac8e6ea5dfdb1d0c38bb64da",
+          "version": "v0.44.0"
         },
         {
           "importpath": "github.com/bazel-contrib/bazel-gazelle/v2",
@@ -1238,9 +1128,9 @@
           "version": "v1.13.3"
         },
         {
-          "importpath": "github.com/arbovm/levenshtein",
-          "sha256": "427fcdbc7c24f1bafdd27edea5d4615cb2c42d0116343538d0f914c1f981dbe5",
-          "version": "v0.0.0-20160628152529-48b4e1c0c4d0"
+          "importpath": "github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp",
+          "sha256": "ec648ea66aa28e0df486d213dae24dcd5f6cd015d6178322c4c8b9d08d08b1ad",
+          "version": "v1.25.0"
         },
         {
           "importpath": "github.com/census-instrumentation/opencensus-proto",
@@ -1253,9 +1143,9 @@
           "version": "v2.3.0"
         },
         {
-          "importpath": "github.com/dgryski/trifles",
-          "sha256": "f9d4b9cb90328daa02dadaaf652f6481e30b4f734ccf7dd02023f93997965201",
-          "version": "v0.0.0-20230903005119-f50d829f2e54"
+          "importpath": "github.com/go-logr/logr",
+          "sha256": "c496f30d700f02b49a1b50bc2486a27c2f74df3dce75d9db6d2d43975b381727",
+          "version": "v1.4.2"
         },
         {
           "importpath": "github.com/go-logr/stdr",
@@ -1288,14 +1178,39 @@
           "version": "v0.6.1-0.20240319094008-0393e58bdf10"
         },
         {
-          "importpath": "github.com/stretchr/testify",
-          "sha256": "a6aa921ea6dedc1cbb384d3c1b79c58b6e5d6ce26d13b786ec60a99809ae1daa",
-          "version": "v1.12.1"
-        },
-        {
           "importpath": "github.com/yuin/goldmark",
           "sha256": "ee7fe4466203a01d3ac19adc134cdec99bc6de71992c28f3dd9a74480bff0603",
           "version": "v1.4.13"
+        },
+        {
+          "importpath": "go.opentelemetry.io/auto/sdk",
+          "sha256": "c1b92e73725a3def3236579bbd728887f617d1ea9b30f403f6e4885c48b1ff3f",
+          "version": "v1.1.0"
+        },
+        {
+          "importpath": "go.opentelemetry.io/otel",
+          "sha256": "03085eb193cd34bb7d11ed753cd8ea4586d8e08beab2e1f4cc6431c730c50e1e",
+          "version": "v1.34.0"
+        },
+        {
+          "importpath": "go.opentelemetry.io/otel/metric",
+          "sha256": "beeba1d205f3b122ad404d32ae08996bde4b1f38b3c9d86c664a428002da5c2e",
+          "version": "v1.34.0"
+        },
+        {
+          "importpath": "go.opentelemetry.io/otel/sdk",
+          "sha256": "08ebaf92c738debee68475d56d54589d471c9c019671f4a71b6b7756ed01798e",
+          "version": "v1.34.0"
+        },
+        {
+          "importpath": "go.opentelemetry.io/otel/sdk/metric",
+          "sha256": "ac7f091d0159d4e41c5e6148409ecbb508421fb00f0be3fc3e7e506b2762420c",
+          "version": "v1.34.0"
+        },
+        {
+          "importpath": "go.opentelemetry.io/otel/trace",
+          "sha256": "4f5d7fdf48a22f5006b38015e1717dc2a92d13ff2525b290ee7aab11aacd2d15",
+          "version": "v1.34.0"
         },
         {
           "importpath": "go.starlark.net",
@@ -1303,19 +1218,14 @@
           "version": "v0.0.0-20210223155950-e043a3d3c984"
         },
         {
-          "importpath": "go.yaml.in/yaml/v3",
-          "sha256": "4bf9de8891d4d71507d92568022f8241fb828d8d0a6c9204c130bf030f3e3b2f",
-          "version": "v3.0.6"
-        },
-        {
           "importpath": "golang.org/x/xerrors",
           "sha256": "aa5e3ec9bb7b9f681609efac019d9de1a7ba7719248ff1eaa27e78882db3d7f5",
           "version": "v0.0.0-20200804184101-5ec99f83aff1"
         },
         {
-          "importpath": "gonum.org/v1/gonum",
-          "sha256": "8a17681ea0d86cd2de00b2a87745287f5a8d7a0ad55ec0c26c5b52f3552d30e7",
-          "version": "v0.17.0"
+          "importpath": "google.golang.org/genproto/googleapis/api",
+          "sha256": "a262a40f9ed88853aaa3daab0f12c77f3eda1b19638173685ab08d1dc18416b8",
+          "version": "v0.0.0-20250106144421-5f5ef82da422"
         }
       ]
     },

@@ -100,7 +100,7 @@ func TestGoNamesRust(t *testing.T) {
 		}
 	}
 	// The same file is refused for Go, and for any other language, as the old
-	// plugin ran protogen on it before it looked at lang.
+	// plugin ran the Go plugin framework on it before it looked at lang.
 	for _, lang := range []string{"go", "c"} {
 		if _, err := New(goGen(t, "", bookFile("")), lang); err == nil {
 			t.Errorf("lang=%s: a file with no Go import path is accepted", lang)

@@ -11,7 +11,7 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/naming"
 )
 
-// The names below are protokit v1.4.3's, which abi/go/naming has no
+// The names below are the store engine v1.4.3's, which abi/go/naming has no
 // counterpart of. Those that abi/go/naming has are used from it.
 
 // isVersion reports whether seg is an API version such as "v1" or "v1beta1":
@@ -93,7 +93,7 @@ func squash(s string) string {
 
 // wellKnown are the messages with a column of their own, and freeform those
 // kept as one JSON column: no table is built from a field of them
-// (protokit's types.Relationalizable).
+// (the store engine's types.Relationalizable).
 var wellKnown = map[string]bool{
 	"google.protobuf.Timestamp": true, "google.protobuf.Duration": true,
 	"google.protobuf.DoubleValue": true, "google.protobuf.FloatValue": true,

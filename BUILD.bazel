@@ -1,5 +1,5 @@
 load("@gazelle//:def.bzl", "gazelle")
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 # gazelle:prefix github.com/the-protobuf-project/service
 
@@ -20,20 +20,11 @@ load("@rules_go//go:def.bzl", "go_library")
 # gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/plugin @tpp_kiln.abi//go/plugin
 # gazelle:resolve go github.com/the-protobuf-project/kiln/abi/go/plugintest @tpp_kiln.abi//go/plugintest
 
-# Not Bazel's: the old plugin and its tooling are removed by a later package
-# of the port, and the examples are modules of their own (see .bazelignore).
-# TEMPORARY, until that package lands:
+# Not Bazel's: plugin/cmd is the old install path of protoc-gen-service, a
+# shim of a few lines (its test builds it with the go tool); the examples are
+# Go modules of their own (see .bazelignore); plugin/pb/servicepbv1 is
+# protobuf/service/v1's go_proto_library (see gazelle:resolve above).
 # gazelle:exclude plugin/cmd
-# gazelle:exclude plugin/generator
-# gazelle:exclude plugin/rustgen
-# gazelle:exclude plugin/spec
-# gazelle:exclude plugin/servicev1
-# gazelle:exclude internal/aliasgen
-# TEMPORARY: tests the old plugin through protokit and store, which Bazel does
-# not build.
-# gazelle:exclude manifest_test.go
-# Permanent: plugin/pb/servicepbv1 is protobuf/service/v1's go_proto_library
-# (see gazelle:resolve above); the examples are Go modules of their own.
 # gazelle:exclude plugin/pb/servicepbv1
 # gazelle:exclude examples
 # The test cases are data (protoc-gen-service/BUILD.bazel globs them).
@@ -45,4 +36,13 @@ go_library(
     srcs = ["doc.go"],
     importpath = "github.com/the-protobuf-project/service",
     visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "service_test",
+    srcs = ["plugin_test.go"],
+    # plugin.yaml, at the test's directory.
+    data = ["plugin.yaml"],  # keep
+    embed = [":service"],
+    deps = ["@in_gopkg_yaml_v3//:yaml_v3"],
 )

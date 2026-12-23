@@ -5,7 +5,7 @@
 // the databases, schemas, tables and repositories of a run, which a server
 // persisting through them (store=true) must spell exactly as the store did.
 //
-// The store (through protokit) builds a table from each resource message of
+// The store (through the store engine) builds a table from each resource message of
 // the files to generate, and from each message a table reaches through a
 // field; it names them from the entity.v1 options of the protos, the layout
 // of layout.yaml (Policy) and the google.api.resource of the message. This
@@ -54,7 +54,7 @@ type Layout interface {
 }
 
 // Open builds the tables of the run: p is the policy of layout.yaml (nil
-// without one) and g the graph of the request. The errors are protokit's:
+// without one) and g the graph of the request. The errors are the store engine's:
 // a datasource provider it does not know, or two files of one database that
 // name two.
 func Open(p *Policy, g *graph.Graph) (Layout, error) {

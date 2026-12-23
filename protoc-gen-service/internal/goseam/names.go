@@ -55,7 +55,7 @@ type Names struct {
 
 // New builds the names of a run, once, and fails where protoc-gen-go fails: a
 // file with no Go import path, a bad paths= or module=. The old plugin let
-// protogen do that for both languages before it read anything else, so this
+// the Go plugin framework do that for both languages before it read anything else, so this
 // runs before validation. A Rust run needs no Go import path (the old plugin
 // gave every file with no go_package a synthetic one), and its parameters are
 // checked all the same.

@@ -1,5 +1,5 @@
 # What protoc-gen-service is, declared for anything that composes plugins.
-# protokit's manifest package parses and validates this file.
+# plugin_test.go parses it and checks what it says.
 
 # The vocabulary this plugin owns.
 provides: service

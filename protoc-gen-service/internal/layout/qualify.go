@@ -12,7 +12,7 @@ import (
 )
 
 // qualifyLocal names apart the messages of one schema that share a simple
-// name (protokit's qualifyLocalModels): a nested message takes the names of
+// name (the store engine's qualifyLocalModels): a nested message takes the names of
 // the messages around it, two that still collide gain their package's
 // domain, then a number. A table named after its message is renamed with it.
 func qualifyLocal(d *database) {
@@ -71,7 +71,7 @@ func qualifyLocal(d *database) {
 }
 
 // dedupeNames gives distinct SQL names to the tables of one schema that
-// share one (protokit's dedupeTableNames): each takes its model's singular
+// share one (the store engine's dedupeTableNames): each takes its model's singular
 // snake name, then a number.
 func dedupeNames(d *database) {
 	for _, s := range d.schemas {

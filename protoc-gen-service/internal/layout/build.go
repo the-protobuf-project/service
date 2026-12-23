@@ -13,7 +13,7 @@ import (
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
 )
 
-// database, schema and table are the part of protokit's IR the names of a
+// database, schema and table are the part of the store engine's IR the names of a
 // repository come from.
 type database struct {
 	name, provider string
@@ -37,7 +37,7 @@ type table struct {
 	generated   bool          // has a key the store synthesizes
 }
 
-// builder holds the tables of one run as protokit builds them.
+// builder holds the tables of one run as the store engine builds them.
 type builder struct {
 	p      *Policy
 	g      *graph.Graph
@@ -48,7 +48,7 @@ type builder struct {
 	joins  []*join
 }
 
-// build is protokit's buildDatabases: a table for each resource of each file
+// build is the store engine's buildDatabases: a table for each resource of each file
 // to generate, one for each message a field leads to, one for each many to
 // many relation, and the passes that name them apart.
 func (b *builder) build() error {
