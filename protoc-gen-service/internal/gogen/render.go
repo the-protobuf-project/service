@@ -52,8 +52,17 @@ func (g *generator) render(name, tpl string, view any) error {
 	if err != nil {
 		return fmt.Errorf("service: %s: generated code does not parse: %w\n\n%s", name, err, buf.String())
 	}
-	g.Gen.Write(name, src)
+	g.write(name, src)
 	return nil
+}
+
+// write adds a file to the response, through Input.Write when there is one.
+func (g *generator) write(name string, content []byte) {
+	if g.Write != nil {
+		g.Write(name, content)
+		return
+	}
+	g.Gen.Write(name, content)
 }
 
 // renderText renders a file that is not Go.
@@ -62,7 +71,7 @@ func (g *generator) renderText(name, tpl string, view any) error {
 	if err := tmpl.ExecuteTemplate(&buf, tpl, view); err != nil {
 		return fmt.Errorf("service: render %s: %w", name, err)
 	}
-	g.Gen.Write(name, buf.Bytes())
+	g.write(name, buf.Bytes())
 	return nil
 }
 

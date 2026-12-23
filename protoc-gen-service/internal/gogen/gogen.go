@@ -45,6 +45,8 @@ var tmpl = template.Must(template.New("service").Funcs(funcs).ParseFS(gotemplate
 type Input struct {
 	// Gen is the run: the files it writes, and the descriptors of the request.
 	Gen *plugin.Gen
+	// Write adds a file to the response; nil means Gen.Write.
+	Write func(name string, content []byte)
 	// Names are protoc-gen-go's names (internal/goseam).
 	Names *goseam.Names
 	// Model is what to render.

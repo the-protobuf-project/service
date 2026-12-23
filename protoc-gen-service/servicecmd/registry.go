@@ -25,6 +25,8 @@ type run struct {
 	// model is what the generators render: the classification of every
 	// service, resource, event, error and adapter (internal/spec).
 	model *spec.Model
+	// out writes the files, and holds the refusal of module= (module.go).
+	out *writer
 }
 
 // SEAM(generators): the generators of each language, registered by the

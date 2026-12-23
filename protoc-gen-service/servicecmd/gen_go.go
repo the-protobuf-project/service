@@ -12,6 +12,7 @@ func init() { registerGenerator("go", generateGo) }
 func generateGo(r *run) error {
 	return gogen.Generate(gogen.Input{
 		Gen:     r.gen,
+		Write:   r.out.write,
 		Names:   r.goNames,
 		Model:   r.model,
 		Version: resolveVersion(),

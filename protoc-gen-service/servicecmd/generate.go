@@ -34,12 +34,15 @@ func generate(g *plugin.Gen) error {
 	if err != nil {
 		return err
 	}
-	r := &run{params: p, graph: gr, gen: g, goNames: names}
+	r := &run{params: p, graph: gr, gen: g, goNames: names, out: newWriter(g)}
 	// The model comes before the language, as the old plugin built it before
 	// it rendered anything: an error of a service.v1 option is the error of
 	// the run, whichever generator there is.
 	if r.model, err = buildModel(r); err != nil {
 		return err
 	}
-	return generateLang(r)
+	if err := generateLang(r); err != nil {
+		return err
+	}
+	return r.out.check()
 }

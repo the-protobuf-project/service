@@ -21,5 +21,6 @@ func generateRust(r *run) error {
 		RepositoryModule: p.rustRepositoryModule,
 		Database:         p.rustDatabase,
 		CDN:              p.rustCDN,
+		Write:            r.out.write,
 	}, resolveVersion())
 }

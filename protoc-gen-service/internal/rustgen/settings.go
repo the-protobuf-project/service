@@ -47,6 +47,8 @@ type Settings struct {
 	// (app::open_cdn), over runtime-rs's cache::cdn. Opt-in, unlike Go's,
 	// because tpp-cache's cdn feature links a network client.
 	CDN bool
+	// Write adds a file to the response; nil means Gen.Write.
+	Write func(name string, content []byte)
 }
 
 // Target is one run of the generator.

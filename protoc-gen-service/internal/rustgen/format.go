@@ -39,6 +39,15 @@ func formatRust(source string) ([]byte, error) {
 	return formatted, nil
 }
 
+// write adds a file to the response, through Settings.Write when there is one.
+func (t *Target) write(name string, content []byte) {
+	if t.Settings.Write != nil {
+		t.Settings.Write(name, content)
+		return
+	}
+	t.g.Write(name, content)
+}
+
 // emit writes the Rust file name: the header of banner, a blank line and
 // body, formatted.
 func (t *Target) emit(name string, sources []string, note, body string) error {
@@ -47,12 +56,12 @@ func (t *Target) emit(name string, sources []string, note, body string) error {
 	if err != nil {
 		return fmt.Errorf("service: format %s: %w", name, err)
 	}
-	t.g.Write(name, formatted)
+	t.write(name, formatted)
 	return nil
 }
 
 // emitTOML writes the TOML file name with the header of banner and a blank
 // line before body.
 func (t *Target) emitTOML(name string, sources []string, note, body string) {
-	t.g.Write(name, []byte(banner.Render(banner.TOML, t.Version, sources, note)+"\n\n"+body))
+	t.write(name, []byte(banner.Render(banner.TOML, t.Version, sources, note)+"\n\n"+body))
 }
