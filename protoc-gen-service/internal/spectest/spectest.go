@@ -6,11 +6,11 @@
 // and compares its dump (spec.Dump) with the one the old plugin's model made
 // (testdata/_baseline/spec/CASE.txt, made by testdata/_baseline/specdump).
 //
-// A case without store=true is compared whole. A case with it is compared
-// without its section "repositories", which is the layout of protoc-gen-store
-// (internal/layout) and the oracle of P4: it is checked to be in the committed
-// dump, and to be the only thing left out. With SPECTEST_OUT=DIR in the
-// environment, the dump of each case is also written to DIR/CASE.txt.
+// Every case is compared whole, the section "repositories" of a case with
+// store=true included: it is the layout of protoc-gen-store (internal/layout),
+// and the warnings of a message the store builds no repository for are its
+// refusals. With SPECTEST_OUT=DIR in the environment, the dump of each case is
+// also written to DIR/CASE.txt.
 package spectest
 
 import (
@@ -27,7 +27,8 @@ import (
 )
 
 // Build builds the model of one run of the plugin, as the plugin does, and
-// says whether the run has store=true. It builds it without a layout.
+// says whether the run has store=true. It builds it as the plugin does,
+// with the layout of the run.
 type Build func(g *plugin.Gen) (m *spec.Model, store bool, err error)
 
 // Run checks every case of the testdata directory testdata, a path from the
@@ -51,7 +52,7 @@ func Run(t *testing.T, testdata string, build Build) {
 				if err != nil {
 					return err
 				}
-				got, store = spec.Dump(m, false), s
+				got, store = spec.Dump(m, s), s
 				return nil
 			})
 			if dir := os.Getenv("SPECTEST_OUT"); dir != "" {
@@ -63,7 +64,7 @@ func Run(t *testing.T, testdata string, build Build) {
 			if has != store {
 				t.Fatalf("store=%v, and the old dump has a repositories section: %v", store, has)
 			}
-			if diff := firstDiff(spec.WithoutRepositories(string(want)), got); diff != "" {
+			if diff := firstDiff(string(want), got); diff != "" {
 				t.Errorf("the model differs from the old one:\n%s", diff)
 			}
 		})

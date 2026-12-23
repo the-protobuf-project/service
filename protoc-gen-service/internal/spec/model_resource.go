@@ -12,8 +12,8 @@ type Resource struct {
 	Segments []Segment
 	Singular string // "organization", "organizational_unit"
 	// Repository is the store's generated package for the resource's schema,
-	// RepoInterface its interface ("OrganizationRepository"). Both are zero
-	// without Options.Layout: the layout is the store's (internal/layout).
+	// RepoInterface its interface ("OrganizationRepository"); the layout is
+	// the store's (internal/layout).
 	Repository    GoPkg
 	RepoInterface string
 	// Parented is the store's rule: a pattern of more than one segment, whose

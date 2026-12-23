@@ -9,8 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"google.golang.org/protobuf/reflect/protoreflect"
-
 	"github.com/the-protobuf-project/kiln/abi/go/naming"
 
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/layout"
@@ -55,11 +53,8 @@ func (b *builder) resource(m *Message) (*Resource, string, error) {
 		Parented: len(segs) > 1,
 		HasEtag:  m.Field("etag").IsString(),
 	}
-	if b.opts.Layout != nil {
-		pkg := repo.Package
-		r.Repository = GoPkg{Path: path.Join(b.opts.RepositoryModule, repo.Database, pkg), Name: pkg}
-		r.RepoInterface = repo.Table + "Repository"
-	}
+	r.Repository = GoPkg{Path: path.Join(b.opts.RepositoryModule, repo.Database, repo.Package), Name: repo.Package}
+	r.RepoInterface = repo.Table + "Repository"
 	if err := b.behavior(r); err != nil {
 		return nil, "", err
 	}
@@ -70,15 +65,13 @@ func (b *builder) resource(m *Message) (*Resource, string, error) {
 	return r, "", nil
 }
 
-// repository is the repository of the table built from m. With a layout it is
-// the store's answer. Without one it is the store's rule as the old plugin met
-// it, SEAM(P4): a table is built from a top-level message, not a nested one.
+// repository is the repository of the table built from m, which the store's
+// layout (internal/layout) answers; a build without one has none.
 func (b *builder) repository(m *Message) (layout.Repository, bool, error) {
-	if b.opts.Layout != nil {
-		return b.opts.Layout.Repository(m.FullName)
+	if b.opts.Layout == nil {
+		return layout.Repository{}, false, nil
 	}
-	_, top := m.Desc.Parent().(protoreflect.FileDescriptor)
-	return layout.Repository{}, top, nil
+	return b.opts.Layout.Repository(m.FullName)
 }
 
 // behavior reads the field sets of r by google.api.field_behavior from kiln's

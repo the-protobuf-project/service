@@ -50,13 +50,3 @@ func TestKindString(t *testing.T) {
 		}
 	}
 }
-
-func TestWithoutRepositories(t *testing.T) {
-	d := "a\n  warning: \"repositories: x\"\nresources: 0\nrepositories: 1\n  repository: p n\n"
-	if got := WithoutRepositories(d); got != "a\n  warning: \"repositories: x\"\nresources: 0\n" {
-		t.Errorf("WithoutRepositories = %q", got)
-	}
-	if WithoutRepositories("a\n") != "a\n" {
-		t.Error("a dump with no section changed")
-	}
-}

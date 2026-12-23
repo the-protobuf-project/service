@@ -5,11 +5,16 @@ go_library(
     srcs = ["config.go"],
     importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/config",
     visibility = ["//protoc-gen-service:__subpackages__"],
-    deps = ["@in_gopkg_yaml_v3//:yaml_v3"],
+    deps = [
+        "//protoc-gen-service/internal/layout",
+        "@in_gopkg_yaml_v3//:yaml_v3",
+    ],
 )
 
 go_test(
     name = "config_test",
     srcs = ["config_test.go"],
+    # The refusals of the layout, from //protoc-gen-service.
+    data = ["//protoc-gen-service:testdata_files"],  # keep
     deps = [":config"],
 )

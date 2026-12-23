@@ -86,21 +86,20 @@ func TestParametersBeforeTheModel(t *testing.T) {
 	}
 }
 
-// TestStoreIsTheSeam: a run that persists through the store's repositories
-// needs the layout, which is SEAM(P4): one error that names the seam, whether
-// or not the model has an error of its own. A run that does not, never asks.
-func TestStoreIsTheSeam(t *testing.T) {
+// TestStoreHasItsLayout: a run that persists through the store's repositories
+// builds the layout of the store, as every run does, and no longer ends with
+// the error of the seam it was before.
+func TestStoreHasItsLayout(t *testing.T) {
 	const dir = "testdata/booking"
 	param, err := os.ReadFile(filepath.Join(dir, "params"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	p := strings.TrimSpace(string(param))
-	if got := runOn(t, dir, p); !strings.Contains(got, "SEAM(P4)") || !strings.HasPrefix(got, "service: store=true needs the layout") {
-		t.Errorf("store=true: error %q, want the seam's", got)
+	if got := runOn(t, dir, p); got != "" {
+		t.Errorf("store=true: error %q, want none", got)
 	}
-	handler := strings.Replace(p, ",store=true", "", 1)
-	if got := runOn(t, dir, handler); strings.Contains(got, "SEAM(P4)") {
-		t.Errorf("without store: error %q, want no ask of the layout", got)
+	if got := runOn(t, dir, strings.Replace(p, ",store=true", "", 1)); got != "" {
+		t.Errorf("without store: error %q, want none", got)
 	}
 }

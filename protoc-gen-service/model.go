@@ -49,19 +49,18 @@ func (p *params) modelOptions() spec.Options {
 }
 
 // buildModel builds the model of the run, after the parameters were validated.
-// A run that persists through the repositories of protoc-gen-store (store=true)
-// opens their layout first, which is SEAM(P4) and ends the run with its one
-// error; any other run never touches it. The warnings of the model are
-// printed, as the old plugin printed them.
+// Every run opens the layout of protoc-gen-store first, as the old plugin built
+// the IR of the store first: a message it builds no repository for is no
+// resource a server serves, whether or not the run persists through it. A
+// layout it cannot build ends the run. The warnings of the model are printed,
+// as the old plugin printed them.
 func buildModel(r *run) (*spec.Model, error) {
 	o := r.params.modelOptions()
-	if r.params.store {
-		l, err := layout.Open(r.params.cfg.LayoutYAML(), r.graph)
-		if err != nil {
-			return nil, err
-		}
-		o.Layout = l
+	l, err := layout.Open(r.params.cfg.Layout(), r.graph)
+	if err != nil {
+		return nil, err
 	}
+	o.Layout = l
 	m, err := spec.Build(r.gen, r.graph, r.goNames, o)
 	if err != nil {
 		return nil, err

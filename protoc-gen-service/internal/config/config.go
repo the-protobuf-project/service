@@ -7,8 +7,8 @@
 // MCP stubs of the proto packages that match, which the model reads. And the
 // layout, protoc-gen-store's naming policy (strip_version, datasources, ...),
 // which service repeats so that it names the repository packages as the
-// store did. The layout is only kept here, undecoded, for internal/layout:
-// what its keys mean is the store's.
+// store did. The layout is decoded into layout.Policy, whose keys are the
+// store's; a key that neither knows is refused.
 //
 //	strip_version: true
 //	datasources:
@@ -29,19 +29,21 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/layout"
 )
 
-// Config is a loaded service.yaml.
+// Config is a loaded service.yaml: the bindings, and the keys of the layout
+// inline, as in protoc-gen-store's own file. Its name is the one yaml prints
+// for a key it does not know.
 type Config struct {
+	// Policy is the naming policy of the layout.
+	layout.Policy `yaml:",inline"`
+
 	// Bindings place the gRPC, gateway and MCP packages of matching proto
 	// packages, first match wins; an unset template falls back to the plugin
 	// parameter of the same name.
-	Bindings []BindingRule
-
-	// Layout is every other key of the file, as YAML, for internal/layout to
-	// decode. It is nil when the file has no other key. Whether a key is
-	// known is the layout's to say: this package does not check them.
-	Layout []byte
+	Bindings []BindingRule `yaml:"bindings"`
 }
 
 // BindingRule is one bindings: entry.
@@ -51,13 +53,6 @@ type BindingRule struct {
 	GrpcPackage    string `yaml:"grpc_package"`
 	GatewayPackage string `yaml:"gateway_package"`
 	MCPPackage     string `yaml:"mcp_package"`
-}
-
-// file is the shape of service.yaml: the keys this package knows, and the
-// rest.
-type file struct {
-	Bindings []BindingRule        `yaml:"bindings"`
-	Rest     map[string]yaml.Node `yaml:",inline"`
 }
 
 // Load reads the file at path. An empty path is no config: it returns nil and
@@ -74,19 +69,13 @@ func Load(path string) (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("service: read config %s: %w", path, err)
 	}
-	var f file
+	var c Config
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
-	if err := dec.Decode(&f); err != nil {
+	if err := dec.Decode(&c); err != nil {
 		return nil, fmt.Errorf("service: parse config %s: %w", path, err)
 	}
-	c := &Config{Bindings: f.Bindings}
-	if len(f.Rest) > 0 {
-		if c.Layout, err = yaml.Marshal(f.Rest); err != nil {
-			return nil, fmt.Errorf("service: parse config %s: %w", path, err)
-		}
-	}
-	return c, nil
+	return &c, nil
 }
 
 // Rule is the first binding rule that matches the proto package pkg, and
@@ -103,12 +92,12 @@ func (c *Config) Rule(pkg string) (BindingRule, bool) {
 	return BindingRule{}, false
 }
 
-// LayoutYAML is the layout part of the file, nil without a config or a layout.
-func (c *Config) LayoutYAML() []byte {
+// Layout is the naming policy of the layout, nil without a config.
+func (c *Config) Layout() *layout.Policy {
 	if c == nil {
 		return nil
 	}
-	return c.Layout
+	return &c.Policy
 }
 
 func matches(pattern, pkg string) bool {

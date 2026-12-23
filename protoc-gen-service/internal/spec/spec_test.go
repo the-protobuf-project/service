@@ -14,6 +14,7 @@ import (
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/config"
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/goseam"
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/layout"
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/spec"
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/spectest"
 )
@@ -93,6 +94,12 @@ func buildWith(g *plugin.Gen, change func(*spec.Options)) (*spec.Model, bool, er
 			},
 		}
 	}
+	// As the plugin does, every run opens the layout of the store.
+	l, err := layout.Open(cfg.Layout(), gr)
+	if err != nil {
+		return nil, r.store, err
+	}
+	o.Layout = l
 	if change != nil {
 		change(&o)
 	}

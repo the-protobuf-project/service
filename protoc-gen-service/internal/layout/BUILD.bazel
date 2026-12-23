@@ -2,14 +2,53 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "layout",
-    srcs = ["layout.go"],
+    srcs = [
+        "build.go",
+        "datasource.go",
+        "layout.go",
+        "names.go",
+        "options.go",
+        "policy.go",
+        "qualify.go",
+        "stutter.go",
+        "table.go",
+    ],
     importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/layout",
     visibility = ["//protoc-gen-service:__subpackages__"],
-    deps = ["//protoc-gen-service/internal/graph"],
+    deps = [
+        "//protoc-gen-service/internal/graph",
+        "@org_golang_google_protobuf//encoding/protowire",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/naming",
+    ],
 )
 
 go_test(
     name = "layout_test",
-    srcs = ["layout_test.go"],
-    deps = [":layout"],
+    srcs = [
+        "agreement_test.go",
+        "layout_test.go",
+        "policy_test.go",
+        "rules_test.go",
+    ],
+    # The cases and kiln, from //protoc-gen-service (see its testdata_links).
+    data = [
+        "//protoc-gen-service:testdata_files",
+        "//protoc-gen-service:testdata_links",
+    ],  # keep
+    embed = [":layout"],
+    # keep
+    env = {
+        "KILN": "../../_tools/kiln",
+        "KILN_PLUGIN_CACHE": "off",
+    },
+    deps = [
+        "//protoc-gen-service/internal/config",
+        "//protoc-gen-service/internal/graph",
+        "@org_golang_google_protobuf//encoding/protowire",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/naming",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/plugintest",
+    ],
 )

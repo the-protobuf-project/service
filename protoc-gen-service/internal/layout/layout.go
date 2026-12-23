@@ -1,24 +1,25 @@
 // Copyright 2026 The Protobuf Project authors.
 // SPDX-License-Identifier: Apache-2.0
 
-// Package layout is the seam to protoc-gen-store's layout: the names that the
-// store gave the databases, schemas, tables and repositories of a run, which a
-// server persisting through them (store=true) must spell exactly as the store
-// did.
+// Package layout is protoc-gen-store's layout: the names that the store gave
+// the databases, schemas, tables and repositories of a run, which a server
+// persisting through them (store=true) must spell exactly as the store did.
 //
-// SEAM(P4): there is no implementation. The old plugin took the layout through
-// protokit (its IR of databases, schemas, tables and columns, named by the
-// layout of service.yaml) and through store's plugin/entity; the kiln port
-// takes it from here, behind one interface, and nothing else of the plugin
-// knows how the store names a thing. Open says so with one error until P4
-// writes it. A run that does not persist through the store (store=false, the
-// handler model) never calls Open and never needs a name from here.
-//
-// Nothing here guesses a name.
+// The store (through protokit) builds a table from each resource message of
+// the files to generate, and from each message a table reaches through a
+// field; it names them from the entity.v1 options of the protos, the layout
+// of layout.yaml (Policy) and the google.api.resource of the message. This
+// package does the same from kiln's graph, and nothing else of the plugin
+// knows how a thing is named. The old plugin read the entity.v1 options (and
+// not the deprecated orm.v1 and store.v1 spellings of them) through
+// protoc-gen-store's reader; so does this package, by field number, because
+// the old plugin is the specification.
 package layout
 
 import (
-	"errors"
+	"sort"
+
+	"github.com/the-protobuf-project/kiln/abi/go/naming"
 
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
 )
@@ -36,6 +37,8 @@ type Repository struct {
 	// Table is the local name of the table: the repository interface is
 	// Table + "Repository" ("OrganizationRepository").
 	Table string
+	// SQLName is the name of the table in its schema ("organizations").
+	SQLName string
 }
 
 // Layout answers what the store's layout decides, for one run.
@@ -50,15 +53,54 @@ type Layout interface {
 	Repositories() ([]Repository, error)
 }
 
-// ErrSeam is the error of a run that needs the layout, which is not
-// written yet. errors.Is finds it in what Open returns.
-var ErrSeam = errors.New("service: store=true needs the layout of protoc-gen-store (the names of its databases, " +
-	"schemas, tables and repositories), which the kiln port does not have yet: SEAM(P4), internal/layout")
-
-// Open returns the layout of a run: config is the layout part of service.yaml
-// (internal/config, nil without one) and g the graph of the request.
-//
-// SEAM(P4): it returns ErrSeam.
-func Open(config []byte, g *graph.Graph) (Layout, error) {
-	return nil, ErrSeam
+// Open builds the tables of the run: p is the policy of layout.yaml (nil
+// without one) and g the graph of the request. The errors are protokit's:
+// a datasource provider it does not know, or two files of one database that
+// name two.
+func Open(p *Policy, g *graph.Graph) (Layout, error) {
+	b := &builder{p: p, g: g, byName: map[string]*database{}}
+	if err := b.build(); err != nil {
+		return nil, err
+	}
+	var repos []Repository
+	byMessage := map[string]Repository{}
+	for _, d := range b.order {
+		for _, s := range d.schemas {
+			for _, t := range s.tables {
+				if t.msg == nil || t.valueObject || !t.generated {
+					continue
+				}
+				r := Repository{
+					Database: d.name, Schema: s.name, Package: naming.GoPackage(s.name),
+					Table: t.local, SQLName: t.name,
+				}
+				repos = append(repos, r)
+				byMessage[t.full] = r
+			}
+		}
+	}
+	sort.SliceStable(repos, func(i, j int) bool {
+		a, c := repos[i], repos[j]
+		if a.Database != c.Database {
+			return a.Database < c.Database
+		}
+		if a.Schema != c.Schema {
+			return a.Schema < c.Schema
+		}
+		return a.Table < c.Table
+	})
+	return &tables{repos: repos, byMessage: byMessage}, nil
 }
+
+// tables is the Layout of a run.
+type tables struct {
+	repos     []Repository
+	byMessage map[string]Repository
+}
+
+func (t *tables) Repository(message string) (Repository, bool, error) {
+	r, ok := t.byMessage[message]
+	return r, ok, nil
+}
+
+func (t *tables) Repositories() ([]Repository, error) { return t.repos, nil }

@@ -32,11 +32,11 @@ type Options struct {
 	Gateway, MCP bool
 	// ErrorDomain overrides every service's default ErrorInfo domain.
 	ErrorDomain string
-	// Layout is the layout of protoc-gen-store (internal/layout), for a run
-	// that persists through its repositories (store=true). Without it the
-	// repositories of the model are empty, and a resource has a repository
-	// when it is a top-level message: SEAM(P4), the store builds no table from a
-	// nested one. With it, the store's answer decides.
+	// Layout is the layout of protoc-gen-store (internal/layout): which
+	// message has a repository, and where. Every run needs it, because a
+	// message the store builds no repository for is no resource a server
+	// serves, whether or not the run persists through the store. Without it
+	// no message has one.
 	Layout layout.Layout
 }
 

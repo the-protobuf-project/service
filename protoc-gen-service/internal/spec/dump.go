@@ -113,11 +113,3 @@ func Dump(m *Model, store bool) string {
 	}
 	return o.b.String()
 }
-
-// WithoutRepositories is a dump without its section "repositories".
-func WithoutRepositories(dump string) string {
-	if i := strings.Index(dump, "\nrepositories: "); i >= 0 {
-		return dump[:i+1]
-	}
-	return dump
-}

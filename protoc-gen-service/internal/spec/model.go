@@ -13,7 +13,7 @@
 // protoc-gen-go (internal/goseam). It holds elements of the request as
 // Message, Field, Enum and EnumValue (elements.go), where the old model held
 // protogen's. What the store's layout decides (the repositories of the
-// resources) is filled in only when Options.Layout is set; see internal/layout.
+// resources) comes from Options.Layout; see internal/layout.
 //
 // Dump writes the model as canonical text.
 package spec
@@ -47,8 +47,7 @@ type Model struct {
 	Packages []*Package
 	// Repositories are every repository package protoc-gen-store wrote for
 	// the run, by import path: what an application opens on one connection,
-	// whether or not a generated server persists through it. Empty without
-	// Options.Layout.
+	// whether or not a generated server persists through it.
 	Repositories []GoPkg
 	// Warnings are methods that look standard but could not be generated,
 	// with the reason; the plugin prints them and leaves those methods to

@@ -9,8 +9,7 @@ import (
 )
 
 // repositories lists the repositories of the run, from the layout. Without
-// one the model has none: a run that persists through no repository has no
-// use for them.
+// one the model has none.
 func (b *builder) repositories() error {
 	if b.opts.Layout == nil {
 		return nil
