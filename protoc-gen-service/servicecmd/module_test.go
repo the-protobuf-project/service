@@ -36,8 +36,9 @@ func TestModuleRefusal(t *testing.T) {
 	}
 }
 
-// TestModuleMatching: files that all start with module= are written, and
-// there is no refusal. An empty module= is no module.
+// TestModuleMatching: files that all start with module= are written without
+// that prefix, as protoc-gen-go's framework wrote them, and there is no
+// refusal. An empty module= is no module: the names stay whole.
 func TestModuleMatching(t *testing.T) {
 	req := plugintest.Request(t, "testdata/options_all/proto", goOK)
 	all := serveRequest(t, req)
@@ -46,10 +47,28 @@ func TestModuleMatching(t *testing.T) {
 	}
 	dir := all.GetFile()[0].GetName()
 	dir = dir[:strings.Index(dir, "/")]
-	for _, param := range []string{goOK + ",module=" + dir, goOK + ",module="} {
+	for param, prefix := range map[string]string{goOK + ",module=" + dir: dir + "/", goOK + ",module=": ""} {
 		resp := serveRequest(t, plugintest.Request(t, "testdata/options_all/proto", param))
 		if resp.GetError() != "" || len(resp.GetFile()) != len(all.GetFile()) {
 			t.Errorf("%q: %q, %d files", param, resp.GetError(), len(resp.GetFile()))
+			continue
+		}
+		for i, f := range resp.GetFile() {
+			if want := strings.TrimPrefix(all.GetFile()[i].GetName(), prefix); f.GetName() != want {
+				t.Errorf("%q: file %d is %q, want %q", param, i, f.GetName(), want)
+			}
+		}
+	}
+}
+
+// TestModuleRust: a lang=rust run always writes the root mod.rs, which no
+// module= prefix covers, so the old plugin refused every module= for Rust,
+// naming the first file outside it; so does this one.
+func TestModuleRust(t *testing.T) {
+	for module, bad := range map[string]string{"shapes/nested": "shapes/mod.rs", "shapes": "mod.rs"} {
+		want := bad + `: generated file does not match prefix "` + module + `"`
+		if got := serveRequest(t, plugintest.Request(t, "testdata/nested_rust/proto", "lang=rust,module="+module)); got.GetError() != want {
+			t.Errorf("module=%s: error %q, want %q", module, got.GetError(), want)
 		}
 	}
 }

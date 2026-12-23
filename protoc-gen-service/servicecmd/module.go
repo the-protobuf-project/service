@@ -22,8 +22,8 @@ func moduleOf(param string) string {
 	return module
 }
 
-// writer writes the files of a run and, with module=, notes the first file
-// that is outside the module: protoc-gen-go's framework refused such a
+// writer writes the files of a run and, with module=, trims the prefix from
+// each file name and notes the first file that is outside the module: protoc-gen-go's framework refused such a
 // file, naming the first in the order the files were generated in, after the
 // generator had finished. The files are still written; the run is refused
 // by check, so a generator's own error comes before it, as it did.
@@ -37,10 +37,17 @@ func newWriter(g *plugin.Gen) *writer {
 	return &writer{gen: g, module: moduleOf(g.Param())}
 }
 
-// write adds a file to the response.
+// write adds a file to the response. With module= the file's name loses the
+// prefix module+"/", as protoc-gen-go's framework trimmed it (the output
+// directory then stands for the module); a file that does not start with it
+// is written under its own name, and the run is refused by check.
 func (w *writer) write(name string, content []byte) {
-	if w.module != "" && w.bad == "" && !strings.HasPrefix(name, w.module+"/") {
-		w.bad = name
+	if w.module != "" {
+		if trimmed, ok := strings.CutPrefix(name, w.module+"/"); ok {
+			name = trimmed
+		} else if w.bad == "" {
+			w.bad = name
+		}
 	}
 	w.gen.Write(name, content)
 }
