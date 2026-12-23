@@ -100,7 +100,7 @@ func TestStoreIsTheSeam(t *testing.T) {
 		t.Errorf("store=true: error %q, want the seam's", got)
 	}
 	handler := strings.Replace(p, ",store=true", "", 1)
-	if got := runOn(t, dir, handler); !strings.HasPrefix(got, "service: the kiln port has no generator for lang=go yet") {
-		t.Errorf("without store: error %q, want the registry's", got)
+	if got := runOn(t, dir, handler); strings.Contains(got, "SEAM(P4)") {
+		t.Errorf("without store: error %q, want no ask of the layout", got)
 	}
 }

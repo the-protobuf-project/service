@@ -8,7 +8,6 @@ package generator
 
 import (
 	"bytes"
-	"embed"
 	"fmt"
 	"go/format"
 	"os"
@@ -21,6 +20,7 @@ import (
 	"github.com/the-protobuf-project/protokit"
 	"github.com/the-protobuf-project/protokit/schema"
 
+	"github.com/the-protobuf-project/service/internal/gotemplates"
 	"github.com/the-protobuf-project/service/plugin/servicev1"
 	"github.com/the-protobuf-project/service/plugin/spec"
 )
@@ -28,10 +28,7 @@ import (
 // TargetName is the protokit target this plugin registers.
 const TargetName = "goservice"
 
-//go:embed templates/*.tmpl
-var templates embed.FS
-
-var tmpl = template.Must(template.New("service").Funcs(funcs).ParseFS(templates, "templates/*.tmpl"))
+var tmpl = template.Must(template.New("service").Funcs(funcs).ParseFS(gotemplates.FS, "*.tmpl"))
 
 // Settings are the plugin opts.
 type Settings struct {

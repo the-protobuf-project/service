@@ -34,16 +34,51 @@ func serve(t *testing.T, param string) string {
 	return resp.GetError()
 }
 
-// TestNoGeneratorYet: a valid request is refused, after validation, with one
-// clear error from the registry seam (registry.go), for each language.
-func TestNoGeneratorYet(t *testing.T) {
+// withoutGenerators runs f with an empty registry (registry.go), so that it
+// holds whichever generators are registered, and puts the registry back.
+func withoutGenerators(t *testing.T, f func()) {
+	t.Helper()
+	saved := generators
+	generators = map[string]func(*run) error{}
+	defer func() { generators = saved }()
+	f()
+}
+
+// TestRegistrySeam: a valid request for a language with no registered
+// generator is refused, after validation, with one clear error from the
+// registry seam (registry.go). The registry is emptied for the test, so it is
+// true whichever generators are registered.
+func TestRegistrySeam(t *testing.T) {
+	withoutGenerators(t, func() {
+		for param, want := range map[string]string{
+			goOK:                     "service: the kiln port has no generator for lang=go yet",
+			"lang=rust":              "service: the kiln port has no generator for lang=rust yet",
+			goOK + ",strict=anyrule": "service: the kiln port has no generator for lang=go yet",
+		} {
+			if got := serve(t, param); !strings.HasPrefix(got, want) {
+				t.Errorf("%q: error %q, want it to start with %q", param, got, want)
+			}
+		}
+	})
+}
+
+// TestUnregisteredLanguage: a language nobody registers is refused by the
+// seam with the same one error, whatever else is registered.
+func TestUnregisteredLanguage(t *testing.T) {
+	err := generateLang(&run{params: &params{lang: "nobody-registers-this"}})
+	if err == nil || err.Error() != "service: the kiln port has no generator for lang=nobody-registers-this yet" {
+		t.Errorf("generateLang = %v", err)
+	}
+}
+
+// TestValidationRefusals: a request that validation refuses is refused with
+// the same text whichever generators are registered, because validation comes
+// before the registry.
+func TestValidationRefusals(t *testing.T) {
 	for param, want := range map[string]string{
-		goOK:                     "service: the kiln port has no generator for lang=go yet",
-		"lang=rust":              "service: the kiln port has no generator for lang=rust yet",
-		goOK + ",lang=c":         `service: unsupported lang "c" (use go or rust)`,
-		"lang=rust,cache=true":   "service: cache=true requires store=true",
-		"":                       "service: the go_module opt is required",
-		goOK + ",strict=anyrule": "service: the kiln port has no generator for lang=go yet",
+		goOK + ",lang=c":       `service: unsupported lang "c" (use go or rust)`,
+		"lang=rust,cache=true": "service: cache=true requires store=true",
+		"":                     "service: the go_module opt is required",
 	} {
 		if got := serve(t, param); !strings.HasPrefix(got, want) {
 			t.Errorf("%q: error %q, want it to start with %q", param, got, want)
