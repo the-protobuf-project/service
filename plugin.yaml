@@ -15,7 +15,7 @@ annotations:
   buf.build/the-protobuf-project/entity: '^1'
 
 runtime:
-  go: '>=1.26'
+  go: '>=1.27'
 
 facets:
   # service.v1 is this plugin's own; entity.v1 is structure, not a facet.
