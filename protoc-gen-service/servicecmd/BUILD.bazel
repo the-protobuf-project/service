@@ -6,6 +6,7 @@ go_library(
         "gen_go.go",
         "gen_rust.go",
         "generate.go",
+        "kilnversion.go",
         "main.go",
         "model.go",
         "module.go",
@@ -43,6 +44,7 @@ go_test(
         "golden_names_test.go",
         "golden_names_vars_test.go",
         "golden_test.go",
+        "kilnversion_test.go",
         "main_test.go",
         "model_test.go",
         "module_test.go",
@@ -92,5 +94,6 @@ go_test(
         "@tpp_kiln.abi//go/naming",
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/plugintest",
+        "@tpp_kiln.abi//go/pluginv1",
     ],
 )

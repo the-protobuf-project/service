@@ -21,6 +21,9 @@ func generate(g *plugin.Gen) error {
 	if err != nil {
 		return err
 	}
+	if err := checkKiln(g); err != nil {
+		return err
+	}
 	// The Go names come first, as the Go plugin framework's did: its refusals (a file with no
 	// Go import path, a bad paths=) came before any of validate's.
 	names, err := goseam.New(g, p.lang)
