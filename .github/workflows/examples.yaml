@@ -43,6 +43,15 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
         run: go test ./protoc-gen-service/internal/rustgen
+      # The plugin built from this tree, under kiln, writes both src/generated
+      # directories; rustfmt (installed above) formats what it writes.
+      - name: Committed Rust examples are current
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          scripts/rust-examples.sh
+          git diff --exit-code -- examples/rust/src/generated/ examples/rust-store/src/generated/ \
+            || (echo "::error::the Rust examples are stale: run scripts/rust-examples.sh, then commit" && exit 1)
       - name: Check Rust formatting
         run: cargo +stable fmt --manifest-path examples/rust/Cargo.toml --check
       - name: Lint Rust services

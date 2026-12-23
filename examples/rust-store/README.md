@@ -17,14 +17,16 @@ runtime-rs is a git dependency on its `main` branch; `Cargo.lock` pins the
 commit, so CI's `--locked` builds reproduce. The "Generated Rust services" job
 runs this crate's fmt, clippy and tests.
 
-`src/generated/` is checked by `go test ./plugin/rustgen` (`-update-rust`
-rewrites it). Regenerate `src/repository/` with protoc-gen-store
+`src/generated/` is written by `scripts/rust-examples.sh` (`just rust-generate`)
+from the protos and the `params` of
+`protoc-gen-service/testdata/examples_rust_store`; `just examples-check` and the
+"Generated Rust services" CI job fail when it is stale. Regenerate `src/repository/` with protoc-gen-store
 (`lang=rust target=repository crate=repository rust_proto_module=crate::pb
 config=examples/layout.yaml`) and protoc-gen-cache (`lang=rust
 rust_repository_module=crate::repository`) over the same protos.
 
 ```sh
-go test ./plugin/rustgen -run TestRustStoreExamples -update-rust
+just rust-generate
 cargo test --manifest-path examples/rust-store/Cargo.toml
 cargo fmt --manifest-path examples/rust-store/Cargo.toml --check
 cargo clippy --manifest-path examples/rust-store/Cargo.toml --all-targets -- -D warnings

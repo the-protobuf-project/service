@@ -82,10 +82,16 @@ examples: build
 
 # The committed examples are what the plugins write now. The golden tests
 # (plugin-test, baseline) ignore the header block, so only this catches a header
-# that went stale. Needs buf, kiln, protoc-gen-store (STORE_VERSION of
+# that went stale (the Rust examples too, with rust-generate). Needs buf, kiln, protoc-gen-store (STORE_VERSION of
 # .github/workflows/examples.yaml), protoc-gen-go-grpc and protoc-gen-mcp on PATH.
-examples-check: examples
+examples-check: examples rust-generate
     git diff --exit-code -- examples/generated/ || { echo "examples/generated is stale: run just examples, then commit" >&2; exit 1; }
+    git diff --exit-code -- examples/rust/src/generated/ examples/rust-store/src/generated/ || { echo "the Rust examples are stale: run just rust-generate, then commit" >&2; exit 1; }
+
+# Regenerate examples/rust and examples/rust-store src/generated with the plugin
+# built from this tree (needs go, kiln and rustfmt on PATH).
+rust-generate:
+    scripts/rust-examples.sh
 
 rust-examples:
     cargo test --locked --manifest-path examples/rust/Cargo.toml
