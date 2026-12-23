@@ -16,6 +16,9 @@ type Resource struct {
 	// the store's (internal/layout).
 	Repository    GoPkg
 	RepoInterface string
+	// Database is the datasource's database name as the layout spells it
+	// ("shop_db"), which Repository's directory ("shopdb") does not keep.
+	Database string
 	// Parented is the store's rule: a pattern of more than one segment, whose
 	// Create and List take a parent.
 	Parented   bool

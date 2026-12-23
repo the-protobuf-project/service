@@ -24,14 +24,14 @@ func (f fake) Repository(message string) (layout.Repository, bool, error) {
 		return layout.Repository{}, false, nil
 	}
 	name := message[strings.LastIndex(message, ".")+1:]
-	return layout.Repository{Database: "bookings", Schema: "booking", Package: "booking", Table: name}, true, nil
+	return layout.Repository{Database: "bookings", Dir: "bookings", Schema: "booking", Package: "booking", Table: name}, true, nil
 }
 
 func (fake) Repositories() ([]layout.Repository, error) {
 	return []layout.Repository{
-		{Database: "bookings", Schema: "booking", Package: "booking", Table: "Hold"},
-		{Database: "bookings", Schema: "booking", Package: "booking", Table: "Reservation"},
-		{Database: "archive", Schema: "docs", Package: "docs", Table: "Document"},
+		{Database: "bookings", Dir: "bookings", Schema: "booking", Package: "booking", Table: "Hold"},
+		{Database: "bookings", Dir: "bookings", Schema: "booking", Package: "booking", Table: "Reservation"},
+		{Database: "archive", Dir: "archive", Schema: "docs", Package: "docs", Table: "Document"},
 	}, nil
 }
 

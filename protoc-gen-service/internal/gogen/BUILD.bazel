@@ -38,6 +38,10 @@ go_library(
 
 go_test(
     name = "gogen_test",
-    srcs = ["imports_test.go"],
+    srcs = [
+        "cache_test.go",
+        "imports_test.go",
+    ],
     embed = [":gogen"],
+    deps = ["//protoc-gen-service/internal/spec"],
 )

@@ -20,7 +20,7 @@ func (b *builder) repositories() error {
 	}
 	seen := map[string]bool{}
 	for _, r := range repos {
-		p := GoPkg{Path: path.Join(b.opts.RepositoryModule, r.Database, r.Package), Name: r.Package}
+		p := GoPkg{Path: path.Join(b.opts.RepositoryModule, r.Dir, r.Package), Name: r.Package}
 		if !seen[p.Path] {
 			seen[p.Path] = true
 			b.model.Repositories = append(b.model.Repositories, p)

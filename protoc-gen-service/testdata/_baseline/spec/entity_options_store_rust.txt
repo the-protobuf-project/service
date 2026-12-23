@@ -286,7 +286,7 @@ resource shapes.entity_options.v1.Widget
   immutable: -
   events: none
 repositories: 1
-  repository: rust/shop_db/shop shop
-  resource shapes.entity_options.v1.Gadget: rust/shop_db/shop shop GadgetRepository
-  resource shapes.entity_options.v1.Sprocket: rust/shop_db/shop shop SprocketRepository
-  resource shapes.entity_options.v1.Widget: rust/shop_db/shop shop WidgetRepository
+  repository: rust/shopdb/shop shop
+  resource shapes.entity_options.v1.Gadget: rust/shopdb/shop shop GadgetRepository
+  resource shapes.entity_options.v1.Sprocket: rust/shopdb/shop shop SprocketRepository
+  resource shapes.entity_options.v1.Widget: rust/shopdb/shop shop WidgetRepository

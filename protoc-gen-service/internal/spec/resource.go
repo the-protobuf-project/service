@@ -53,8 +53,9 @@ func (b *builder) resource(m *Message) (*Resource, string, error) {
 		Parented: len(segs) > 1,
 		HasEtag:  m.Field("etag").IsString(),
 	}
-	r.Repository = GoPkg{Path: path.Join(b.opts.RepositoryModule, repo.Database, repo.Package), Name: repo.Package}
+	r.Repository = GoPkg{Path: path.Join(b.opts.RepositoryModule, repo.Dir, repo.Package), Name: repo.Package}
 	r.RepoInterface = repo.Table + "Repository"
+	r.Database = repo.Database
 	if err := b.behavior(r); err != nil {
 		return nil, "", err
 	}

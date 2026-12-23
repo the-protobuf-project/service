@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "build.go",
         "datasource.go",
+        "dir.go",
         "layout.go",
         "names.go",
         "options.go",
@@ -26,6 +27,7 @@ go_test(
     name = "layout_test",
     srcs = [
         "agreement_test.go",
+        "dir_test.go",
         "layout_test.go",
         "policy_test.go",
         "rules_test.go",
@@ -46,7 +48,6 @@ go_test(
         "//protoc-gen-service/internal/graph",
         "@org_golang_google_protobuf//encoding/protowire",
         "@tpp_kiln.abi//go/irv1",
-        "@tpp_kiln.abi//go/naming",
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/plugintest",
     ],

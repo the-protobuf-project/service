@@ -13,7 +13,7 @@ package entity_optionsv1svc
 import (
 	"context"
 
-	"example.com/gen/repository/shop_db/shop"
+	"example.com/gen/repository/shopdb/shop"
 	"example.com/gen/shapes/entity_options/v1"
 	"github.com/the-protobuf-project/runtime-go/database/repox"
 	"github.com/the-protobuf-project/runtime-go/grpc/servicex"

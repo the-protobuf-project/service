@@ -148,10 +148,18 @@ KILN GAPS (v0.4.0, no workaround used)
    refusals.txt  two sections added: a layout file that does not parse (plugin and store, with the exact text; inputs
                  in refusals/layout_badyaml and refusals/layout_unknownkey) and what is not refused.
    Found, not changed (old behaviour is the spec):
-   - entity_options_store: the datasource database "shop_db" is imported by the service as
-     example.com/gen/repository/shop_db/shop, while protoc-gen-store writes it to repository/shopdb/shop. The two
-     plugins disagree on the directory (the underscore); the golden freezes the plugin's side, store/ the store's.
-     The other 8 Go store cases agree between plugin imports and store directories.
+   - entity_options_store: the datasource database "shop_db" was imported by the old plugin (f7f270e) as
+     example.com/gen/repository/shop_db/shop, while protoc-gen-store writes it to repository/shopdb/shop. FIXED in the
+     kiln plugin (layout.Dir: lowercase, no underscores, as gopkg.Dir of store v1.10.1): the goldens of this case now
+     DIFFER from the old plugin by this fix, and store/ and the plugin agree (internal/layout/agreement_test.go lists
+     no exception). Changed lines, each from "shop_db" to "shopdb":
+       entity_options_store/golden/shapes/entity_options/v1/entity_optionsv1svc/{gadgets,sprockets,widgets}.svc.go
+         line 16: "example.com/gen/repository/shop_db/shop" -> "example.com/gen/repository/shopdb/shop"
+       spec/entity_options_store.txt lines 289-292 and spec/entity_options_store_rust.txt lines 289-292 (the frozen
+         model: the repository import path; the Rust twin's golden has no line of it and did not change).
+     scripts/diff-baseline.sh with the OLD binary now reports entity_options_store as different (the three files
+     above); entity_options_store_rust stays ok. The old plugin is still the spec everywhere else.
+     The other 8 Go store cases agreed between plugin imports and store directories.
    - resource_import_layout_store: the imported tenancy.v1 messages get tables (gorm/shop/tenancy, "tenancy.tenant_rows",
      the table name of the import is used, its datasource database "tenants_db" is not: they land in database "shop"),
      and the plugin's section "repositories" lists only the repository of the importing package.

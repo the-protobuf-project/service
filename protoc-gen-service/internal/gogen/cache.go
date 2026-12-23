@@ -39,11 +39,15 @@ type cacheList struct {
 }
 
 // cachePackage is protoc-gen-cache's Go package for r: its output's
-// <database>/<schema package>cache, beside the store's <database>/<schema>.
+// <database>/<schema package>cache. The directory is the raw database name,
+// not the store's: protoc-gen-cache imports the store by
+// naming.GoPackage(database) but writes its own files at
+// path.Join(db.Name, GoPackage, "cache.go") and "list.go" (cache
+// plugin/generator/target.go, v0.6.0 and its main), so "shop_db" is
+// <cache_module>/shop_db/..., while the store's is repository/shopdb/....
 func cachePackage(module string, r *spec.Resource) (pkgPath, name string) {
-	db := path.Base(path.Dir(r.Repository.Path))
 	name = r.Repository.Name + "cache"
-	return path.Join(module, db, name), name
+	return path.Join(module, r.Database, name), name
 }
 
 // listCached reports whether svc lists r and r's list cache is on.

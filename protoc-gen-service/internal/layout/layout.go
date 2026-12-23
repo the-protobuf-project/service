@@ -32,6 +32,9 @@ type Repository struct {
 	Database string
 	// Schema is the schema name.
 	Schema string
+	// Dir is the Go directory of the database below the repository module
+	// ("shopdb" for "shop_db"), as protoc-gen-store writes it: see Dir.
+	Dir string
 	// Package is the Go package name of the repository ("organization").
 	Package string
 	// Table is the local name of the table: the repository interface is
@@ -71,7 +74,7 @@ func Open(p *Policy, g *graph.Graph) (Layout, error) {
 					continue
 				}
 				r := Repository{
-					Database: d.name, Schema: s.name, Package: naming.GoPackage(s.name),
+					Database: d.name, Dir: Dir(d.name), Schema: s.name, Package: naming.GoPackage(s.name),
 					Table: t.local, SQLName: t.name,
 				}
 				repos = append(repos, r)

@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/the-protobuf-project/kiln/abi/go/naming"
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
 
@@ -22,21 +21,12 @@ import (
 
 const testdata = "../../testdata"
 
-// disagreements are the repositories on which the layout and protoc-gen-store
-// v1.10.1 are known to differ, by case and what differs. The old plugin is the
-// specification: its spelling stays and the store's is listed. The test fails
-// when a listed one is gone and when another appears.
-var disagreements = map[string]string{
-	"entity_options_store: directory shop_db/shop":      "the datasource database is \"shop_db\": the old plugin imports example.com/gen/repository/shop_db/shop, protoc-gen-store writes repository/shopdb/shop (it drops the underscore of a database, as of a schema)",
-	"entity_options_store_rust: directory shop_db/shop": "the same protos and datasource as entity_options_store: the Go store output of the Rust twin has the same directory",
-}
-
 // TestRepositoriesAreTheStores: for every case of testdata that has the output
 // of protoc-gen-store (testdata/_baseline/store/CASE), each repository that the
-// layout names is in it: the directory repository/DATABASE/SCHEMA, the package
+// layout names is in it: the directory repository/DIR/SCHEMA, the package
 // clause of its files, and the table, which the gorm output gives to the model
-// of the message under the name SCHEMA.TABLE. Only the disagreements listed
-// above are allowed.
+// of the message under the name SCHEMA.TABLE. DATABASE is layout.Dir of the
+// database. No disagreement is allowed.
 func TestRepositoriesAreTheStores(t *testing.T) {
 	got := map[string]bool{}
 	checked := 0
@@ -56,7 +46,7 @@ func TestRepositoriesAreTheStores(t *testing.T) {
 		named := map[string]bool{}
 		for _, r := range repos {
 			checked++
-			named[naming.GoPackage(r.Database)+"/"+r.Package] = true
+			named[r.Dir+"/"+r.Package] = true
 			for _, p := range problems(t, store, r, models) {
 				got[c.Name+": "+p] = true
 			}
@@ -75,14 +65,7 @@ func TestRepositoriesAreTheStores(t *testing.T) {
 	}
 	t.Logf("%d repositories", checked)
 	for p := range got {
-		if disagreements[p] == "" {
-			t.Errorf("a disagreement that is not listed: %s", p)
-		}
-	}
-	for p := range disagreements {
-		if !got[p] {
-			t.Errorf("a listed disagreement is gone, delete it: %s", p)
-		}
+		t.Errorf("the layout and protoc-gen-store disagree: %s", p)
 	}
 }
 
@@ -116,10 +99,10 @@ func configOf(param string) string {
 // not have the repository r.
 func problems(t *testing.T, store string, r layout.Repository, models map[string]string) []string {
 	var out []string
-	dir := filepath.Join(store, "repository", r.Database, r.Package)
+	dir := filepath.Join(store, "repository", r.Dir, r.Package)
 	files, _ := filepath.Glob(filepath.Join(dir, "*.go"))
 	if len(files) == 0 {
-		out = append(out, "directory "+r.Database+"/"+r.Package)
+		out = append(out, "directory "+r.Dir+"/"+r.Package)
 	}
 	for _, f := range files {
 		b, err := os.ReadFile(f)
@@ -132,7 +115,7 @@ func problems(t *testing.T, store string, r layout.Repository, models map[string
 	}
 	// the gorm output is in the directory of the database, with the underscores
 	// of its name dropped as in the schema's.
-	key := naming.GoPackage(r.Database) + "/" + r.Package + "/" + r.Table
+	key := r.Dir + "/" + r.Package + "/" + r.Table
 	if want := r.Schema + "." + r.SQLName; models[key] != want {
 		out = append(out, "table "+r.Table+": "+models[key]+", the layout says "+want)
 	}

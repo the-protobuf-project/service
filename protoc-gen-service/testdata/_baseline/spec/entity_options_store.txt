@@ -286,7 +286,7 @@ resource shapes.entity_options.v1.Widget
   immutable: -
   events: none
 repositories: 1
-  repository: example.com/gen/repository/shop_db/shop shop
-  resource shapes.entity_options.v1.Gadget: example.com/gen/repository/shop_db/shop shop GadgetRepository
-  resource shapes.entity_options.v1.Sprocket: example.com/gen/repository/shop_db/shop shop SprocketRepository
-  resource shapes.entity_options.v1.Widget: example.com/gen/repository/shop_db/shop shop WidgetRepository
+  repository: example.com/gen/repository/shopdb/shop shop
+  resource shapes.entity_options.v1.Gadget: example.com/gen/repository/shopdb/shop shop GadgetRepository
+  resource shapes.entity_options.v1.Sprocket: example.com/gen/repository/shopdb/shop shop SprocketRepository
+  resource shapes.entity_options.v1.Widget: example.com/gen/repository/shopdb/shop shop WidgetRepository
