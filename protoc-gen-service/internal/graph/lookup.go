@@ -29,6 +29,7 @@ func (gr *Graph) addMessages(file string, ms []irv1.Message) {
 		gr.messages[m.Name] = Ref[irv1.Message]{m, file}
 		if m.Resource != nil {
 			gr.addResource(file, m.Resource)
+			gr.declaredBy[m.Resource] = gr.messages[m.Name]
 		}
 		gr.addMessages(file, m.Messages)
 		for j := range m.Enums {

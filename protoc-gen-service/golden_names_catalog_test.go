@@ -16,12 +16,14 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/gonames"
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
+
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/goseam"
 )
 
 // catalog is every Go name the seam gives for the files of one request, built
 // only through the seam's methods, by proto full name.
 type catalog struct {
-	names *goNames
+	names *goseam.Names
 	// pkgs is the package name of each import path that is a package of a
 	// proto file of the request.
 	pkgs map[string]string
@@ -53,7 +55,7 @@ func buildCatalog(t *testing.T, c plugintest.Case) *catalog {
 	if err != nil {
 		t.Fatal(err)
 	}
-	names, err := newGoNames(&plugin.Gen{Request: req, Files: files}, "go")
+	names, err := goseam.New(&plugin.Gen{Request: req, Files: files}, "go")
 	if err != nil {
 		t.Fatalf("the seam refuses the case: %v", err)
 	}

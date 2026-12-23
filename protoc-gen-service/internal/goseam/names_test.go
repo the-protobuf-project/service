@@ -1,7 +1,7 @@
 // Copyright 2026 The Protobuf Project authors.
 // SPDX-License-Identifier: Apache-2.0
 
-package main
+package goseam
 
 import (
 	"strings"
@@ -66,7 +66,7 @@ func goGen(t *testing.T, param string, book *descriptorpb.FileDescriptorProto) *
 // protoc-gen-go v1.36 writes them (its documented names, not gonames' output
 // copied).
 func TestGoNamesElements(t *testing.T) {
-	n, err := newGoNames(goGen(t, "", bookFile("example.com/lib/v1;libv1")), "go")
+	n, err := New(goGen(t, "", bookFile("example.com/lib/v1;libv1")), "go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestGoNamesElements(t *testing.T) {
 // TestGoNamesLookupErrors: a name the request does not hold, or of another
 // kind, is an error that says so.
 func TestGoNamesLookupErrors(t *testing.T) {
-	n, err := newGoNames(goGen(t, "", bookFile("example.com/lib/v1")), "go")
+	n, err := New(goGen(t, "", bookFile("example.com/lib/v1")), "go")
 	if err != nil {
 		t.Fatal(err)
 	}

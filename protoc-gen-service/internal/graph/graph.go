@@ -41,6 +41,8 @@ type Graph struct {
 	// wins) and by file and type.
 	resources map[string]Ref[irv1.Resource]
 	byFile    map[resourceKey]Ref[irv1.Resource]
+	// declaredBy is the message that declares each resource of a message.
+	declaredBy map[*irv1.Resource]Ref[irv1.Message]
 }
 
 // Ref is a node of the graph and the file that declares it.
@@ -60,7 +62,7 @@ func New(g *plugin.Gen) (*Graph, error) {
 		factIndex: map[string]map[factsv1.Name]*factsv1.Node{},
 		messages:  map[string]Ref[irv1.Message]{}, enums: map[string]Ref[irv1.Enum]{},
 		services: map[string]Ref[irv1.Service]{}, resources: map[string]Ref[irv1.Resource]{},
-		byFile: map[resourceKey]Ref[irv1.Resource]{},
+		byFile: map[resourceKey]Ref[irv1.Resource]{}, declaredBy: map[*irv1.Resource]Ref[irv1.Message]{},
 	}, nil
 }
 

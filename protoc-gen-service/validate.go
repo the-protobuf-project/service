@@ -6,6 +6,8 @@ package main
 import (
 	"fmt"
 	"strings"
+
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/config"
 )
 
 // errCacheWithoutStore refuses cache=true without store=true, in either
@@ -15,12 +17,16 @@ var errCacheWithoutStore = fmt.Errorf("service: cache=true requires store=true: 
 	"server (the default) reads through whatever its handlers call, so cache there, or add store=true")
 
 // validate refuses the parameters that no graph is needed to refuse, with the
-// texts and in the order of the old plugin: the cache check, then
-// the Rust checks for lang=rust, then the language itself, then the Go checks.
-// An empty value of a defaulted parameter takes its default first.
+// texts and in the order of the old plugin: the config is read first
+// ("service: read config PATH: ..."), then the cache check, then the Rust
+// checks for lang=rust, then the language itself, then the Go checks. An
+// empty value of a defaulted parameter takes its default first.
 func (p *params) validate() error {
-	// SEAM(config): the config is loaded here, before everything below
-	// ("service: read config PATH: ..."), by a later package.
+	cfg, err := config.Load(p.config)
+	if err != nil {
+		return err
+	}
+	p.cfg = cfg
 	if p.cache && !p.store {
 		return errCacheWithoutStore
 	}

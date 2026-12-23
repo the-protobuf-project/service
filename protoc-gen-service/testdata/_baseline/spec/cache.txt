@@ -1,0 +1,126 @@
+spec dump v1
+warnings: 0
+packages: 1
+package catalog.v1
+  dir: catalog/v1/catalogv1svc
+  go_package: catalogv1svc
+  service catalog.v1.Products
+    go_name: Products
+    file: catalog.proto
+    grpc: example.com/test/gen catalogv1
+    gateway: -
+    mcp: example.com/test/gen catalogv1
+    domain: "catalog.v1"
+    event_source: "//catalog.v1"
+    resources: catalog.v1.Product
+    standard: true
+    method GetProduct
+      go_name: GetProduct
+      input: catalog.v1.GetProductRequest
+      output: catalog.v1.Product
+      streaming: client=false server=false
+      kind: Get
+      resource: catalog.v1.Product
+      field Name: name
+      returns_empty: false
+    method ListProducts
+      go_name: ListProducts
+      input: catalog.v1.ListProductsRequest
+      output: catalog.v1.ListProductsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: catalog.v1.Product
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field Items: products
+      field NextPageToken: next_page_token
+      returns_empty: false
+  service catalog.v1.Shops
+    go_name: Shops
+    file: catalog.proto
+    grpc: example.com/test/gen catalogv1
+    gateway: -
+    mcp: example.com/test/gen catalogv1
+    domain: "catalog.v1"
+    event_source: "//catalog.v1"
+    resources: catalog.v1.Shop
+    standard: true
+    method GetShop
+      go_name: GetShop
+      input: catalog.v1.GetShopRequest
+      output: catalog.v1.Shop
+      streaming: client=false server=false
+      kind: Get
+      resource: catalog.v1.Shop
+      field Name: name
+      returns_empty: false
+    method ListShops
+      go_name: ListShops
+      input: catalog.v1.ListShopsRequest
+      output: catalog.v1.ListShopsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: catalog.v1.Shop
+      field PageSize: page_size
+      field PageToken: page_token
+      field Items: shops
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateShop
+      go_name: CreateShop
+      input: catalog.v1.CreateShopRequest
+      output: catalog.v1.Shop
+      streaming: client=false server=false
+      kind: Create
+      resource: catalog.v1.Shop
+      field Body: shop
+      field ID: shop_id
+      returns_empty: false
+    method UpdateShop
+      go_name: UpdateShop
+      input: catalog.v1.UpdateShopRequest
+      output: catalog.v1.Shop
+      streaming: client=false server=false
+      kind: Update
+      resource: catalog.v1.Shop
+      field Body: shop
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteShop
+      go_name: DeleteShop
+      input: catalog.v1.DeleteShopRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: catalog.v1.Shop
+      field Name: name
+      field Etag: etag
+      returns_empty: true
+  feeds: -
+resources: 2
+resource catalog.v1.Product
+  type: catalog.example/Product
+  pattern: shops/{shop}/products/{product}
+  segments: shops/{shop}, products/{product}
+  singular: product
+  parented: true soft_delete: false has_etag: false
+  required: -
+  output_only: -
+  immutable: -
+  events: none
+resource catalog.v1.Shop
+  type: catalog.example/Shop
+  pattern: shops/{shop}
+  segments: shops/{shop}
+  singular: shop
+  parented: false soft_delete: false has_etag: true
+  required: display_name
+  output_only: etag
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/catalogexample catalogexample
+  resource catalog.v1.Product: example.com/gen/repository/v1/catalogexample catalogexample ProductRepository
+  resource catalog.v1.Shop: example.com/gen/repository/v1/catalogexample catalogexample ShopRepository

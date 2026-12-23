@@ -7,6 +7,9 @@ import (
 	"flag"
 	"io"
 	"strings"
+
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/config"
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/goseam"
 )
 
 // params are the plugin's parameters: the ones of the plugin before the kiln port,
@@ -35,12 +38,10 @@ type params struct {
 	rustDatabase         string
 	rustCDN              bool
 
-	// config is the path of service.yaml, as given.
-	//
-	// SEAM(config): the path is only kept. Loading and checking service.yaml
-	// (the "service: read config" and "service: parse config" refusals, which
-	// come first in validate's order) belongs to a later package.
+	// config is the path of service.yaml, as given, and cfg what validate
+	// loaded from it: nil without one.
 	config string
+	cfg    *config.Config
 
 	// strict is the per-rule severity of schema problems, as protoc-gen-store
 	// takes it.
@@ -86,8 +87,8 @@ func parseParams(param string) (*params, error) {
 		switch {
 		case name == "":
 			// Ignored, as the old plugin ignored it.
-		case isGoParam(name):
-			// protoc-gen-go's: gonames reads them from the request (seam_go.go).
+		case goseam.IsParam(name):
+			// protoc-gen-go's: gonames reads them from the request (internal/goseam).
 		default:
 			if err := flags.Set(name, value); err != nil {
 				return nil, err

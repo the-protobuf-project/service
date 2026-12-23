@@ -98,6 +98,8 @@ func TestRefusals(t *testing.T) {
 // TestOrder: the first refusal is the one the old plugin gave.
 func TestOrder(t *testing.T) {
 	for _, c := range []struct{ param, want string }{
+		// The config is read before everything else that validate checks.
+		{"config=nosuch.yaml,lang=c,cache=true", "service: read config nosuch.yaml: open nosuch.yaml: no such file or directory"},
 		// The cache check comes before the language, and the language before Go's.
 		{"lang=c,cache=true", "service: cache=true requires"},
 		{"lang=c", "service: unsupported lang"},
@@ -130,18 +132,23 @@ func TestEmptyName(t *testing.T) {
 
 // TestAccepted: what is parsed and kept, or accepted with no effect yet.
 func TestAccepted(t *testing.T) {
-	// strict= takes any value, an unknown one too (SEAM(strict)); config= is
-	// kept and not read (SEAM(config)); protoc-gen-go's parameters never reach
-	// the flag set: gonames reads and checks them (seam_go.go), so even a bad
-	// paths= is accepted here.
-	p, err := parseParams(goOK + ",strict=ref:error,strict=nonsense:what,config=nosuch.yaml,paths=bogus,Mx.proto=a.b/c,module=m,,apilevelMx.proto=API_OPEN")
+	// strict= takes any value, an unknown one too (SEAM(strict)): it is read
+	// by nothing. protoc-gen-go's parameters never reach the flag set: gonames
+	// reads and checks them (internal/goseam), so even a bad paths= is
+	// accepted here. config= is read by validate, so it names a file here.
+	p, err := parseParams(goOK + ",strict=ref:error,strict=nonsense:what,config=testdata/_baseline/refusals.txt,paths=bogus,Mx.proto=a.b/c,module=m,,apilevelMx.proto=API_OPEN")
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A text file is no YAML of the config: the refusal is the old plugin's.
+	if err := p.validate(); err == nil || !strings.HasPrefix(err.Error(), "service: parse config testdata/_baseline/refusals.txt: ") {
+		t.Fatalf("a config that is not YAML: %v", err)
+	}
+	p.config, p.cfg = "", nil
 	if err := p.validate(); err != nil {
 		t.Fatal(err)
 	}
-	if p.strict != "nonsense:what" || p.config != "nosuch.yaml" {
-		t.Errorf("strict=%q config=%q", p.strict, p.config)
+	if p.strict != "nonsense:what" {
+		t.Errorf("strict=%q", p.strict)
 	}
 }

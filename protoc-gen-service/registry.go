@@ -8,7 +8,9 @@ import (
 
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/goseam"
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/spec"
 )
 
 // run is what a generator gets: the validated parameters, the graph read a
@@ -17,9 +19,12 @@ type run struct {
 	params *params
 	graph  *graph.Graph
 	gen    *plugin.Gen
-	// goNames are protoc-gen-go's names (seam_go.go), nil for lang=rust. Only
-	// the Go generator asks for them.
-	goNames *goNames
+	// goNames are protoc-gen-go's names (internal/goseam). For lang=rust the
+	// import paths are synthetic: a Rust generator asks for names only.
+	goNames *goseam.Names
+	// model is what the generators render: the classification of every
+	// service, resource, event, error and adapter (internal/spec).
+	model *spec.Model
 }
 
 // SEAM(generators): the generators of each language, registered by the

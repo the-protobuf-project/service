@@ -1,7 +1,7 @@
 // Copyright 2026 The Protobuf Project authors.
 // SPDX-License-Identifier: Apache-2.0
 
-package main
+package goseam
 
 import (
 	"testing"
@@ -34,7 +34,7 @@ func TestGoNamesPaths(t *testing.T) {
 		{"the plugin's own parameters are skipped", "example.com/lib/v1", "go_module=a.b/c,store=true,lang=go", "example.com/lib/v1", "v1", "example.com/lib/v1/book.pb.go"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			n, err := newGoNames(goGen(t, c.param, bookFile(c.goPackage)), "go")
+			n, err := New(goGen(t, c.param, bookFile(c.goPackage)), "go")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -68,7 +68,7 @@ func TestGoNamesRefused(t *testing.T) {
 		{"a file outside the module", "example.com/lib/v1", "module=example.org"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			n, err := newGoNames(goGen(t, c.param, bookFile(c.goPackage)), "go")
+			n, err := New(goGen(t, c.param, bookFile(c.goPackage)), "go")
 			if err == nil && c.name == "a file outside the module" {
 				_, err = n.Output("lib/v1/book.proto", ".pb.go")
 			}
@@ -80,21 +80,29 @@ func TestGoNamesRefused(t *testing.T) {
 }
 
 // TestGoNamesRust: lang=rust needs no go_package (the old plugin gave each
-// file one), has no Go names, and still has its paths= and module= checked.
+// file a synthetic one, which the names have), and still has its paths= and
+// module= checked.
 func TestGoNamesRust(t *testing.T) {
-	n, err := newGoNames(goGen(t, "lang=rust", bookFile("")), "rust")
-	if err != nil || n != nil {
-		t.Errorf("a file with no go_package: %v, %v, want no names and no error", n, err)
+	n, err := New(goGen(t, "lang=rust", bookFile("")), "rust")
+	if err != nil || n == nil {
+		t.Fatalf("a file with no go_package: %v, %v, want names and no error", n, err)
+	}
+	f, err := n.File("lib/v1/book.proto")
+	if err != nil || f.ImportPath != "service.invalid/proto/lib/v1" || f.PackageName != "v1" {
+		t.Errorf("File = %+v, %v, want the synthetic import path and its package", f, err)
+	}
+	if m, err := n.Message("lib.v1.Book.Chapter"); err != nil || m.Name != "Book_Chapter" {
+		t.Errorf("Message = %v, %v, want the Go name of a nested message", m, err)
 	}
 	for _, param := range []string{"lang=rust,paths=nowhere", "lang=rust,module=a.b,paths=source_relative"} {
-		if _, err := newGoNames(goGen(t, param, bookFile("")), "rust"); err == nil {
+		if _, err := New(goGen(t, param, bookFile("")), "rust"); err == nil {
 			t.Errorf("%q: no error", param)
 		}
 	}
 	// The same file is refused for Go, and for any other language, as the old
 	// plugin ran protogen on it before it looked at lang.
 	for _, lang := range []string{"go", "c"} {
-		if _, err := newGoNames(goGen(t, "", bookFile("")), lang); err == nil {
+		if _, err := New(goGen(t, "", bookFile("")), lang); err == nil {
 			t.Errorf("lang=%s: a file with no Go import path is accepted", lang)
 		}
 	}

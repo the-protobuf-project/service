@@ -1,7 +1,7 @@
 // Copyright 2026 The Protobuf Project authors.
 // SPDX-License-Identifier: Apache-2.0
 
-package main
+package goseam
 
 import (
 	"os"
@@ -16,7 +16,7 @@ import (
 // something to patch here: a case whose text differs is skipped, with both
 // texts, and it passes by itself when gonames says what protoc-gen-go says.
 func TestGoNamesRefusalTexts(t *testing.T) {
-	baseline, err := os.ReadFile("testdata/_baseline/refusals.txt")
+	baseline, err := os.ReadFile("../../testdata/_baseline/refusals.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestGoNamesRefusalTexts(t *testing.T) {
 			if c.recorded && !strings.Contains(string(baseline), "--service_out: "+strings.ReplaceAll(c.want, "lib/v1/book.proto", "purge.proto")) {
 				t.Fatalf("the text is not in _baseline/refusals.txt (for purge.proto)")
 			}
-			_, err := newGoNames(goGen(t, c.param, bookFile(c.goPackage)), "go")
+			_, err := New(goGen(t, c.param, bookFile(c.goPackage)), "go")
 			got := "(no error)"
 			if err != nil {
 				got = err.Error()

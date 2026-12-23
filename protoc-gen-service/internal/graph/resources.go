@@ -47,6 +47,15 @@ func (gr *Graph) Resource(file, typ string) (Ref[irv1.Resource], bool, error) {
 	return r, ok, nil
 }
 
+// MessageOf is the message that declares the resource r with google.api.resource,
+// and false for a resource of a file (google.api.resource_definition), which
+// no message declares. r is a Node of a Ref this graph gave, so the file that
+// declares the message is already decoded.
+func (gr *Graph) MessageOf(r *irv1.Resource) (Ref[irv1.Message], bool) {
+	m, ok := gr.declaredBy[r]
+	return m, ok
+}
+
 // FieldResource is the resource that the field holds the name of, by the
 // "aip.references" fact of the field (full name, such as "pkg.Msg.parent") of
 // the file at path. It is not found when the field references none.

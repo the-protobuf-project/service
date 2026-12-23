@@ -1,0 +1,241 @@
+spec dump v1
+warnings: 2
+  warning: "shapes.options_all.v1.Widget: (service.v1.event).scope \"site\" is not a variable of its pattern [{\"widgets\" \"widget\"}]; its events have no scope"
+  warning: "shapes.options_all.v1.Gadget declares (service.v1.event) but has no change feed: a feed reads update_time and etag, and it lacks one"
+packages: 1
+package shapes.options_all.v1
+  dir: shapes/options_all/v1/options_allv1svc
+  go_package: options_allv1svc
+  service shapes.options_all.v1.Shown
+    go_name: Shown
+    file: shapes/options_all/v1/options_all.proto
+    grpc: example.com/gen/shapes/options_all/v1 options_allv1
+    gateway: -
+    mcp: example.com/gen/shapes/options_all/v1 options_allv1
+    domain: "shapes.options_all.v1"
+    event_source: "//shapes.options_all.v1"
+    resources: shapes.options_all.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.options_all.v1.GetWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.options_all.v1.Widget
+      field Name: name
+      returns_empty: false
+  service shapes.options_all.v1.Widgets
+    go_name: Widgets
+    file: shapes/options_all/v1/options_all.proto
+    grpc: example.com/gen/shapes/options_all/v1 options_allv1
+    gateway: example.com/gen/shapes/options_all/v1 options_allv1
+    mcp: example.com/gen/shapes/options_all/v1 options_allv1
+    domain: "options_all.shapes.example"
+    event_source: "//options_all.shapes.example"
+    resources: shapes.options_all.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.options_all.v1.GetWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.options_all.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: shapes.options_all.v1.ListWidgetsRequest
+      output: shapes.options_all.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.options_all.v1.Widget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: shapes.options_all.v1.CreateWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.options_all.v1.Widget
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: shapes.options_all.v1.UpdateWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.options_all.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: shapes.options_all.v1.DeleteWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.options_all.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+    method UndeleteWidget
+      go_name: UndeleteWidget
+      input: shapes.options_all.v1.UndeleteWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method GetArchivedWidget
+      go_name: GetArchivedWidget
+      input: shapes.options_all.v1.GetWidgetRequest
+      output: shapes.options_all.v1.Widget
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: shapes.options_all.v1.Widget
+  error_enum shapes.options_all.v1.ErrorReason
+    domain: "options.shapes.example"
+    reason BUSY
+      go_name: Busy
+      code: Unavailable UNAVAILABLE
+      description: "The server is busy."
+      fix: "Retry later."
+      detail: ""
+      retryable: true sentinel: false
+    reason BAD_INPUT
+      go_name: BadInput
+      code: InvalidArgument INVALID_ARGUMENT
+      description: "A field is malformed."
+      fix: "Correct the field."
+      detail: "BadRequest"
+      retryable: false sentinel: true
+    reason GONE
+      go_name: Gone
+      code: NotFound NOT_FOUND
+      description: "The resource does not exist."
+      fix: "Create it first."
+      detail: "ResourceInfo"
+      retryable: false sentinel: false
+    reason STALE
+      go_name: Stale
+      code: FailedPrecondition FAILED_PRECONDITION
+      description: "The etag is stale."
+      fix: "Read again."
+      detail: "PreconditionFailure"
+      retryable: false sentinel: true
+    reason PLAIN
+      go_name: Plain
+      code: Aborted ABORTED
+      description: "Aborted."
+      fix: "Retry."
+      detail: ""
+      retryable: false sentinel: false
+  adapter Webhook
+    resource: shapes.options_all.v1.Webhook
+    field create_time: create_time
+    field event_types: event_types
+    field paused: paused
+    field scope: organizational_unit
+    field secret: secret
+    field uri: uri
+  adapter Delivery
+    resource: shapes.options_all.v1.Delivery
+    field attempt_count: attempt_count
+    field create_time: create_time
+    field deliver_time: deliver_time
+    field error_message: error_message
+    field etag: etag
+    field event_id: event_id
+    field event_type: event_type
+    field next_attempt_time: next_attempt_time
+    field payload: payload
+    field response_code: response_code
+    field state: state
+    field subject: subject
+    field update_time: update_time
+    state FAILED: STATE_FAILED
+    state PENDING: STATE_PENDING
+    state SUCCEEDED: STATE_SUCCEEDED
+  adapter FeedCursor
+    resource: shapes.options_all.v1.FeedCursor
+    field etag: etag
+    field position: position_time
+  adapter IdempotencyKey
+    resource: shapes.options_all.v1.IdempotencyKey
+    field create_time: create_time
+    field method: method
+    field request_id: request_id
+    field response: response
+    field state: state
+    state DONE: STATE_DONE
+    state IN_FLIGHT: STATE_IN_FLIGHT
+resources: 5
+resource shapes.options_all.v1.Delivery
+  type: webhook.acme.example/Delivery
+  pattern: webhooks/{webhook}/deliveries/{delivery}
+  segments: webhooks/{webhook}, deliveries/{delivery}
+  singular: delivery
+  parented: true soft_delete: false has_etag: true
+  required: -
+  output_only: event_id, event_type, subject, payload, state, attempt_count, next_attempt_time, response_code, error_message, deliver_time, create_time, update_time, etag
+  immutable: -
+  events: none
+resource shapes.options_all.v1.FeedCursor
+  type: webhook.acme.example/FeedCursor
+  pattern: feedCursors/{feed_cursor}
+  segments: feedCursors/{feed_cursor}
+  singular: feed_cursor
+  parented: false soft_delete: false has_etag: true
+  required: position_time
+  output_only: update_time, etag
+  immutable: -
+  events: none
+resource shapes.options_all.v1.IdempotencyKey
+  type: idempotency.acme.example/IdempotencyKey
+  pattern: idempotencyKeys/{idempotency_key}
+  segments: idempotencyKeys/{idempotency_key}
+  singular: idempotency_key
+  parented: false soft_delete: false has_etag: false
+  required: method, request_id
+  output_only: state, create_time, update_time
+  immutable: -
+  events: none
+resource shapes.options_all.v1.Webhook
+  type: webhook.acme.example/Webhook
+  pattern: webhooks/{webhook}
+  segments: webhooks/{webhook}
+  singular: webhook
+  parented: false soft_delete: false has_etag: true
+  required: uri
+  output_only: secret, create_time, update_time, etag
+  immutable: -
+  events: none
+resource shapes.options_all.v1.Widget
+  type: options_all.shapes.example/Widget
+  pattern: widgets/{widget}
+  segments: widgets/{widget}
+  singular: widget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time, state
+  immutable: -
+  events: prefix=example.options.widget id=example.options.widget
+    scope: var="site" collection=""
+    feed: name, etag, update_time, create_time, delete_time, state
+    state_field: state
+    state STATE_ACTIVE: Active example.options.widget.active
+    state STATE_RETIRED: Retired example.options.widget.retired
+    state STATE_PARKED: Parked example.options.widget.parked

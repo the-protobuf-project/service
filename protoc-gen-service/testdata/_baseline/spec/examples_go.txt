@@ -1,0 +1,681 @@
+spec dump v1
+warnings: 0
+packages: 6
+package acme.activity.v1
+  dir: acme/activity/v1/activityv1svc
+  go_package: activityv1svc
+  service acme.activity.v1.Activity
+    go_name: Activity
+    file: acme/activity/v1/activity.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/activity/v1 activityv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/activity/v1 activityv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/activity/v1 activityv1
+    domain: "activity.acme.example"
+    event_source: "//activity.acme.example"
+    resources: -
+    standard: false
+    method WatchCalendar
+      go_name: WatchCalendar
+      input: acme.activity.v1.WatchCalendarRequest
+      output: acme.activity.v1.WatchCalendarResponse
+      streaming: client=false server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method ImportEvents
+      go_name: ImportEvents
+      input: acme.activity.v1.ImportEventsRequest
+      output: acme.activity.v1.ImportEventsResponse
+      streaming: client=true server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method SyncEvents
+      go_name: SyncEvents
+      input: acme.activity.v1.SyncEventsRequest
+      output: acme.activity.v1.SyncEventsResponse
+      streaming: client=true server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: -
+package acme.booking.v1
+  dir: acme/booking/v1/bookingv1svc
+  go_package: bookingv1svc
+  service acme.booking.v1.Holds
+    go_name: Holds
+    file: acme/booking/v1/booking.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1 bookingv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1 bookingv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1 bookingv1
+    domain: "booking.acme.example"
+    event_source: "//booking.acme.example"
+    resources: acme.booking.v1.Hold
+    standard: true
+    method GetHold
+      go_name: GetHold
+      input: acme.booking.v1.GetHoldRequest
+      output: acme.booking.v1.Hold
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.booking.v1.Hold
+      field Name: name
+      returns_empty: false
+    method ListHolds
+      go_name: ListHolds
+      input: acme.booking.v1.ListHoldsRequest
+      output: acme.booking.v1.ListHoldsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.booking.v1.Hold
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field Items: holds
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateHold
+      go_name: CreateHold
+      input: acme.booking.v1.CreateHoldRequest
+      output: acme.booking.v1.Hold
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.booking.v1.Hold
+      field Parent: parent
+      field Body: hold
+      field ID: hold_id
+      returns_empty: false
+    method ReleaseHold
+      go_name: ReleaseHold
+      input: acme.booking.v1.ReleaseHoldRequest
+      output: acme.booking.v1.Hold
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  service acme.booking.v1.Reservations
+    go_name: Reservations
+    file: acme/booking/v1/booking.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1 bookingv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1 bookingv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/booking/v1 bookingv1
+    domain: "booking.acme.example"
+    event_source: "//booking.acme.example"
+    resources: acme.booking.v1.Reservation
+    standard: true
+    method GetReservation
+      go_name: GetReservation
+      input: acme.booking.v1.GetReservationRequest
+      output: acme.booking.v1.Reservation
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.booking.v1.Reservation
+      field Name: name
+      returns_empty: false
+    method ListReservations
+      go_name: ListReservations
+      input: acme.booking.v1.ListReservationsRequest
+      output: acme.booking.v1.ListReservationsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.booking.v1.Reservation
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Items: reservations
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateReservation
+      go_name: CreateReservation
+      input: acme.booking.v1.CreateReservationRequest
+      output: acme.booking.v1.Reservation
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method UpdateReservation
+      go_name: UpdateReservation
+      input: acme.booking.v1.UpdateReservationRequest
+      output: acme.booking.v1.Reservation
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.booking.v1.Reservation
+      field Body: reservation
+      field UpdateMask: update_mask
+      returns_empty: false
+  feeds: acme.booking.v1.Hold, acme.booking.v1.Reservation
+  error_enum acme.booking.v1.ErrorReason
+    domain: "booking.acme.example"
+    reason HOLD_NOT_ACTIVE
+      go_name: HoldNotActive
+      code: FailedPrecondition FAILED_PRECONDITION
+      description: "The hold expired, was released, or became a reservation."
+      fix: "Take a new hold."
+      detail: "PreconditionFailure"
+      retryable: false sentinel: false
+    reason CAPACITY_EXHAUSTED
+      go_name: CapacityExhausted
+      code: FailedPrecondition FAILED_PRECONDITION
+      description: "Fewer resources are free for the window than were asked for."
+      fix: "Ask for fewer, or another window."
+      detail: ""
+      retryable: false sentinel: true
+    reason HOLD_NOT_FOUND
+      go_name: HoldNotFound
+      code: InvalidArgument INVALID_ARGUMENT
+      description: "The reservation's hold does not exist."
+      fix: "Take a hold first with CreateHold."
+      detail: "BadRequest"
+      retryable: false sentinel: false
+    reason ENGINE_BUSY
+      go_name: EngineBusy
+      code: ResourceExhausted RESOURCE_EXHAUSTED
+      description: "As many evaluations as the server runs at once were running."
+      fix: "Retry after a short randomized backoff."
+      detail: ""
+      retryable: true sentinel: true
+package acme.calendar.v1
+  dir: acme/calendar/v1/calendarv1svc
+  go_package: calendarv1svc
+  service acme.calendar.v1.Calendars
+    go_name: Calendars
+    file: acme/calendar/v1/calendar.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    domain: "calendar.acme.example"
+    event_source: "//calendar.acme.example"
+    resources: acme.calendar.v1.Calendar
+    standard: true
+    method GetCalendar
+      go_name: GetCalendar
+      input: acme.calendar.v1.GetCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      returns_empty: false
+    method ListCalendars
+      go_name: ListCalendars
+      input: acme.calendar.v1.ListCalendarsRequest
+      output: acme.calendar.v1.ListCalendarsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.calendar.v1.Calendar
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field ReadMask: read_mask
+      field Items: calendars
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateCalendar
+      go_name: CreateCalendar
+      input: acme.calendar.v1.CreateCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.calendar.v1.Calendar
+      field Body: calendar
+      field ID: calendar_id
+      returns_empty: false
+    method UpdateCalendar
+      go_name: UpdateCalendar
+      input: acme.calendar.v1.UpdateCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.calendar.v1.Calendar
+      field Body: calendar
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteCalendar
+      go_name: DeleteCalendar
+      input: acme.calendar.v1.DeleteCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      field Etag: etag
+      field Force: force
+      returns_empty: false
+    method UndeleteCalendar
+      go_name: UndeleteCalendar
+      input: acme.calendar.v1.UndeleteCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      field Etag: etag
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method QueryFreeBusy
+      go_name: QueryFreeBusy
+      input: acme.calendar.v1.QueryFreeBusyRequest
+      output: acme.calendar.v1.QueryFreeBusyResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  service acme.calendar.v1.Events
+    go_name: Events
+    file: acme/calendar/v1/calendar.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    domain: "calendar.acme.example"
+    event_source: "//calendar.acme.example"
+    resources: acme.calendar.v1.Event
+    standard: true
+    method GetEvent
+      go_name: GetEvent
+      input: acme.calendar.v1.GetEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: false
+    method ListEvents
+      go_name: ListEvents
+      input: acme.calendar.v1.ListEventsRequest
+      output: acme.calendar.v1.ListEventsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.calendar.v1.Event
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: events
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateEvent
+      go_name: CreateEvent
+      input: acme.calendar.v1.CreateEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.calendar.v1.Event
+      field Parent: parent
+      field Body: event
+      field ID: event_id
+      returns_empty: false
+    method UpdateEvent
+      go_name: UpdateEvent
+      input: acme.calendar.v1.UpdateEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.calendar.v1.Event
+      field Body: event
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteEvent
+      go_name: DeleteEvent
+      input: acme.calendar.v1.DeleteEventRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: true
+    method UndeleteEvent
+      go_name: UndeleteEvent
+      input: acme.calendar.v1.UndeleteEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: false
+    method ExpandEvent
+      go_name: ExpandEvent
+      input: acme.calendar.v1.ExpandEventRequest
+      output: acme.calendar.v1.ExpandEventResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: acme.calendar.v1.Event
+package acme.directory.v1
+  dir: acme/directory/v1/directoryv1svc
+  go_package: directoryv1svc
+  service acme.directory.v1.OrganizationalUnits
+    go_name: OrganizationalUnits
+    file: acme/directory/v1/directory.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    domain: "directory.acme.example"
+    event_source: "//directory.acme.example"
+    resources: acme.directory.v1.OrganizationalUnit
+    standard: true
+    method GetOrganizationalUnit
+      go_name: GetOrganizationalUnit
+      input: acme.directory.v1.GetOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.directory.v1.OrganizationalUnit
+      field Name: name
+      returns_empty: false
+    method ListOrganizationalUnits
+      go_name: ListOrganizationalUnits
+      input: acme.directory.v1.ListOrganizationalUnitsRequest
+      output: acme.directory.v1.ListOrganizationalUnitsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.directory.v1.OrganizationalUnit
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field ShowDeleted: show_deleted
+      field Items: organizational_units
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateOrganizationalUnit
+      go_name: CreateOrganizationalUnit
+      input: acme.directory.v1.CreateOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.directory.v1.OrganizationalUnit
+      field Body: organizational_unit
+      field ID: organizational_unit_id
+      returns_empty: false
+    method UpdateOrganizationalUnit
+      go_name: UpdateOrganizationalUnit
+      input: acme.directory.v1.UpdateOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.directory.v1.OrganizationalUnit
+      field Body: organizational_unit
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteOrganizationalUnit
+      go_name: DeleteOrganizationalUnit
+      input: acme.directory.v1.DeleteOrganizationalUnitRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.directory.v1.OrganizationalUnit
+      field Name: name
+      returns_empty: true
+    method UndeleteOrganizationalUnit
+      go_name: UndeleteOrganizationalUnit
+      input: acme.directory.v1.UndeleteOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.directory.v1.OrganizationalUnit
+      field Name: name
+      returns_empty: false
+  service acme.directory.v1.Organizations
+    go_name: Organizations
+    file: acme/directory/v1/directory.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    gateway: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    mcp: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    domain: "directory.acme.example"
+    event_source: "//directory.acme.example"
+    resources: acme.directory.v1.Organization
+    standard: true
+    method GetOrganization
+      go_name: GetOrganization
+      input: acme.directory.v1.GetOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.directory.v1.Organization
+      field Name: name
+      returns_empty: false
+    method ListOrganizations
+      go_name: ListOrganizations
+      input: acme.directory.v1.ListOrganizationsRequest
+      output: acme.directory.v1.ListOrganizationsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.directory.v1.Organization
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: organizations
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateOrganization
+      go_name: CreateOrganization
+      input: acme.directory.v1.CreateOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.directory.v1.Organization
+      field Body: organization
+      field ID: organization_id
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method UpdateOrganization
+      go_name: UpdateOrganization
+      input: acme.directory.v1.UpdateOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.directory.v1.Organization
+      field Body: organization
+      field UpdateMask: update_mask
+      field AllowMissing: allow_missing
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method DeleteOrganization
+      go_name: DeleteOrganization
+      input: acme.directory.v1.DeleteOrganizationRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.directory.v1.Organization
+      field Name: name
+      field Etag: etag
+      field AllowMissing: allow_missing
+      field ValidateOnly: validate_only
+      returns_empty: true
+    method UndeleteOrganization
+      go_name: UndeleteOrganization
+      input: acme.directory.v1.UndeleteOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.directory.v1.Organization
+      field Name: name
+      returns_empty: false
+  feeds: -
+package acme.idempotency.v1
+  dir: acme/idempotency/v1/idempotencyv1svc
+  go_package: idempotencyv1svc
+  feeds: -
+  adapter IdempotencyKey
+    resource: acme.idempotency.v1.IdempotencyKey
+    field create_time: create_time
+    field method: method
+    field request_id: request_id
+    field response: response
+    field state: state
+    state DONE: STATE_DONE
+    state IN_FLIGHT: STATE_IN_FLIGHT
+package acme.webhook.v1
+  dir: acme/webhook/v1/webhookv1svc
+  go_package: webhookv1svc
+  feeds: -
+  adapter Webhook
+    resource: acme.webhook.v1.Webhook
+    field create_time: create_time
+    field event_types: event_types
+    field paused: paused
+    field scope: organizational_unit
+    field secret: secret
+    field uri: uri
+  adapter Delivery
+    resource: acme.webhook.v1.Delivery
+    field attempt_count: attempt_count
+    field create_time: create_time
+    field deliver_time: deliver_time
+    field error_message: error_message
+    field etag: etag
+    field event_id: event_id
+    field event_type: event_type
+    field next_attempt_time: next_attempt_time
+    field payload: payload
+    field response_code: response_code
+    field state: state
+    field subject: subject
+    field update_time: update_time
+    state FAILED: STATE_FAILED
+    state PENDING: STATE_PENDING
+    state SUCCEEDED: STATE_SUCCEEDED
+  adapter FeedCursor
+    resource: acme.webhook.v1.FeedCursor
+    field etag: etag
+    field position: position_time
+resources: 10
+resource acme.booking.v1.Hold
+  type: booking.acme.example/Hold
+  pattern: organizationalUnits/{organizational_unit}/holds/{hold}
+  segments: organizationalUnits/{organizational_unit}, holds/{hold}
+  singular: hold
+  parented: true soft_delete: false has_etag: true
+  required: quantity
+  output_only: state, create_time, update_time, etag
+  immutable: -
+  events: prefix=example.acme.hold id=example.acme.hold
+    scope: var="organizational_unit" collection="organizationalUnits"
+    feed: name, etag, update_time, create_time, state
+    state_field: state
+    state STATE_ACTIVE: Active example.acme.hold.active
+    state STATE_CONVERTED: Converted example.acme.hold.converted
+    state STATE_RELEASED: Released example.acme.hold.let_go
+resource acme.booking.v1.Reservation
+  type: booking.acme.example/Reservation
+  pattern: organizationalUnits/{organizational_unit}/reservations/{reservation}
+  segments: organizationalUnits/{organizational_unit}, reservations/{reservation}
+  singular: reservation
+  parented: true soft_delete: true has_etag: true
+  required: -
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: hold
+  events: prefix=acme.booking.v1.reservation id=acme.booking.v1.reservation
+    scope: var="organizational_unit" collection="organizationalUnits"
+    feed: name, etag, update_time, create_time, delete_time
+    lifecycle created: Created acme.booking.v1.reservation.created
+    lifecycle updated: Updated acme.booking.v1.reservation.updated
+    lifecycle deleted: Deleted acme.booking.v1.reservation.deleted
+resource acme.calendar.v1.Calendar
+  type: calendar.acme.example/Calendar
+  pattern: calendars/{calendar}
+  segments: calendars/{calendar}
+  singular: calendar
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: none
+resource acme.calendar.v1.Event
+  type: calendar.acme.example/Event
+  pattern: calendars/{calendar}/events/{event}
+  segments: calendars/{calendar}, events/{event}
+  singular: event
+  parented: true soft_delete: true has_etag: true
+  required: summary, start_time
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: prefix=example.acme.calendar.event id=example.acme.calendar.event
+    scope: var="calendar" collection="calendars"
+    feed: name, etag, update_time, create_time, delete_time
+    lifecycle created: Created example.acme.calendar.event.created
+    lifecycle updated: Updated example.acme.calendar.event.updated
+    lifecycle deleted: Deleted example.acme.calendar.event.deleted
+resource acme.directory.v1.Organization
+  type: directory.acme.example/Organization
+  pattern: organizations/{organization}
+  segments: organizations/{organization}
+  singular: organization
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: registration
+  events: none
+resource acme.directory.v1.OrganizationalUnit
+  type: directory.acme.example/OrganizationalUnit
+  pattern: organizationalUnits/{organizational_unit}
+  segments: organizationalUnits/{organizational_unit}
+  singular: organizational_unit
+  parented: false soft_delete: true has_etag: true
+  required: display_name, organization
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: none
+resource acme.idempotency.v1.IdempotencyKey
+  type: idempotency.acme.example/IdempotencyKey
+  pattern: idempotencyKeys/{idempotency_key}
+  segments: idempotencyKeys/{idempotency_key}
+  singular: idempotency_key
+  parented: false soft_delete: false has_etag: false
+  required: method, request_id
+  output_only: state, create_time, update_time
+  immutable: -
+  events: none
+resource acme.webhook.v1.Delivery
+  type: webhook.acme.example/Delivery
+  pattern: webhooks/{webhook}/deliveries/{delivery}
+  segments: webhooks/{webhook}, deliveries/{delivery}
+  singular: delivery
+  parented: true soft_delete: false has_etag: true
+  required: -
+  output_only: event_id, event_type, subject, payload, state, attempt_count, next_attempt_time, response_code, error_message, deliver_time, create_time, update_time, etag
+  immutable: -
+  events: none
+resource acme.webhook.v1.FeedCursor
+  type: webhook.acme.example/FeedCursor
+  pattern: feedCursors/{feed_cursor}
+  segments: feedCursors/{feed_cursor}
+  singular: feed_cursor
+  parented: false soft_delete: false has_etag: true
+  required: position_time
+  output_only: update_time, etag
+  immutable: -
+  events: none
+resource acme.webhook.v1.Webhook
+  type: webhook.acme.example/Webhook
+  pattern: webhooks/{webhook}
+  segments: webhooks/{webhook}
+  singular: webhook
+  parented: false soft_delete: false has_etag: true
+  required: uri
+  output_only: secret, create_time, update_time, etag
+  immutable: -
+  events: none
+repositories: 5
+  repository: github.com/the-protobuf-project/service/examples/generated/repository/acme/booking booking
+  repository: github.com/the-protobuf-project/service/examples/generated/repository/acme/calendar calendar
+  repository: github.com/the-protobuf-project/service/examples/generated/repository/acme/directory directory
+  repository: github.com/the-protobuf-project/service/examples/generated/repository/acme/requestkeys requestkeys
+  repository: github.com/the-protobuf-project/service/examples/generated/repository/acme/webhook webhook
+  resource acme.booking.v1.Hold: github.com/the-protobuf-project/service/examples/generated/repository/acme/booking booking HoldRepository
+  resource acme.booking.v1.Reservation: github.com/the-protobuf-project/service/examples/generated/repository/acme/booking booking ReservationRepository
+  resource acme.calendar.v1.Calendar: github.com/the-protobuf-project/service/examples/generated/repository/acme/calendar calendar CalendarRepository
+  resource acme.calendar.v1.Event: github.com/the-protobuf-project/service/examples/generated/repository/acme/calendar calendar EventRepository
+  resource acme.directory.v1.Organization: github.com/the-protobuf-project/service/examples/generated/repository/acme/directory directory OrganizationRepository
+  resource acme.directory.v1.OrganizationalUnit: github.com/the-protobuf-project/service/examples/generated/repository/acme/directory directory OrganizationalUnitRepository
+  resource acme.idempotency.v1.IdempotencyKey: github.com/the-protobuf-project/service/examples/generated/repository/acme/requestkeys requestkeys IdempotencyKeyRepository
+  resource acme.webhook.v1.Delivery: github.com/the-protobuf-project/service/examples/generated/repository/acme/webhook webhook DeliveryRepository
+  resource acme.webhook.v1.FeedCursor: github.com/the-protobuf-project/service/examples/generated/repository/acme/webhook webhook FeedCursorRepository
+  resource acme.webhook.v1.Webhook: github.com/the-protobuf-project/service/examples/generated/repository/acme/webhook webhook WebhookRepository

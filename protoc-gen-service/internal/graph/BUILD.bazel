@@ -40,6 +40,7 @@ go_test(
     deps = [
         ":graph",
         "@tpp_kiln.abi//go/factsv1",
+        "@tpp_kiln.abi//go/irv1",
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/plugintest",
     ],

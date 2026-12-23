@@ -1,7 +1,13 @@
 // Copyright 2026 The Protobuf Project authors.
 // SPDX-License-Identifier: Apache-2.0
 
-package main
+// Package goseam is the one place that asks kiln's gonames for the names of
+// protoc-gen-go: the Go package of each proto file, and the Go name of each
+// message, enum, enum value, field, oneof, extension, service and method.
+// Nothing else of this plugin knows how protoc-gen-go spells a name.
+//
+// Elements are asked for by their proto full names, as kiln's graph has them.
+package goseam
 
 import (
 	"fmt"
@@ -20,18 +26,16 @@ import (
 // the Go package of each proto file (go_package, M<file>=<path>, module=,
 // paths=), the Go name of each message, enum, field and service, the file each
 // is written to. kiln's graph has none of it. The names come from kiln's
-// gonames package (kiln#69), which gives those of protoc-gen-go v1.36; this
-// file is the one place that asks it, and the rule of this package is that
-// nothing outside it knows how protoc-gen-go spells a name.
+// gonames package (kiln#69), which gives those of protoc-gen-go v1.36.
 //
 // Generators name things by their proto full names, as the graph does
 // ("acme.library.v1.Book", "acme.library.v1.Book.title"); every method
 // fails when the request holds no such element.
 
-// isGoParam reports whether name is a parameter protoc-gen-go owns: module,
+// IsParam reports whether name is a parameter protoc-gen-go owns: module,
 // paths, annotate_code, default_api_level, M<file> and apilevelM<file>. The
 // plugin's flag set never sees them.
-func isGoParam(name string) bool {
+func IsParam(name string) bool {
 	switch name {
 	case "module", "paths", "annotate_code", "default_api_level":
 		return true
@@ -39,20 +43,23 @@ func isGoParam(name string) bool {
 	return strings.HasPrefix(name, "M") || strings.HasPrefix(name, "apilevelM")
 }
 
-// goNames answers what the Go generators need of protoc-gen-go's naming, for
-// one run. It is nil for lang=rust, whose output names no Go identifier.
-type goNames struct {
+// Names answers what the generators need of protoc-gen-go's naming, for one
+// run. For lang=rust the Go import path of a file with no go_package is a
+// synthetic one (service.invalid/proto/<package path>), as the old plugin gave
+// it: a Rust generator reads the Go names of services, methods and messages,
+// and never the import path.
+type Names struct {
 	names *gonames.Names
 	files *protoregistry.Files
 }
 
-// newGoNames builds the names of a run, once, and fails where protoc-gen-go
-// fails: a file with no Go import path, a bad paths= or module=. The old
-// plugin let protogen do that for both languages before it read anything
-// else, so this runs before validation. A Rust run needs no Go import path
-// (the old plugin gave every file with no go_package a synthetic one), but its
-// parameters were checked all the same.
-func newGoNames(g *plugin.Gen, lang string) (*goNames, error) {
+// New builds the names of a run, once, and fails where protoc-gen-go fails: a
+// file with no Go import path, a bad paths= or module=. The old plugin let
+// protogen do that for both languages before it read anything else, so this
+// runs before validation. A Rust run needs no Go import path (the old plugin
+// gave every file with no go_package a synthetic one), and its parameters are
+// checked all the same.
+func New(g *plugin.Gen, lang string) (*Names, error) {
 	req := g.Request
 	if lang == "rust" {
 		req = withSyntheticGoPackages(req)
@@ -61,10 +68,7 @@ func newGoNames(g *plugin.Gen, lang string) (*goNames, error) {
 	if err != nil {
 		return nil, err
 	}
-	if lang == "rust" {
-		return nil, nil
-	}
-	return &goNames{names: names, files: g.Files}, nil
+	return &Names{names: names, files: g.Files}, nil
 }
 
 // withSyntheticGoPackages is a copy of req in which each file with no
@@ -97,7 +101,7 @@ func withSyntheticGoPackages(req *pluginpb.CodeGeneratorRequest) *pluginpb.CodeG
 
 // File is the import path and package name of the Go package of the proto
 // file at path, and the name of its generated files.
-func (n *goNames) File(path string) (gonames.File, error) {
+func (n *Names) File(path string) (gonames.File, error) {
 	f, ok := n.names.File(path)
 	if !ok {
 		return gonames.File{}, fmt.Errorf("service: the request holds no file %q", path)
@@ -107,7 +111,7 @@ func (n *goNames) File(path string) (gonames.File, error) {
 
 // Output is the name protoc-gen-go writes the Go file of the proto file at
 // path to, with ending ".pb.go" for its own: paths= and module= applied.
-func (n *goNames) Output(path, ending string) (string, error) {
+func (n *Names) Output(path, ending string) (string, error) {
 	f, err := n.File(path)
 	if err != nil {
 		return "", err

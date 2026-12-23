@@ -6,6 +6,7 @@ package main
 import (
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/goseam"
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
 )
 
@@ -22,7 +23,7 @@ func generate(g *plugin.Gen) error {
 	}
 	// The Go names come first, as protogen's did: its refusals (a file with no
 	// Go import path, a bad paths=) came before any of validate's.
-	names, err := newGoNames(g, p.lang)
+	names, err := goseam.New(g, p.lang)
 	if err != nil {
 		return err
 	}
@@ -33,5 +34,12 @@ func generate(g *plugin.Gen) error {
 	if err != nil {
 		return err
 	}
-	return generateLang(&run{params: p, graph: gr, gen: g, goNames: names})
+	r := &run{params: p, graph: gr, gen: g, goNames: names}
+	// The model comes before the language, as the old plugin built it before
+	// it rendered anything: an error of a service.v1 option is the error of
+	// the run, whichever generator there is.
+	if r.model, err = buildModel(r); err != nil {
+		return err
+	}
+	return generateLang(r)
 }

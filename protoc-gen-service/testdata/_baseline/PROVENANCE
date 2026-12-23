@@ -79,3 +79,22 @@ KILN GAPS (v0.4.0, no workaround used)
      (fixed in kiln 0.4.1: a case may have imports/, kiln#71; the cases moved to testdata/).
    - Params cannot hold ":" under protoc --NAME_out=PARAMS:DIR (protoc splits at the first colon),
      which strict=ref:error needs; diff-baseline.sh uses --service_opt.
+
+6. _baseline/spec/ and _baseline/specdump/ (the model of the old plugin, P5a)
+   spec/CASE.txt   for each of the 42 cases, a canonical text dump of the Model of the old
+     plugin/spec (packages, services, methods with their kind and request fields by proto
+     name, resources, pattern segments, events, error reasons, adapters, bindings, warnings;
+     the section "repositories", which is the layout of protoc-gen-store, only for a case with
+     store=true). specdump/ is the program: a protoc plugin with its own go.mod, which replaces
+     the service module with this repository, so it builds against plugin/spec, plugin/generator
+     and plugin/rustgen as they are in it (plugin/ is the old plugin, unchanged), and runs them as
+     plugin/cmd/protoc-gen-service/main.go does (the same flag set, request handling, LoadConfig
+     and protokit.RunPlugin; only the target differs: it builds spec.Build's options as the two
+     GenerateIR do, and writes the dump as spec.txt instead of rendering). Redo:
+       cd _baseline/specdump && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/specdump .
+       cd ../../.. && PROTO_INCLUDE=OLD/include _baseline/specdump/run.sh BIN/specdump OUT
+     (run.sh, from protoc-gen-service/, runs protoc on a dereferenced copy of each case exactly as
+     step 2 does, with --specdump_opt=params; OUT/CASE.txt are then copied to _baseline/spec/.)
+     The test internal/spectest (run by internal/spec and by the main package) builds the new
+     model under kiln for every case and compares its dump (spec.Dump): whole for a case without
+     store=true, without the section "repositories" for one with it (P4's oracle).

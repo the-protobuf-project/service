@@ -1,0 +1,109 @@
+spec dump v1
+warnings: 0
+packages: 1
+package shapes.streaming.v1
+  dir: shapes/streaming/v1/streamingv1svc
+  go_package: streamingv1svc
+  service shapes.streaming.v1.Widgets
+    go_name: Widgets
+    file: shapes/streaming/v1/streaming.proto
+    grpc: example.com/gen/shapes/streaming/v1 streamingv1
+    gateway: example.com/gen/shapes/streaming/v1 streamingv1
+    mcp: example.com/gen/shapes/streaming/v1 streamingv1
+    domain: "streaming.shapes.example"
+    event_source: "//streaming.shapes.example"
+    resources: shapes.streaming.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.streaming.v1.GetWidgetRequest
+      output: shapes.streaming.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.streaming.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: shapes.streaming.v1.ListWidgetsRequest
+      output: shapes.streaming.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.streaming.v1.Widget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: shapes.streaming.v1.CreateWidgetRequest
+      output: shapes.streaming.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.streaming.v1.Widget
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: shapes.streaming.v1.UpdateWidgetRequest
+      output: shapes.streaming.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.streaming.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: shapes.streaming.v1.DeleteWidgetRequest
+      output: shapes.streaming.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.streaming.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+    method WatchWidgets
+      go_name: WatchWidgets
+      input: shapes.streaming.v1.WatchWidgetsRequest
+      output: shapes.streaming.v1.Widget
+      streaming: client=false server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method UploadWidgets
+      go_name: UploadWidgets
+      input: shapes.streaming.v1.Widget
+      output: shapes.streaming.v1.UploadWidgetsResponse
+      streaming: client=true server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method ExchangeWidgets
+      go_name: ExchangeWidgets
+      input: shapes.streaming.v1.Widget
+      output: shapes.streaming.v1.Widget
+      streaming: client=true server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: -
+resources: 1
+resource shapes.streaming.v1.Widget
+  type: streaming.shapes.example/Widget
+  pattern: widgets/{widget}
+  segments: widgets/{widget}
+  singular: widget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/streamingshapesexample streamingshapesexample
+  resource shapes.streaming.v1.Widget: example.com/gen/repository/v1/streamingshapesexample streamingshapesexample WidgetRepository

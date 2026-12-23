@@ -1,0 +1,175 @@
+spec dump v1
+warnings: 0
+packages: 1
+package acme.booking.v1
+  dir: acme/booking/v1/bookingv1svc
+  go_package: bookingv1svc
+  service acme.booking.v1.Holds
+    go_name: Holds
+    file: acme/booking/v1/booking.proto
+    grpc: example.com/test/gen bookingv1
+    gateway: example.com/test/gen bookingv1
+    mcp: example.com/test/gen bookingv1
+    domain: "booking.acme.example"
+    event_source: "//booking.acme.example"
+    resources: acme.booking.v1.Hold
+    standard: true
+    method GetHold
+      go_name: GetHold
+      input: acme.booking.v1.GetHoldRequest
+      output: acme.booking.v1.Hold
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.booking.v1.Hold
+      field Name: name
+      returns_empty: false
+    method ListHolds
+      go_name: ListHolds
+      input: acme.booking.v1.ListHoldsRequest
+      output: acme.booking.v1.ListHoldsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.booking.v1.Hold
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field Items: holds
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateHold
+      go_name: CreateHold
+      input: acme.booking.v1.CreateHoldRequest
+      output: acme.booking.v1.Hold
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.booking.v1.Hold
+      field Parent: parent
+      field Body: hold
+      field ID: hold_id
+      returns_empty: false
+    method ReleaseHold
+      go_name: ReleaseHold
+      input: acme.booking.v1.ReleaseHoldRequest
+      output: acme.booking.v1.Hold
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  service acme.booking.v1.Reservations
+    go_name: Reservations
+    file: acme/booking/v1/booking.proto
+    grpc: example.com/test/gen bookingv1
+    gateway: example.com/test/gen bookingv1
+    mcp: example.com/test/gen bookingv1
+    domain: "booking.acme.example"
+    event_source: "//booking.acme.example"
+    resources: acme.booking.v1.Reservation
+    standard: true
+    method GetReservation
+      go_name: GetReservation
+      input: acme.booking.v1.GetReservationRequest
+      output: acme.booking.v1.Reservation
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.booking.v1.Reservation
+      field Name: name
+      returns_empty: false
+    method ListReservations
+      go_name: ListReservations
+      input: acme.booking.v1.ListReservationsRequest
+      output: acme.booking.v1.ListReservationsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.booking.v1.Reservation
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Items: reservations
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateReservation
+      go_name: CreateReservation
+      input: acme.booking.v1.CreateReservationRequest
+      output: acme.booking.v1.Reservation
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method UpdateReservation
+      go_name: UpdateReservation
+      input: acme.booking.v1.UpdateReservationRequest
+      output: acme.booking.v1.Reservation
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.booking.v1.Reservation
+      field Body: reservation
+      field UpdateMask: update_mask
+      returns_empty: false
+  feeds: acme.booking.v1.Hold, acme.booking.v1.Reservation
+  error_enum acme.booking.v1.ErrorReason
+    domain: "booking.acme.example"
+    reason HOLD_NOT_ACTIVE
+      go_name: HoldNotActive
+      code: FailedPrecondition FAILED_PRECONDITION
+      description: "The hold expired, was released, or became a reservation."
+      fix: "Take a new hold."
+      detail: "PreconditionFailure"
+      retryable: false sentinel: false
+    reason CAPACITY_EXHAUSTED
+      go_name: CapacityExhausted
+      code: FailedPrecondition FAILED_PRECONDITION
+      description: "Fewer resources are free for the window than were asked for."
+      fix: "Ask for fewer, or another window."
+      detail: ""
+      retryable: false sentinel: true
+    reason HOLD_NOT_FOUND
+      go_name: HoldNotFound
+      code: InvalidArgument INVALID_ARGUMENT
+      description: "The reservation's hold does not exist."
+      fix: "Take a hold first with CreateHold."
+      detail: "BadRequest"
+      retryable: false sentinel: false
+    reason ENGINE_BUSY
+      go_name: EngineBusy
+      code: ResourceExhausted RESOURCE_EXHAUSTED
+      description: "As many evaluations as the server runs at once were running."
+      fix: "Retry after a short randomized backoff."
+      detail: ""
+      retryable: true sentinel: true
+resources: 2
+resource acme.booking.v1.Hold
+  type: booking.acme.example/Hold
+  pattern: organizationalUnits/{organizational_unit}/holds/{hold}
+  segments: organizationalUnits/{organizational_unit}, holds/{hold}
+  singular: hold
+  parented: true soft_delete: false has_etag: true
+  required: quantity
+  output_only: state, create_time, update_time, etag
+  immutable: -
+  events: prefix=example.acme.hold id=example.acme.hold
+    scope: var="organizational_unit" collection="organizationalUnits"
+    feed: name, etag, update_time, create_time, state
+    state_field: state
+    state STATE_ACTIVE: Active example.acme.hold.active
+    state STATE_CONVERTED: Converted example.acme.hold.converted
+    state STATE_RELEASED: Released example.acme.hold.let_go
+resource acme.booking.v1.Reservation
+  type: booking.acme.example/Reservation
+  pattern: organizationalUnits/{organizational_unit}/reservations/{reservation}
+  segments: organizationalUnits/{organizational_unit}, reservations/{reservation}
+  singular: reservation
+  parented: true soft_delete: true has_etag: true
+  required: -
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: hold
+  events: prefix=acme.booking.v1.reservation id=acme.booking.v1.reservation
+    scope: var="organizational_unit" collection="organizationalUnits"
+    feed: name, etag, update_time, create_time, delete_time
+    lifecycle created: Created acme.booking.v1.reservation.created
+    lifecycle updated: Updated acme.booking.v1.reservation.updated
+    lifecycle deleted: Deleted acme.booking.v1.reservation.deleted
+repositories: 1
+  repository: example.com/gen/repository/v1/bookingacmeexample bookingacmeexample
+  resource acme.booking.v1.Hold: example.com/gen/repository/v1/bookingacmeexample bookingacmeexample HoldRepository
+  resource acme.booking.v1.Reservation: example.com/gen/repository/v1/bookingacmeexample bookingacmeexample ReservationRepository

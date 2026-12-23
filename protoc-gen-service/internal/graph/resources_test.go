@@ -10,6 +10,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/the-protobuf-project/kiln/abi/go/irv1"
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
 
@@ -117,6 +118,42 @@ func TestResourceInImportedFile(t *testing.T) {
 		}
 		if r, ok, err := gr.Resource(tenant, "tenancy.shapes.example/Tenant"); err != nil || !ok || r.File != tenant {
 			t.Errorf("Resource(tenant.proto, Tenant) = %+v, %v, %v", r, ok, err)
+		}
+		return nil
+	})
+}
+
+// TestMessageOf: the message that declares a resource is found from the resource,
+// and a resource no message declares has none.
+func TestMessageOf(t *testing.T) {
+	run(t, optionsAll, func(g *plugin.Gen) error {
+		gr, err := graph.New(g)
+		if err != nil {
+			return err
+		}
+		files, err := gr.Generate()
+		if err != nil {
+			return err
+		}
+		found := 0
+		for _, m := range files[0].Messages {
+			if m.Resource == nil {
+				continue
+			}
+			found++
+			r, ok, err := gr.Resource(files[0].Name, m.Resource.Name)
+			if err != nil || !ok {
+				t.Fatalf("Resource(%s) = %v, %v", m.Resource.Name, ok, err)
+			}
+			if got, ok := gr.MessageOf(r.Node); !ok || got.Node.Name != m.Name || got.File != files[0].Name {
+				t.Errorf("MessageOf(%s) = %+v, %v, want %s", m.Resource.Name, got, ok, m.Name)
+			}
+		}
+		if found == 0 {
+			t.Error("options_all declares no resource")
+		}
+		if _, ok := gr.MessageOf(&irv1.Resource{}); ok {
+			t.Error("a resource no message declares has a message")
 		}
 		return nil
 	})

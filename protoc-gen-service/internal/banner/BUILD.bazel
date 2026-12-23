@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "banner",
+    srcs = ["banner.go"],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/banner",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = ["@tpp_kiln.abi//go/header"],
+)
+
+go_test(
+    name = "banner_test",
+    srcs = ["banner_test.go"],
+    deps = [
+        ":banner",
+        "@tpp_kiln.abi//go/header",
+    ],
+)
