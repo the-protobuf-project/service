@@ -12,6 +12,7 @@ package rustgen
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/the-protobuf-project/service/protoc-gen-service/internal/spec"
@@ -63,12 +64,7 @@ func (t *Target) renderApp(model *spec.Model) error {
 	if len(services) == 0 {
 		return fmt.Errorf("service: app=%s: the run declares no service to serve", name)
 	}
-	var sources []string
-	for _, pkg := range model.Packages {
-		for _, s := range pkg.Services {
-			sources = append(sources, s.Proto.File)
-		}
-	}
+	sources := modelSources(model)
 
 	module := t.appModule(name, services)
 	config, release, dev := appConfig(name), appRelease(name), appDev(name)
@@ -93,6 +89,23 @@ func (t *Target) renderApp(model *spec.Model) error {
 		t.emitTOML("app/"+f.file, sources, "Application shell of "+name+": "+f.note+".", f.body)
 	}
 	return nil
+}
+
+// modelSources are the proto files that declare the services of every package,
+// each once, sorted: the source line of the shell's headers.
+func modelSources(model *spec.Model) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, pkg := range model.Packages {
+		for _, s := range pkg.Services {
+			if f := s.Proto.File; !seen[f] {
+				seen[f] = true
+				out = append(out, f)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 func leaf(protoPackage string) string {

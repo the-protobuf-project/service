@@ -37,6 +37,7 @@ go_library(
 go_test(
     name = "rustgen_test",
     srcs = [
+        "app_test.go",
         "format_test.go",
         "names_test.go",
     ],
@@ -51,4 +52,5 @@ go_test(
         "RUSTUP_HOME",
         "RUSTUP_TOOLCHAIN",
     ],  # keep
+    deps = ["//protoc-gen-service/internal/spec"],
 )
