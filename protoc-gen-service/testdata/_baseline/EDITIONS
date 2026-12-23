@@ -1,0 +1,72 @@
+EDITIONS: edition 2023 and 2024 cases of the baseline
+
+The old plugin (f7f270e) cannot run an edition file (refusals.txt), so each case below is
+a RE-SPELLING of an existing proto2 or proto3 case. Same package, file paths, identifiers,
+params; only the syntax line and the features change. The old plugin therefore has no run of
+its own for them: golden/ and spec/ are the mirror's, copied, never generated.
+
+  case                         mirrors            origin  lang
+  editions2023_proto2          proto2             proto2  go
+  editions2023_proto2_rust     proto2_rust        proto2  rust
+  editions2023_options_all     options_all        proto3  go
+  editions2023_options_all_rust options_all_rust  proto3  rust
+  editions2024_*               the same four, with edition = "2024"
+
+The commands (run in protoc-gen-service/testdata, for each MIRROR and E in 2023 2024;
+D=editionsE_MIRROR). proto/ is the mirror's proto re-spelt as below, not copied:
+  cp MIRROR/params D/params
+  cp -R MIRROR/golden D/golden
+  cp _baseline/spec/MIRROR.txt _baseline/spec/D.txt
+  ln -s ../../../../protobuf/service D/proto/service     (options_all only: it imports service/v1)
+The 2023 and 2024 protos differ only in the line edition = "E", in a comment line and, for 2024,
+in one file feature (see Features).
+
+Features. Every element of an edition case resolves exactly as the element of the same full
+name in its mirror: presence (implicit, explicit, legacy required), closed or open enum,
+expanded or packed, UTF-8 verified or not, message encoding, json_format, and visibility
+(Local). protoc-gen-service/editions_test.go (TestEditionsResolveAsTheirMirror) proves it for
+all eight cases, element by element, from kiln's IR; it fails naming the element.
+
+Each case sets features at three levels: the file, the message (protoc allows only json_format
+there; an enum takes json_format and enum_type) and the field or enum. Where the mirror has no
+element that differs from the file's default, the file value is set AWAY from the mirror's and
+every element of that kind restores the mirror's value.
+
+  proto2 (the four proto2 and proto2_rust cases, 2023 and 2024)
+    file     field_presence=EXPLICIT  repeated_field_encoding=EXPANDED  utf8_validation=NONE
+             (the mirror's own); enum_type=OPEN  message_encoding=DELIMITED  json_format=ALLOW
+             (away from the mirror's CLOSED, LENGTH_PREFIXED, LEGACY_BEST_EFFORT)
+    each message and enum   json_format=LEGACY_BEST_EFFORT   (restores)
+    enum Widget.Weight      enum_type=CLOSED                 (restores)
+    each message-typed field  message_encoding=LENGTH_PREFIXED  (restores): Widget.create_time,
+             update_time, delete_time, ListWidgetsResponse.widgets, CreateWidgetRequest.widget,
+             UpdateWidgetRequest.widget, UpdateWidgetRequest.update_mask
+    field Widget.sku        field_presence=LEGACY_REQUIRED   (the proto2 "required", natural)
+    "optional" is dropped from every field (EXPLICIT is the file's presence).
+  options_all (the four options_all and options_all_rust cases, 2023 and 2024)
+    file     field_presence=IMPLICIT  repeated_field_encoding=PACKED  utf8_validation=VERIFY
+             (the mirror's own); enum_type=CLOSED  message_encoding=DELIMITED
+             json_format=LEGACY_BEST_EFFORT (away from OPEN, LENGTH_PREFIXED, ALLOW)
+    each message and enum   json_format=ALLOW                (restores)
+    each enum (Widget.State, ErrorReason, Delivery.State, IdempotencyKey.State)
+                            enum_type=OPEN                   (restores)
+    each message-typed field  message_encoding=LENGTH_PREFIXED  (restores)
+  edition 2024 only: file default_symbol_visibility=EXPORT_ALL, because the edition's default
+    makes a nested enum local (irv1 Enum.Local), which the mirror's is not.
+
+repeated_field_encoding and utf8_validation are the mirror's own at the file and set on no
+element: protoc allows repeated_field_encoding only on a repeated number, bool or enum, and the
+protos have none (a repeated string or message with it is "Only repeated primitive fields can
+specify PACKED"), and utf8_validation away from the mirror would need a restore on every
+string field of the file.
+
+Gap, not a workaround: kiln 0.4.1's IR has no json_format (irv1 has no member for it), so it
+cannot tell two spellings of json_format apart. The test resolves it from the proto_file
+descriptors of the request (nearest message or file feature, else the syntax's default).
+
+Note, not a case: the plugin's output does not depend on closed, expanded, delimited or
+unverified; only presence and the names reach it. The cases hold the output to the mirror's
+golden, and the test holds the schema to the mirror's.
+
+Checks: scripts/diff-baseline.sh BIN editions* is ok; TestGolden, TestCasesBuild,
+TestModelIsTheOldModel (spectest) and TestGoldenNamesAgreeWithSeam run these cases.
