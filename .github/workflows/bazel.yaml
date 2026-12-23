@@ -32,6 +32,11 @@ jobs:
           bazelisk-cache: true
           disk-cache: ${{ github.workflow }}-${{ matrix.bazel }}
           repository-cache: true
+      # The tests that generate Rust run the program rustfmt, which they take
+      # from the PATH and HOME of this job (env_inherit in the BUILD files of
+      # protoc-gen-service and internal/rustgen).
+      - name: rustfmt
+        run: rustup component add rustfmt && rustfmt --version
       # CI runners ship the Android SDK (ANDROID_HOME set), which activates the
       # transitive android_sdk_repository_extension. On Bazel 8+ that extension
       # references the removed @local_config_platform and breaks toolchain

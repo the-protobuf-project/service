@@ -47,6 +47,8 @@ testdata_links(
 go_library(
     name = "protoc-gen-service_lib",
     srcs = [
+        "gen_go.go",
+        "gen_rust.go",
         "generate.go",
         "main.go",
         "model.go",
@@ -59,9 +61,11 @@ go_library(
     visibility = ["//visibility:private"],
     deps = [
         "//protoc-gen-service/internal/config",
+        "//protoc-gen-service/internal/gogen",
         "//protoc-gen-service/internal/goseam",
         "//protoc-gen-service/internal/graph",
         "//protoc-gen-service/internal/layout",
+        "//protoc-gen-service/internal/rustgen",
         "//protoc-gen-service/internal/spec",
         "@tpp_kiln.abi//go/header",
         "@tpp_kiln.abi//go/plugin",
@@ -80,11 +84,13 @@ go_test(
         "cases_test.go",
         "errors_test.go",
         "generate_test.go",
+        "golden_files_test.go",
         "golden_names_ast_test.go",
         "golden_names_catalog_test.go",
         "golden_names_rules_test.go",
         "golden_names_test.go",
         "golden_names_vars_test.go",
+        "golden_test.go",
         "model_test.go",
         "naming_test.go",
         "params_test.go",
@@ -105,9 +111,20 @@ go_test(
         "KILN": "_tools/kiln",
         "KILN_PLUGIN_CACHE": "off",
     },
+    # The Rust cases run the program rustfmt (internal/rustgen/format.go), which
+    # Bazel's test environment does not have: take PATH and what rustup needs
+    # from the environment of the bazel command.
+    env_inherit = [
+        "CARGO_HOME",
+        "HOME",
+        "PATH",
+        "RUSTUP_HOME",
+        "RUSTUP_TOOLCHAIN",
+    ],  # keep
     deps = [
         "//protoc-gen-service/internal/goseam",
         "//protoc-gen-service/internal/graph",
+        "//protoc-gen-service/internal/layout",
         "//protoc-gen-service/internal/spec",
         "//protoc-gen-service/internal/spectest",
         "@org_golang_google_protobuf//proto",

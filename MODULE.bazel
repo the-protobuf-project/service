@@ -70,6 +70,8 @@ use_repo(
 # so a module that depends on tpp_service builds the plugin without declaring
 # an SDK. If that module declares its own SDK, its SDK is registered first and
 # wins; the plugin then builds only if that SDK is Go 1.27 or newer.
+# tpp_kiln.abi itself does not build without a Go 1.27 SDK either: that is
+# the-protobuf-project/kiln#79.
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.5")
 

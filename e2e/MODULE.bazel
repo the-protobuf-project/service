@@ -40,5 +40,7 @@ go_deps.module(
 )
 use_repo(go_deps, "org_golang_google_protobuf")
 
+# tpp_kiln.abi's own failure to build without a Go 1.27 SDK is
+# the-protobuf-project/kiln#79.
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.5")
