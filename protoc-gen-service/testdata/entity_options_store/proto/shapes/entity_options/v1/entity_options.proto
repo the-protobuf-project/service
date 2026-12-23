@@ -1,0 +1,536 @@
+// entity.v1 options: datasource, table name, skip, id strategy, generated key, column override and skip, value object.
+
+syntax = "proto3";
+
+package shapes.entity_options.v1;
+
+import "entity/v1/annotations.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/entity_options/v1;entity_optionsv1";
+
+option (entity.v1.datasource) = {
+  database: "shop_db"
+  schema: "shop"
+  provider: "postgres"
+  url: "postgresql://localhost:5432/shop_db"
+};
+
+
+// Widgets serves widgets.
+service Widgets {
+  option (google.api.default_host) = "entity_options.shapes.example";
+
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget) {
+    option (google.api.http) = {get: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists widgets.
+  rpc ListWidgets(ListWidgetsRequest) returns (ListWidgetsResponse) {
+    option (google.api.http) = {get: "/v1/widgets"};
+  }
+
+  // Creates a widget.
+  rpc CreateWidget(CreateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      post: "/v1/widgets"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,widget_id";
+  }
+
+  // Updates a widget.
+  rpc UpdateWidget(UpdateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      patch: "/v1/{widget.name=widgets/*}"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,update_mask";
+  }
+
+  // Deletes a widget.
+  rpc DeleteWidget(DeleteWidgetRequest) returns (Widget) {
+    option (google.api.http) = {delete: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Gadgets serves gadgets.
+service Gadgets {
+  option (google.api.default_host) = "entity_options.shapes.example";
+
+  // Gets a gadget.
+  rpc GetGadget(GetGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {get: "/v1/{name=gadgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists gadgets.
+  rpc ListGadgets(ListGadgetsRequest) returns (ListGadgetsResponse) {
+    option (google.api.http) = {get: "/v1/gadgets"};
+  }
+
+  // Creates a gadget.
+  rpc CreateGadget(CreateGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {
+      post: "/v1/gadgets"
+      body: "gadget"
+    };
+    option (google.api.method_signature) = "gadget,gadget_id";
+  }
+
+  // Updates a gadget.
+  rpc UpdateGadget(UpdateGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {
+      patch: "/v1/{gadget.name=gadgets/*}"
+      body: "gadget"
+    };
+    option (google.api.method_signature) = "gadget,update_mask";
+  }
+
+  // Deletes a gadget.
+  rpc DeleteGadget(DeleteGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {delete: "/v1/{name=gadgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Sprockets serves sprockets.
+service Sprockets {
+  option (google.api.default_host) = "entity_options.shapes.example";
+
+  // Gets a sprocket.
+  rpc GetSprocket(GetSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {get: "/v1/{name=sprockets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists sprockets.
+  rpc ListSprockets(ListSprocketsRequest) returns (ListSprocketsResponse) {
+    option (google.api.http) = {get: "/v1/sprockets"};
+  }
+
+  // Creates a sprocket.
+  rpc CreateSprocket(CreateSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {
+      post: "/v1/sprockets"
+      body: "sprocket"
+    };
+    option (google.api.method_signature) = "sprocket,sprocket_id";
+  }
+
+  // Updates a sprocket.
+  rpc UpdateSprocket(UpdateSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {
+      patch: "/v1/{sprocket.name=sprockets/*}"
+      body: "sprocket"
+    };
+    option (google.api.method_signature) = "sprocket,update_mask";
+  }
+
+  // Deletes a sprocket.
+  rpc DeleteSprocket(DeleteSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {delete: "/v1/{name=sprockets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Ghosts serves ghosts.
+service Ghosts {
+  option (google.api.default_host) = "entity_options.shapes.example";
+
+  // Gets a ghost.
+  rpc GetGhost(GetGhostRequest) returns (Ghost) {
+    option (google.api.http) = {get: "/v1/{name=ghosts/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists ghosts.
+  rpc ListGhosts(ListGhostsRequest) returns (ListGhostsResponse) {
+    option (google.api.http) = {get: "/v1/ghosts"};
+  }
+
+  // Creates a ghost.
+  rpc CreateGhost(CreateGhostRequest) returns (Ghost) {
+    option (google.api.http) = {
+      post: "/v1/ghosts"
+      body: "ghost"
+    };
+    option (google.api.method_signature) = "ghost,ghost_id";
+  }
+
+  // Updates a ghost.
+  rpc UpdateGhost(UpdateGhostRequest) returns (Ghost) {
+    option (google.api.http) = {
+      patch: "/v1/{ghost.name=ghosts/*}"
+      body: "ghost"
+    };
+    option (google.api.method_signature) = "ghost,update_mask";
+  }
+
+  // Deletes a ghost.
+  rpc DeleteGhost(DeleteGhostRequest) returns (Ghost) {
+    option (google.api.http) = {delete: "/v1/{name=ghosts/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A widget.
+message Widget {
+  option (google.api.resource) = {
+    type: "entity_options.shapes.example/Widget"
+    pattern: "widgets/{widget}"
+    singular: "widget"
+    plural: "widgets"
+  };
+  option (entity.v1.table) = {table: "widget_rows"};
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // A column with an explicit name.
+  string label = 10 [(entity.v1.column) = {column: "label_text"}];
+  // A field that is not a column.
+  string internal_notes = 11 [(entity.v1.column) = {skip: true}];
+  // A value object.
+  Dimensions dimensions = 12;
+}
+
+// Request for GetWidget.
+message GetWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Widget"
+  ];
+}
+
+// Request for ListWidgets.
+message ListWidgetsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted widgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListWidgets.
+message ListWidgetsResponse {
+  // The page.
+  repeated Widget widgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateWidget.
+message CreateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string widget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateWidget.
+message UpdateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteWidget.
+message DeleteWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Widget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A gadget.
+message Gadget {
+  option (google.api.resource) = {
+    type: "entity_options.shapes.example/Gadget"
+    pattern: "gadgets/{gadget}"
+    singular: "gadget"
+    plural: "gadgets"
+  };
+  option (entity.v1.table) = {id: ID_STRATEGY_ULID, timestamps: true};
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetGadget.
+message GetGadgetRequest {
+  // The gadget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Gadget"
+  ];
+}
+
+// Request for ListGadgets.
+message ListGadgetsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted gadgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListGadgets.
+message ListGadgetsResponse {
+  // The page.
+  repeated Gadget gadgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateGadget.
+message CreateGadgetRequest {
+  // The gadget.
+  Gadget gadget = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string gadget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateGadget.
+message UpdateGadgetRequest {
+  // The gadget.
+  Gadget gadget = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteGadget.
+message DeleteGadgetRequest {
+  // The gadget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Gadget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A sprocket.
+message Sprocket {
+  option (google.api.resource) = {
+    type: "entity_options.shapes.example/Sprocket"
+    pattern: "sprockets/{sprocket}"
+    singular: "sprocket"
+    plural: "sprockets"
+  };
+  option (entity.v1.table) = {
+    id: ID_STRATEGY_UUID
+    indexes: {columns: ["display_name"], unique: true, index: "idx_sprockets_display_name"}
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetSprocket.
+message GetSprocketRequest {
+  // The sprocket.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Sprocket"
+  ];
+}
+
+// Request for ListSprockets.
+message ListSprocketsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted sprockets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListSprockets.
+message ListSprocketsResponse {
+  // The page.
+  repeated Sprocket sprockets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateSprocket.
+message CreateSprocketRequest {
+  // The sprocket.
+  Sprocket sprocket = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string sprocket_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateSprocket.
+message UpdateSprocketRequest {
+  // The sprocket.
+  Sprocket sprocket = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteSprocket.
+message DeleteSprocketRequest {
+  // The sprocket.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Sprocket"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A ghost.
+message Ghost {
+  option (google.api.resource) = {
+    type: "entity_options.shapes.example/Ghost"
+    pattern: "ghosts/{ghost}"
+    singular: "ghost"
+    plural: "ghosts"
+  };
+  option (entity.v1.table) = {skip: true};
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetGhost.
+message GetGhostRequest {
+  // The ghost.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Ghost"
+  ];
+}
+
+// Request for ListGhosts.
+message ListGhostsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted ghosts.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListGhosts.
+message ListGhostsResponse {
+  // The page.
+  repeated Ghost ghosts = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateGhost.
+message CreateGhostRequest {
+  // The ghost.
+  Ghost ghost = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string ghost_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateGhost.
+message UpdateGhostRequest {
+  // The ghost.
+  Ghost ghost = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteGhost.
+message DeleteGhostRequest {
+  // The ghost.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "entity_options.shapes.example/Ghost"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Dimensions is a message without a resource, used as a field of Widget: protoc-gen-store gives it a table and a foreign key.
+message Dimensions {
+  // width.
+  int32 width = 1;
+  // height.
+  int32 height = 2;
+}

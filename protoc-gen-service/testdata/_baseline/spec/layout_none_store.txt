@@ -1,0 +1,160 @@
+spec dump v1
+warnings: 0
+packages: 1
+package acme.layout_none.v1
+  dir: acme/layout_none/v1/layout_nonev1svc
+  go_package: layout_nonev1svc
+  service acme.layout_none.v1.Gadgets
+    go_name: Gadgets
+    file: acme/layout_none/v1/layout_none.proto
+    grpc: example.com/gen/acme/layout_none/v1 layout_nonev1
+    gateway: example.com/gen/acme/layout_none/v1 layout_nonev1
+    mcp: example.com/gen/acme/layout_none/v1 layout_nonev1
+    domain: "none.shapes.example"
+    event_source: "//none.shapes.example"
+    resources: acme.layout_none.v1.Gadget
+    standard: true
+    method GetGadget
+      go_name: GetGadget
+      input: acme.layout_none.v1.GetGadgetRequest
+      output: acme.layout_none.v1.Gadget
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.layout_none.v1.Gadget
+      field Name: name
+      returns_empty: false
+    method ListGadgets
+      go_name: ListGadgets
+      input: acme.layout_none.v1.ListGadgetsRequest
+      output: acme.layout_none.v1.ListGadgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.layout_none.v1.Gadget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: gadgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateGadget
+      go_name: CreateGadget
+      input: acme.layout_none.v1.CreateGadgetRequest
+      output: acme.layout_none.v1.Gadget
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.layout_none.v1.Gadget
+      field Body: gadget
+      field ID: gadget_id
+      returns_empty: false
+    method UpdateGadget
+      go_name: UpdateGadget
+      input: acme.layout_none.v1.UpdateGadgetRequest
+      output: acme.layout_none.v1.Gadget
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.layout_none.v1.Gadget
+      field Body: gadget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteGadget
+      go_name: DeleteGadget
+      input: acme.layout_none.v1.DeleteGadgetRequest
+      output: acme.layout_none.v1.Gadget
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.layout_none.v1.Gadget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service acme.layout_none.v1.Widgets
+    go_name: Widgets
+    file: acme/layout_none/v1/layout_none.proto
+    grpc: example.com/gen/acme/layout_none/v1 layout_nonev1
+    gateway: example.com/gen/acme/layout_none/v1 layout_nonev1
+    mcp: example.com/gen/acme/layout_none/v1 layout_nonev1
+    domain: "none.shapes.example"
+    event_source: "//none.shapes.example"
+    resources: acme.layout_none.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: acme.layout_none.v1.GetWidgetRequest
+      output: acme.layout_none.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.layout_none.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: acme.layout_none.v1.ListWidgetsRequest
+      output: acme.layout_none.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.layout_none.v1.Widget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: acme.layout_none.v1.CreateWidgetRequest
+      output: acme.layout_none.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.layout_none.v1.Widget
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: acme.layout_none.v1.UpdateWidgetRequest
+      output: acme.layout_none.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.layout_none.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: acme.layout_none.v1.DeleteWidgetRequest
+      output: acme.layout_none.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.layout_none.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 2
+resource acme.layout_none.v1.Gadget
+  type: none.shapes.example/Gadget
+  pattern: gadgets/{gadget}
+  segments: gadgets/{gadget}
+  singular: gadget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource acme.layout_none.v1.Widget
+  type: none.shapes.example/Widget
+  pattern: widgets/{widget}
+  segments: widgets/{widget}
+  singular: widget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/noneshapesexample noneshapesexample
+  resource acme.layout_none.v1.Gadget: example.com/gen/repository/v1/noneshapesexample noneshapesexample GadgetRepository
+  resource acme.layout_none.v1.Widget: example.com/gen/repository/v1/noneshapesexample noneshapesexample WidgetRepository

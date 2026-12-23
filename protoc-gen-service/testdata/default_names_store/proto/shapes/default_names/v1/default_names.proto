@@ -1,0 +1,384 @@
+// default names: the schema is taken from the host of the resource type, whatever its form (a domain, a versioned name, a versioned dotted name).
+
+syntax = "proto3";
+
+package shapes.default_names.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/default_names/v1;default_namesv1";
+
+
+// Books serves books.
+service Books {
+  option (google.api.default_host) = "default_names.shapes.example";
+
+  // Gets a book.
+  rpc GetBook(GetBookRequest) returns (Book) {
+    option (google.api.http) = {get: "/v1/{name=books/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists books.
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse) {
+    option (google.api.http) = {get: "/v1/books"};
+  }
+
+  // Creates a book.
+  rpc CreateBook(CreateBookRequest) returns (Book) {
+    option (google.api.http) = {
+      post: "/v1/books"
+      body: "book"
+    };
+    option (google.api.method_signature) = "book,book_id";
+  }
+
+  // Updates a book.
+  rpc UpdateBook(UpdateBookRequest) returns (Book) {
+    option (google.api.http) = {
+      patch: "/v1/{book.name=books/*}"
+      body: "book"
+    };
+    option (google.api.method_signature) = "book,update_mask";
+  }
+
+  // Deletes a book.
+  rpc DeleteBook(DeleteBookRequest) returns (Book) {
+    option (google.api.http) = {delete: "/v1/{name=books/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Shelves serves shelves.
+service Shelves {
+  option (google.api.default_host) = "default_names.shapes.example";
+
+  // Gets a shelf.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists shelves.
+  rpc ListShelves(ListShelvesRequest) returns (ListShelvesResponse) {
+    option (google.api.http) = {get: "/v1/shelves"};
+  }
+
+  // Creates a shelf.
+  rpc CreateShelf(CreateShelfRequest) returns (Shelf) {
+    option (google.api.http) = {
+      post: "/v1/shelves"
+      body: "shelf"
+    };
+    option (google.api.method_signature) = "shelf,shelf_id";
+  }
+
+  // Updates a shelf.
+  rpc UpdateShelf(UpdateShelfRequest) returns (Shelf) {
+    option (google.api.http) = {
+      patch: "/v1/{shelf.name=shelves/*}"
+      body: "shelf"
+    };
+    option (google.api.method_signature) = "shelf,update_mask";
+  }
+
+  // Deletes a shelf.
+  rpc DeleteShelf(DeleteShelfRequest) returns (Shelf) {
+    option (google.api.http) = {delete: "/v1/{name=shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Racks serves racks.
+service Racks {
+  option (google.api.default_host) = "default_names.shapes.example";
+
+  // Gets a rack.
+  rpc GetRack(GetRackRequest) returns (Rack) {
+    option (google.api.http) = {get: "/v1/{name=racks/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists racks.
+  rpc ListRacks(ListRacksRequest) returns (ListRacksResponse) {
+    option (google.api.http) = {get: "/v1/racks"};
+  }
+
+  // Creates a rack.
+  rpc CreateRack(CreateRackRequest) returns (Rack) {
+    option (google.api.http) = {
+      post: "/v1/racks"
+      body: "rack"
+    };
+    option (google.api.method_signature) = "rack,rack_id";
+  }
+
+  // Updates a rack.
+  rpc UpdateRack(UpdateRackRequest) returns (Rack) {
+    option (google.api.http) = {
+      patch: "/v1/{rack.name=racks/*}"
+      body: "rack"
+    };
+    option (google.api.method_signature) = "rack,update_mask";
+  }
+
+  // Deletes a rack.
+  rpc DeleteRack(DeleteRackRequest) returns (Rack) {
+    option (google.api.http) = {delete: "/v1/{name=racks/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A book.
+message Book {
+  option (google.api.resource) = {
+    type: "library.example.com/Book"
+    pattern: "books/{book}"
+    singular: "book"
+    plural: "books"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetBook.
+message GetBookRequest {
+  // The book.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "library.example.com/Book"
+  ];
+}
+
+// Request for ListBooks.
+message ListBooksRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted books.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListBooks.
+message ListBooksResponse {
+  // The page.
+  repeated Book books = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateBook.
+message CreateBookRequest {
+  // The book.
+  Book book = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string book_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateBook.
+message UpdateBookRequest {
+  // The book.
+  Book book = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteBook.
+message DeleteBookRequest {
+  // The book.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "library.example.com/Book"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A shelf.
+message Shelf {
+  option (google.api.resource) = {
+    type: "bookstore.v1/Shelf"
+    pattern: "shelves/{shelf}"
+    singular: "shelf"
+    plural: "shelves"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetShelf.
+message GetShelfRequest {
+  // The shelf.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "bookstore.v1/Shelf"
+  ];
+}
+
+// Request for ListShelves.
+message ListShelvesRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted shelves.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListShelves.
+message ListShelvesResponse {
+  // The page.
+  repeated Shelf shelves = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateShelf.
+message CreateShelfRequest {
+  // The shelf.
+  Shelf shelf = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string shelf_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateShelf.
+message UpdateShelfRequest {
+  // The shelf.
+  Shelf shelf = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteShelf.
+message DeleteShelfRequest {
+  // The shelf.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "bookstore.v1/Shelf"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A rack.
+message Rack {
+  option (google.api.resource) = {
+    type: "acme.shapes.v1beta1/Rack"
+    pattern: "racks/{rack}"
+    singular: "rack"
+    plural: "racks"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetRack.
+message GetRackRequest {
+  // The rack.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "acme.shapes.v1beta1/Rack"
+  ];
+}
+
+// Request for ListRacks.
+message ListRacksRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted racks.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListRacks.
+message ListRacksResponse {
+  // The page.
+  repeated Rack racks = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateRack.
+message CreateRackRequest {
+  // The rack.
+  Rack rack = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string rack_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateRack.
+message UpdateRackRequest {
+  // The rack.
+  Rack rack = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteRack.
+message DeleteRackRequest {
+  // The rack.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "acme.shapes.v1beta1/Rack"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

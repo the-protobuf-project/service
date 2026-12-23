@@ -102,3 +102,29 @@ protoc exit=1
 
 == Not refused (checked): a file with no service and no resource (exit 0, no files written, lang=go and lang=rust);
    lang=rust for a file with no go_package; an unknown strict= value (see strict.txt).
+
+== P0b: a layout file (config=) that does not parse; the old plugin and protoc-gen-store v1.10.1 both refuse it
+Here $PROBE is the directory testdata/_baseline. Inputs: refusals/layout_badyaml/layout.yaml ("datasources: [")
+and refusals/layout_unknownkey/layout.yaml ("strip_versions: true", a key that does not exist: the parse is strict).
+Protos: testdata/layout_strip_store/proto. Plugin params as case layout_strip_store, with config= changed.
+-- plugin, params: go_module=example.com/gen/service,repository_module=example.com/gen/repository,package_suffix=svc,store=true,config=$PROBE/refusals/layout_badyaml/layout.yaml
+--service_out: service: parse config $PROBE/refusals/layout_badyaml/layout.yaml: yaml: line 1: did not find expected node content
+[exit 1, files written: 0]
+-- plugin, same params with config=$PROBE/refusals/layout_unknownkey/layout.yaml
+--service_out: service: parse config $PROBE/refusals/layout_unknownkey/layout.yaml: yaml: unmarshal errors:
+  line 1: field strip_versions not found in type generator.Config
+[exit 1, files written: 0]
+-- protoc-gen-store v1.10.1, opts: target=gorm,go_module=example.com/gen/gorm,config=$PROBE/refusals/layout_badyaml/layout.yaml
+--store_out: parse config "$PROBE/refusals/layout_badyaml/layout.yaml": yaml: line 1: did not find expected node content
+[exit 1, files written: 0]
+-- protoc-gen-store v1.10.1, same opts with config=$PROBE/refusals/layout_unknownkey/layout.yaml
+--store_out: parse config "$PROBE/refusals/layout_unknownkey/layout.yaml": yaml: unmarshal errors:
+  line 1: field strip_versions not found in type backend.Config
+[exit 1, files written: 0]
+
+== P0b: layouts that are not refused (checked with the old plugin, store=true, and protoc-gen-store gorm, all exit 0)
+On the protos of layout_strip_store, a datasources: rule with: an empty schema ""; schema_depth: 9 (longer than the
+package); schema "{leaf}" for packages whose leaf is a version; no database; no match; a schema shared by every
+package. No "[strict]" or lint warning stops them either (protokit prints warnings on stderr only).
+Also not refused: an entity.v1.table skip: true on a cached resource (cache=true) still serves it; an id: ID_STRATEGY_ULID
+on a resource whose name field lacks IDENTIFIER (plugin and store, exit 0).

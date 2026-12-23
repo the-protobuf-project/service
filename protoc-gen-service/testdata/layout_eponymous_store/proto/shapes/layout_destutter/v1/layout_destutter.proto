@@ -1,0 +1,384 @@
+// keep_eponymous_tables with dedupe_schema_table: the eponymous table keeps its name, a prefixed one loses its prefix.
+
+syntax = "proto3";
+
+package shapes.layout_destutter.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/layout_destutter/v1;layout_destutterv1";
+
+
+// Bookings serves bookings.
+service Bookings {
+  option (google.api.default_host) = "booking.v1";
+
+  // Gets a booking.
+  rpc GetBooking(GetBookingRequest) returns (Booking) {
+    option (google.api.http) = {get: "/v1/{name=bookings/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists bookings.
+  rpc ListBookings(ListBookingsRequest) returns (ListBookingsResponse) {
+    option (google.api.http) = {get: "/v1/bookings"};
+  }
+
+  // Creates a booking.
+  rpc CreateBooking(CreateBookingRequest) returns (Booking) {
+    option (google.api.http) = {
+      post: "/v1/bookings"
+      body: "booking"
+    };
+    option (google.api.method_signature) = "booking,booking_id";
+  }
+
+  // Updates a booking.
+  rpc UpdateBooking(UpdateBookingRequest) returns (Booking) {
+    option (google.api.http) = {
+      patch: "/v1/{booking.name=bookings/*}"
+      body: "booking"
+    };
+    option (google.api.method_signature) = "booking,update_mask";
+  }
+
+  // Deletes a booking.
+  rpc DeleteBooking(DeleteBookingRequest) returns (Booking) {
+    option (google.api.http) = {delete: "/v1/{name=bookings/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// BookingNotes serves booking_notes.
+service BookingNotes {
+  option (google.api.default_host) = "booking.v1";
+
+  // Gets a booking_note.
+  rpc GetBookingNote(GetBookingNoteRequest) returns (BookingNote) {
+    option (google.api.http) = {get: "/v1/{name=booking_notes/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists booking_notes.
+  rpc ListBookingNotes(ListBookingNotesRequest) returns (ListBookingNotesResponse) {
+    option (google.api.http) = {get: "/v1/booking_notes"};
+  }
+
+  // Creates a booking_note.
+  rpc CreateBookingNote(CreateBookingNoteRequest) returns (BookingNote) {
+    option (google.api.http) = {
+      post: "/v1/booking_notes"
+      body: "booking_note"
+    };
+    option (google.api.method_signature) = "booking_note,booking_note_id";
+  }
+
+  // Updates a booking_note.
+  rpc UpdateBookingNote(UpdateBookingNoteRequest) returns (BookingNote) {
+    option (google.api.http) = {
+      patch: "/v1/{booking_note.name=booking_notes/*}"
+      body: "booking_note"
+    };
+    option (google.api.method_signature) = "booking_note,update_mask";
+  }
+
+  // Deletes a booking_note.
+  rpc DeleteBookingNote(DeleteBookingNoteRequest) returns (BookingNote) {
+    option (google.api.http) = {delete: "/v1/{name=booking_notes/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Venues serves venues.
+service Venues {
+  option (google.api.default_host) = "booking.v1";
+
+  // Gets a venue.
+  rpc GetVenue(GetVenueRequest) returns (Venue) {
+    option (google.api.http) = {get: "/v1/{name=venues/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists venues.
+  rpc ListVenues(ListVenuesRequest) returns (ListVenuesResponse) {
+    option (google.api.http) = {get: "/v1/venues"};
+  }
+
+  // Creates a venue.
+  rpc CreateVenue(CreateVenueRequest) returns (Venue) {
+    option (google.api.http) = {
+      post: "/v1/venues"
+      body: "venue"
+    };
+    option (google.api.method_signature) = "venue,venue_id";
+  }
+
+  // Updates a venue.
+  rpc UpdateVenue(UpdateVenueRequest) returns (Venue) {
+    option (google.api.http) = {
+      patch: "/v1/{venue.name=venues/*}"
+      body: "venue"
+    };
+    option (google.api.method_signature) = "venue,update_mask";
+  }
+
+  // Deletes a venue.
+  rpc DeleteVenue(DeleteVenueRequest) returns (Venue) {
+    option (google.api.http) = {delete: "/v1/{name=venues/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A booking.
+message Booking {
+  option (google.api.resource) = {
+    type: "booking.v1/Booking"
+    pattern: "bookings/{booking}"
+    singular: "booking"
+    plural: "bookings"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetBooking.
+message GetBookingRequest {
+  // The booking.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "booking.v1/Booking"
+  ];
+}
+
+// Request for ListBookings.
+message ListBookingsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted bookings.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListBookings.
+message ListBookingsResponse {
+  // The page.
+  repeated Booking bookings = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateBooking.
+message CreateBookingRequest {
+  // The booking.
+  Booking booking = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string booking_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateBooking.
+message UpdateBookingRequest {
+  // The booking.
+  Booking booking = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteBooking.
+message DeleteBookingRequest {
+  // The booking.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "booking.v1/Booking"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A booking_note.
+message BookingNote {
+  option (google.api.resource) = {
+    type: "booking.v1/BookingNote"
+    pattern: "booking_notes/{booking_note}"
+    singular: "booking_note"
+    plural: "bookingNotes"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetBookingNote.
+message GetBookingNoteRequest {
+  // The booking_note.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "booking.v1/BookingNote"
+  ];
+}
+
+// Request for ListBookingNotes.
+message ListBookingNotesRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted booking_notes.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListBookingNotes.
+message ListBookingNotesResponse {
+  // The page.
+  repeated BookingNote booking_notes = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateBookingNote.
+message CreateBookingNoteRequest {
+  // The booking_note.
+  BookingNote booking_note = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string booking_note_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateBookingNote.
+message UpdateBookingNoteRequest {
+  // The booking_note.
+  BookingNote booking_note = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteBookingNote.
+message DeleteBookingNoteRequest {
+  // The booking_note.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "booking.v1/BookingNote"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A venue.
+message Venue {
+  option (google.api.resource) = {
+    type: "booking.v1/Venue"
+    pattern: "venues/{venue}"
+    singular: "venue"
+    plural: "venues"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetVenue.
+message GetVenueRequest {
+  // The venue.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "booking.v1/Venue"
+  ];
+}
+
+// Request for ListVenues.
+message ListVenuesRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted venues.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListVenues.
+message ListVenuesResponse {
+  // The page.
+  repeated Venue venues = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateVenue.
+message CreateVenueRequest {
+  // The venue.
+  Venue venue = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string venue_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateVenue.
+message UpdateVenueRequest {
+  // The venue.
+  Venue venue = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteVenue.
+message DeleteVenueRequest {
+  // The venue.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "booking.v1/Venue"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

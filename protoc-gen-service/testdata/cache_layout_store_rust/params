@@ -1,0 +1,1 @@
+lang=rust,store=true,cache=true,rust_database=sqlite,config=testdata/cache_layout_store_rust/layout.yaml

@@ -1,0 +1,1 @@
+go_module=example.com/gen/service,repository_module=example.com/gen/repository,package_suffix=svc,store=true,cache=true,cache_module=example.com/gen/cache,config=testdata/cache_layout_store/layout.yaml

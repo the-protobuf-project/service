@@ -1,0 +1,7 @@
+# The importing package has a rule; the imported tenancy.v1 has none and
+# names its own database and schema with (entity.v1.datasource).
+strip_version: true
+datasources:
+  - match: "shapes.**"
+    database: shop
+    schema: "{leaf}"

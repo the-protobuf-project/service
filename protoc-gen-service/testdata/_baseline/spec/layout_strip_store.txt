@@ -1,0 +1,245 @@
+spec dump v1
+warnings: 0
+packages: 3
+package depth.stripdepth.v1
+  dir: depth/stripdepth/v1/stripdepthv1svc
+  go_package: stripdepthv1svc
+  service depth.stripdepth.v1.Sprockets
+    go_name: Sprockets
+    file: depth/stripdepth/v1/stripdepth.proto
+    grpc: example.com/gen/depth/stripdepth/v1 stripdepthv1
+    gateway: example.com/gen/depth/stripdepth/v1 stripdepthv1
+    mcp: example.com/gen/depth/stripdepth/v1 stripdepthv1
+    domain: "stripdepth.depth.example"
+    event_source: "//stripdepth.depth.example"
+    resources: depth.stripdepth.v1.Sprocket
+    standard: true
+    method GetSprocket
+      go_name: GetSprocket
+      input: depth.stripdepth.v1.GetSprocketRequest
+      output: depth.stripdepth.v1.Sprocket
+      streaming: client=false server=false
+      kind: Get
+      resource: depth.stripdepth.v1.Sprocket
+      field Name: name
+      returns_empty: false
+    method ListSprockets
+      go_name: ListSprockets
+      input: depth.stripdepth.v1.ListSprocketsRequest
+      output: depth.stripdepth.v1.ListSprocketsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: depth.stripdepth.v1.Sprocket
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: sprockets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateSprocket
+      go_name: CreateSprocket
+      input: depth.stripdepth.v1.CreateSprocketRequest
+      output: depth.stripdepth.v1.Sprocket
+      streaming: client=false server=false
+      kind: Create
+      resource: depth.stripdepth.v1.Sprocket
+      field Body: sprocket
+      field ID: sprocket_id
+      returns_empty: false
+    method UpdateSprocket
+      go_name: UpdateSprocket
+      input: depth.stripdepth.v1.UpdateSprocketRequest
+      output: depth.stripdepth.v1.Sprocket
+      streaming: client=false server=false
+      kind: Update
+      resource: depth.stripdepth.v1.Sprocket
+      field Body: sprocket
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteSprocket
+      go_name: DeleteSprocket
+      input: depth.stripdepth.v1.DeleteSprocketRequest
+      output: depth.stripdepth.v1.Sprocket
+      streaming: client=false server=false
+      kind: Delete
+      resource: depth.stripdepth.v1.Sprocket
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+package keep.stripkeep.v1
+  dir: keep/stripkeep/v1/stripkeepv1svc
+  go_package: stripkeepv1svc
+  service keep.stripkeep.v1.Gadgets
+    go_name: Gadgets
+    file: keep/stripkeep/v1/stripkeep.proto
+    grpc: example.com/gen/keep/stripkeep/v1 stripkeepv1
+    gateway: example.com/gen/keep/stripkeep/v1 stripkeepv1
+    mcp: example.com/gen/keep/stripkeep/v1 stripkeepv1
+    domain: "stripkeep.keep.example"
+    event_source: "//stripkeep.keep.example"
+    resources: keep.stripkeep.v1.Gadget
+    standard: true
+    method GetGadget
+      go_name: GetGadget
+      input: keep.stripkeep.v1.GetGadgetRequest
+      output: keep.stripkeep.v1.Gadget
+      streaming: client=false server=false
+      kind: Get
+      resource: keep.stripkeep.v1.Gadget
+      field Name: name
+      returns_empty: false
+    method ListGadgets
+      go_name: ListGadgets
+      input: keep.stripkeep.v1.ListGadgetsRequest
+      output: keep.stripkeep.v1.ListGadgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: keep.stripkeep.v1.Gadget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: gadgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateGadget
+      go_name: CreateGadget
+      input: keep.stripkeep.v1.CreateGadgetRequest
+      output: keep.stripkeep.v1.Gadget
+      streaming: client=false server=false
+      kind: Create
+      resource: keep.stripkeep.v1.Gadget
+      field Body: gadget
+      field ID: gadget_id
+      returns_empty: false
+    method UpdateGadget
+      go_name: UpdateGadget
+      input: keep.stripkeep.v1.UpdateGadgetRequest
+      output: keep.stripkeep.v1.Gadget
+      streaming: client=false server=false
+      kind: Update
+      resource: keep.stripkeep.v1.Gadget
+      field Body: gadget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteGadget
+      go_name: DeleteGadget
+      input: keep.stripkeep.v1.DeleteGadgetRequest
+      output: keep.stripkeep.v1.Gadget
+      streaming: client=false server=false
+      kind: Delete
+      resource: keep.stripkeep.v1.Gadget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+package shapes.layout_strip.v1
+  dir: shapes/layout_strip/v1/layout_stripv1svc
+  go_package: layout_stripv1svc
+  service shapes.layout_strip.v1.Widgets
+    go_name: Widgets
+    file: shapes/layout_strip/v1/layout_strip.proto
+    grpc: example.com/gen/shapes/layout_strip/v1 layout_stripv1
+    gateway: example.com/gen/shapes/layout_strip/v1 layout_stripv1
+    mcp: example.com/gen/shapes/layout_strip/v1 layout_stripv1
+    domain: "layout_strip.v1"
+    event_source: "//layout_strip.v1"
+    resources: shapes.layout_strip.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.layout_strip.v1.GetWidgetRequest
+      output: shapes.layout_strip.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.layout_strip.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: shapes.layout_strip.v1.ListWidgetsRequest
+      output: shapes.layout_strip.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.layout_strip.v1.Widget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: shapes.layout_strip.v1.CreateWidgetRequest
+      output: shapes.layout_strip.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.layout_strip.v1.Widget
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: shapes.layout_strip.v1.UpdateWidgetRequest
+      output: shapes.layout_strip.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.layout_strip.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: shapes.layout_strip.v1.DeleteWidgetRequest
+      output: shapes.layout_strip.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.layout_strip.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 3
+resource depth.stripdepth.v1.Sprocket
+  type: stripdepth.depth.example/Sprocket
+  pattern: sprockets/{sprocket}
+  segments: sprockets/{sprocket}
+  singular: sprocket
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource keep.stripkeep.v1.Gadget
+  type: stripkeep.keep.example/Gadget
+  pattern: gadgets/{gadget}
+  segments: gadgets/{gadget}
+  singular: gadget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.layout_strip.v1.Widget
+  type: layout_strip.v1/Widget
+  pattern: widgets/{widget}
+  segments: widgets/{widget}
+  singular: widget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 3
+  repository: example.com/gen/repository/depthdb/depthstripdepth depthstripdepth
+  repository: example.com/gen/repository/keepdb/keepstripkeepv1 keepstripkeepv1
+  repository: example.com/gen/repository/v1/layoutstrip layoutstrip
+  resource depth.stripdepth.v1.Sprocket: example.com/gen/repository/depthdb/depthstripdepth depthstripdepth SprocketRepository
+  resource keep.stripkeep.v1.Gadget: example.com/gen/repository/keepdb/keepstripkeepv1 keepstripkeepv1 GadgetRepository
+  resource shapes.layout_strip.v1.Widget: example.com/gen/repository/v1/layoutstrip layoutstrip WidgetRepository

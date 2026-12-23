@@ -21,7 +21,7 @@ const tenantProto = "tenancy/v1/tenant.proto"
 // including the ones with an imports/ directory (kiln#71), and the file of an
 // import that is not generated is in proto_file and never in file_to_generate.
 func TestCasesBuild(t *testing.T) {
-	withImport := map[string]bool{"resource_import": true, "resource_import_store": true, "resource_import_rust": true}
+	withImport := map[string]bool{"resource_import": true, "resource_import_store": true, "resource_import_rust": true, "resource_import_layout_store": true}
 	seen := 0
 	for _, c := range plugintest.Cases(t, "testdata") {
 		t.Run(c.Name, func(t *testing.T) {

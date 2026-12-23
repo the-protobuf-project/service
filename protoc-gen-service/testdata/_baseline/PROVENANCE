@@ -98,3 +98,59 @@ KILN GAPS (v0.4.0, no workaround used)
      The test internal/spectest (run by internal/spec and by the main package) builds the new
      model under kiln for every case and compares its dump (spec.Dump): whole for a case without
      store=true, without the section "repositories" for one with it (P4's oracle).
+
+7. P0b: shapes the baseline did not cover (store layout, entity.v1 options, cache with store)
+   Frozen the same way as 2 to 6, with the old binary of 1 (f7f270e). 10 new cases, written for this baseline, no M
+   mapping (go_package is set), no proto/service link (they use no service.v1 option). Each is about one thing:
+   entity_options_store[_rust]    entity.v1: file datasource (database, schema, provider, url); table name (table);
+                                  skip; id strategy ULID and UUID (the generated key); timestamps; an index; a column
+                                  name and a column skip; a message without a resource used as a field
+                                  (protoc-gen-store gives it a table and a foreign key).
+   layout_strip_store             layout.yaml strip_version (global), a rule with schema_depth, a rule with its own
+                                  strip_version: false, and the resource-type host with a version ("layout_strip.v1").
+   layout_destutter_store         dedupe_schema_table: the eponymous table of a schema becomes "resource", a prefixed
+                                  one loses its prefix.
+   layout_eponymous_store         dedupe_schema_table + keep_eponymous_tables: the eponymous table keeps its name.
+                                  (same protos as layout_destutter_store; only the layout differs.)
+   layout_none_store              store=true, no config= at all, no datasource option: names from the resource type
+                                  host and the package path.
+   default_names_store            the schema taken from the host of the resource type in its three forms (a domain,
+                                  a versioned name "bookstore.v1", a versioned dotted name "acme.shapes.v1beta1").
+   cache_layout_store[_rust]      store=true with cache=true (+ cache_module for Go): one cached resource (cache.v1.cache
+                                  with ttl and list) under a layout rule and an entity table name, one not cached.
+   resource_import_layout_store   a store resource reached through imports/ (tenancy/v1/tenant.proto, not generated)
+                                  that carries its own layout (entity.v1 datasource on its file, table name on the
+                                  message), next to a layout.yaml rule for the importing package.
+   There is no Rust twin of the layout cases: the old Rust generator writes no repository package name, and its
+   output for layout_strip_store is byte-identical with and without config= (checked). entity_options and cache_layout
+   have a twin: the Rust generator has store output for them, and the twin keeps the same protos (and layout.yaml).
+   Imports copied (not generated): imports/entity/v1/{annotations,column,datasource,table}.proto are the files of
+   github.com/the-protobuf-project/store v1.10.1, protobuf/entity/v1, unchanged (diff -r); the two files of
+   cache/v1 (annotations.proto, cache.proto) are in proto/ of the cache cases, because they are generated like in the
+   "cache" case, of which they are a copy (diff -r with cache/proto/cache/v1);
+   imports/tenancy/v1/tenant.proto is that of resource_import_store plus the entity.v1 options.
+   golden/       GOLDEN_FROM=capture as in 2 (the guard stays); ok = diff-baseline.sh with the old binary exits 0.
+   spec/CASE.txt   as in 6, for the 10 cases (the section "repositories" is in each).
+   naming.json   10 cases run through naming/ as in 4; only pairs were added (no pair changed: 0 lines removed).
+   store/CASE/   the output of protoc-gen-store v1.10.1 (sha256 f05aa2b2572128f6b464326f740b25f73a8e0d0c859a6577b8de7618539b3284)
+                 for each of the 28 cases with store=true: the 10 new and the 18 old (booking cache calendar directory
+                 examples_go examples_rust_store idempotency purge webhook maps_store nested_resource_store nested_store
+                 oneofs_store options_all_store proto2_store resource_import_store streaming_store wellknown_store).
+                 CASE/gorm and CASE/repository are the two targets of buf.gen.example.yaml, with its options
+                 (gorm: stores=true,converters=true,filters=true,go_module=; repository: go_module=,gorm_module=), the
+                 config= and the M mappings of the case's params; repository go_module is its repository_module (a rust
+                 case has none: example.com/gen/repository), gorm_module is the same path ending in "gorm". Redo:
+                   PROTO_INCLUDE=OLD/include testdata/_baseline/store/run.sh STORE_BIN testdata/_baseline/store [CASE...]
+                 (it runs protoc as diff-baseline.sh does and refuses to write over a CASE that has files).
+                 nested_resource_store: protoc-gen-store writes no file (a resource nested in a message is not built),
+                 so it has no directory.
+   refusals.txt  two sections added: a layout file that does not parse (plugin and store, with the exact text; inputs
+                 in refusals/layout_badyaml and refusals/layout_unknownkey) and what is not refused.
+   Found, not changed (old behaviour is the spec):
+   - entity_options_store: the datasource database "shop_db" is imported by the service as
+     example.com/gen/repository/shop_db/shop, while protoc-gen-store writes it to repository/shopdb/shop. The two
+     plugins disagree on the directory (the underscore); the golden freezes the plugin's side, store/ the store's.
+     The other 8 Go store cases agree between plugin imports and store directories.
+   - resource_import_layout_store: the imported tenancy.v1 messages get tables (gorm/shop/tenancy, "tenancy.tenant_rows",
+     the table name of the import is used, its datasource database "tenants_db" is not: they land in database "shop"),
+     and the plugin's section "repositories" lists only the repository of the importing package.
