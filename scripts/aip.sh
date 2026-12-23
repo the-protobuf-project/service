@@ -10,9 +10,9 @@
 # api-linter reads a FileDescriptorSet rather than resolving imports itself, so
 # buf builds one per module first.
 #
-# plugin/generator/testdata is deliberately not linted here, and it is worth
+# protoc-gen-service/testdata is deliberately not linted here, and it is worth
 # saying why rather than leaving it to look like an oversight. Those fixtures are
-# organised by *test case* — errors/bad_code, cases/purge — so their directories
+# organised by *test case* — _errors/bad_code, purge — so their directories
 # do not mirror their proto packages, and the cases carry shapes AIP forbids on
 # purpose (a single-resource Purge, a singleton) to prove they stay custom. That trips
 # core::0191::proto-package and buf'"'"'s own PACKAGE_DIRECTORY_MATCH, neither of
