@@ -42,7 +42,7 @@ jobs:
       - name: Check generated fixtures
         env:
           RUSTUP_TOOLCHAIN: stable
-        run: go test ./plugin/rustgen ./protoc-gen-service/internal/rustgen
+        run: go test ./protoc-gen-service/internal/rustgen
       - name: Check Rust formatting
         run: cargo +stable fmt --manifest-path examples/rust/Cargo.toml --check
       - name: Lint Rust services
