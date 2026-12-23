@@ -6,7 +6,10 @@ protos.
 - **Go:** for each service with a resource whose `(cache.v1.cache).list` is
   enabled, `cache.svc.go` declares `Cached<S>Repositories(ctx, provider,
   observe, repos)`, which puts protoc-gen-cache's list cache
-  (`<cache_module>/<database>/<schema>cache`, `New<Model>ListCache(...).Wrap`)
+  (`<cache_module>/<database>/<schema>cache`, `New<Model>ListCache(...).Wrap`;
+  `<database>` is the raw database name, `shop_db` stays `shop_db`, because
+  protoc-gen-cache v0.6.0 writes its files there, while the repository import
+  follows protoc-gen-store: `repository/shopdb/...`, see [layout.md](layout.md))
   in front of the repository and has it observe the connection's writes. The
   Go app shell calls it when `[cache]` is enabled; a cache that fails to open
   is logged and left off. Record caches decorate the GORM stores under a

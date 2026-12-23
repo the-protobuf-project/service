@@ -1,7 +1,8 @@
 # Parameters
 
 The parameters of protoc-gen-service. They are the ones the plugin had before
-it moved to kiln, with the same names, defaults and refusals; the list is
+it moved to kiln, with the same names, defaults and refusals except those listed
+in [the known differences](../README.md#differences-from-v080); the list is
 `parseParams` in [`protoc-gen-service/servicecmd/params.go`](../protoc-gen-service/servicecmd/params.go),
 and the checks that need no API graph are in
 [`validate.go`](../protoc-gen-service/servicecmd/validate.go).
@@ -43,7 +44,7 @@ the string is the one reported. An empty name between commas is ignored.
 | `rust_repository_module` | `crate::repository` | Rust, `store=true`: where protoc-gen-store's `lang=rust` repositories live (`<module>::<package path>`), with protoc-gen-cache's `cache` module beside each. |
 | `rust_database` | `postgres` | Rust app shell, `store=true`: the database it opens: `postgres`, `mysql`, `sqlite` or `d1` (Cloudflare D1). Another value is refused with `store=true`. |
 | `rust_cdn` | `false` | Rust app shell: also open a Cloudflare CDN purger from `[cdn]` (`app::open_cdn`; needs `tpp-cache` with `features = ["cdn"]`). |
-| `strict` | | Accepted, with any value, and has no effect today: nothing reads it. |
+| `strict` | | Absent or empty: nothing. With a value it is refused (`service: strict=V: the schema rules of strict= are not available in the kiln port yet; remove the strict parameter`): the rules are not in the kiln port yet. |
 
 Rust module values must be identifiers joined by `::`.
 
@@ -55,6 +56,23 @@ the Go import path of each proto file, which the generated code imports) and
 never treats them as unknown. Without a `go_package` or an `M` for a file,
 generation stops with `FILE has no Go import path: give the file a go_package
 option, or the plugin the parameter MFILE=IMPORT_PATH`.
+
+`module=PREFIX` is protoc-gen-go's: the prefix is trimmed from the names of the
+generated files with `lang=go`, and a generated file outside the prefix is refused
+(`NAME: generated file does not match prefix "PREFIX"`). `annotate_code=true` is
+accepted and its value is validated, but no `.go.meta` files are written (a known
+difference). `paths=`, a bad `annotate_code` value and bad API levels are
+refused with protoc-gen-go's texts.
+
+`module=` with `lang=rust` is always refused, as in v0.8.0: the `mod.rs` at the
+root is never under a prefix.
+
+## The kiln version
+
+The plugin needs kiln 0.4.2 or later and checks it, under kiln and under protoc
+and buf: `service: this plugin needs kiln 0.4.2 or later, and found kiln X;
+upgrade kiln`. A source build (`0.0.0-dev`) and a pre-release of 0.4.2 are
+refused; a later pre-release passes.
 
 ## The handler model and `store=true`
 

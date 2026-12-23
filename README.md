@@ -23,6 +23,7 @@ tracing and error translation.
 - [The standard methods](#the-standard-methods)
 - [The store](#the-store)
 - [Bazel](#bazel)
+- [Differences from v0.8.0](#differences-from-v080)
 - [Documentation](#documentation)
 - [License](#license)
 
@@ -41,7 +42,15 @@ kiln it stops with:
 --service_out: this plugin reads the API graph and facts from kiln, which is not installed: install it ("brew install --cask the-protobuf-project/tap/kiln", or see https://github.com/the-protobuf-project/kiln), or set KILN to its path
 ```
 
-(The plugin does not check the version of the kiln it finds; use 0.4.2 or newer.)
+The plugin checks the version of the kiln it uses, under kiln and under protoc
+and buf alike, and stops with:
+
+```text
+service: this plugin needs kiln 0.4.2 or later, and found kiln 0.4.0; upgrade kiln
+```
+
+A source build of kiln (`0.0.0-dev`) and a pre-release of 0.4.2 are refused; a
+pre-release of a later version passes.
 
 ## Install
 
@@ -60,7 +69,7 @@ go install github.com/the-protobuf-project/service/protoc-gen-service@latest
 go install github.com/the-protobuf-project/service/plugin/cmd/protoc-gen-service@latest
 ```
 
-Check it: `protoc-gen-service --version`. In CI, pin a release: the version is
+Check it: `protoc-gen-service --version`. In CI, pin a release (this one is v0.9.0): the version is
 written into the header of every generated file.
 
 Install kiln the way its README says
@@ -103,7 +112,11 @@ plugins:
       - go_module=example.com/gen/service
 ```
 
-`strict=` is accepted and has no effect today.
+`strict=VALUE` is refused: the schema rules of `strict=` are not available in the
+kiln port yet (`service: strict=V: the schema rules of strict= are not available
+in the kiln port yet; remove the strict parameter`). An absent or empty `strict=`
+is as before. With `module=PREFIX`, a generated file outside the prefix is
+refused, as protoc-gen-go refuses it.
 
 [docs/getting-started.md](docs/getting-started.md) goes from nothing to a
 running service in Go or Rust.
@@ -204,8 +217,9 @@ With `store=true` the servers persist through
 packages must be the store's. The plugin derives them from kiln's API graph; they
 agree with protoc-gen-store v1.10.1 by construction and by test
 ([`agreement_test.go`](protoc-gen-service/internal/layout/agreement_test.go),
-[`scripts/compile-with-store.sh`](scripts/compile-with-store.sh)), with one
-known difference. Only `entity.v1` options are read. [docs/layout.md](docs/layout.md)
+[`scripts/compile-with-store.sh`](scripts/compile-with-store.sh)); the Go
+directory of a database is the store's too (`shop_db` is `repository/shopdb/...`).
+Only `entity.v1` options are read. [docs/layout.md](docs/layout.md)
 has the details and the config file.
 
 ## Bazel
@@ -215,7 +229,58 @@ plugin, the `service.v1` protos and the rule `service_compile`
 ([`defs.bzl`](protoc-gen-service/bazel/defs.bzl)), on Bazel 8.x and 9.x.
 [`e2e/`](e2e) is the worked example. [docs/bazel.md](docs/bazel.md) says how to use it,
 including the temporary `archive_override` of `tpp_kiln.abi` and the Go 1.27 SDK a
-consumer declares.
+consumer declares. The release is v0.9.0: the release candidate tag comes first,
+and the Bazel registry entry of `tpp_service` 0.9.0 later.
+
+## Differences from v0.8.0
+
+What v0.9.0 does differently from v0.8.0, the release before the move to kiln.
+The generated code below the file header is the same, except where an item says
+otherwise.
+
+1. **`strict=VALUE` is refused.** v0.8.0 applied the schema rules of `strict=` and
+   failed a run that broke them (`protokit: strict: N schema problem(s):`). v0.9.0
+   has no schema rules yet, and refuses the parameter rather than silently
+   skipping them: `service: strict=V: the schema rules of strict= are not available in the kiln
+   port yet; remove the strict parameter`, under kiln and under protoc. An absent
+   or empty `strict=` is as before.
+2. **kiln 0.4.2 or later is required, and checked**, under kiln and under protoc
+   and buf. v0.8.0 needed no kiln and checked none. Now `service: this plugin
+   needs kiln 0.4.2 or later, and found kiln X; upgrade kiln`. A source build
+   (`0.0.0-dev`) and a pre-release of 0.4.2 are refused; a later pre-release
+   passes. Without kiln the plugin stops with the text under [What it is](#what-it-is).
+3. **`module=PREFIX` behaves as protoc-gen-go's.** A generated file outside the
+   prefix is refused (`NAME: generated file does not match prefix "PREFIX"`),
+   and the prefix is trimmed from the file names.
+4. **The Go directory of a database follows protoc-gen-store**: the database name
+   lowercased with underscores dropped, so `shop_db` is imported as
+   `repository/shopdb/...`. v0.8.0 imported `repository/shop_db/...`, which did
+   not compile with store's output; this is a bug fix. See
+   [docs/layout.md](docs/layout.md).
+5. **`plugin.yaml` declares `go >=1.27`** (it was `>=1.26`): the kiln ABI decodes
+   with `encoding/json/v2`.
+6. **`annotate_code=true` is accepted and validated but writes no `.go.meta`
+   files.** v0.8.0 wrote them. Known difference; it is not restored yet.
+7. **The file header changed.** The line `kiln` replaces `protoc vX`; the
+   `annotations:` and `engine:` lines are gone; the TOML header reads
+   `https://` where it read `https:#`. Nothing below the header changed.
+8. **The texts for `paths=`, a bad `annotate_code` value and bad API levels**
+   are v0.8.0's (same output, checked against the v0.8.0 binary).
+9. **protokit's warnings on stderr are gone.** The plugin's own
+   `protoc-gen-service: warning: ...` lines remain.
+10. **The text for an unknown key of a layout config differs** in the Go type
+    it names. For `config=PATH` with a file that has the key `bogus_key`,
+    v0.9.0 writes `service: parse config PATH: yaml: unmarshal errors:` and, on
+    the next line, `  line 1: field bogus_key not found in type config.Config`
+    (v0.8.0 said `generator.Config`; for a key under `datasources` it now says
+    `layout.DatasourceRule`, it said `entity.DatasourceRule`).
+11. **The purge fallback looks in the plugin's own package only.** The old
+    plugin also looked in the other packages of the request
+    (`internal/spec/shape.go`).
+12. **The committed examples and golden files changed in their headers only**
+    (commits 662772c and 94f5a41): the header is the kiln plugin's; nothing
+    below it changed. The one change below a header is the `shop_db` import
+    of item 4 (`entity_options_store`).
 
 ## Documentation
 

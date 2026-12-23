@@ -60,7 +60,7 @@ Bazel 8.x and 9.x.
 ## Using it from your module
 
 ```starlark
-bazel_dep(name = "tpp_service", version = "X.Y.Z")  # a published release
+bazel_dep(name = "tpp_service", version = "0.9.0")  # once the registry entry is published
 
 # Also needed, see below: the temporary tpp_kiln.abi override, and the Go SDK rule.
 ```

@@ -9,7 +9,10 @@ below assume `protoc-gen-service --version` and `kiln --version` both answer.
 you generate Go; for Rust, `rustfmt` must be on the generator's `PATH`
 (`rustup component add rustfmt`), since generation formats and parses every
 Rust file it writes. Under `buf generate` and `protoc` the plugin runs kiln
-itself, so kiln must be reachable from the process that runs the plugin.
+itself, so kiln must be reachable from the process that runs the plugin. The
+plugin checks the version in both cases and refuses a kiln older than 0.4.2.
+Parameters the kiln port does not support are refused: `strict=VALUE` (remove
+it); see [the known differences](../README.md#differences-from-v080).
 
 ## 1. Add the dependencies
 
@@ -343,6 +346,9 @@ Both examples are built and tested in CI.
 | `protoc-gen-service: program not found or is not executable` | The binary isn't on `PATH`. Check `protoc-gen-service --version`. |
 | `acme/x.proto has no Go import path: give the file a go_package option, or the plugin the parameter Macme/x.proto=IMPORT_PATH` | Add the `managed:` block from the templates above, set `option go_package`, or pass the `M` parameter. |
 | `this plugin reads the API graph and facts from kiln, which is not installed: install it ("brew install --cask the-protobuf-project/tap/kiln", or see https://github.com/the-protobuf-project/kiln), or set KILN to its path` | kiln is not on `PATH` for the process that runs the plugin. Install kiln ([README](../README.md#install)) or set `KILN`. |
+| `this plugin needs kiln 0.4.2 or later, and found kiln X; upgrade kiln` | The kiln the plugin found is older than 0.4.2, or is a source build (`0.0.0-dev`) or a pre-release of 0.4.2. Upgrade kiln, or point `KILN` at a release. |
+| `strict=V: the schema rules of strict= are not available in the kiln port yet; remove the strict parameter` | Remove `strict` from the parameters. |
+| `NAME: generated file does not match prefix "PREFIX"` | `module=` names a prefix a generated file does not start with. Fix `module=`, as with protoc-gen-go. |
 | Go: `New<S>Server` returns `servicex.MissingHandlers` / Rust: `new` returns `MissingHandlers` | An RPC has no handler. The error lists them; register each (a server never starts with an RPC nothing answers). |
 | Go: `c.Tracer undefined (type *observability.Client …)` building runtime-go/grpc | runtime-go's siblings resolved to old versions. Require them at `main` (step 3, Go). |
 | Go: `undefined: directoryv1.RegisterOrganizationsHandlerFromEndpoint` or `ServeOrganizationsMCP` | The gateway or MCP plugin didn't run. Add it, or turn the surface off with `gateway=false` / `mcp=false`. |

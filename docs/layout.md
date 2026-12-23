@@ -24,12 +24,16 @@ The target is protoc-gen-store v1.10.1.
   beside the frozen output of protoc-gen-store v1.10.1, and runs `go build` and
   `go vet` on the service module.
 
-Known difference, listed in the test: for a
-datasource database that contains an underscore (`database: shop_db`), the
-old plugin imported `repository/shop_db/shop` while protoc-gen-store writes
-`repository/shopdb/shop`. The plugin keeps the old plugin's spelling; the test
-names two cases (`entity_options_store` and `entity_options_store_rust`) and
-fails if the difference goes away or another appears.
+The Go directory of a database follows protoc-gen-store: the database name
+lowercased with underscores dropped. For a datasource database that contains an
+underscore (`database: shop_db`), the repository is imported as
+`repository/shopdb/shop`, as protoc-gen-store writes it. This is a bug fix: the
+previous release imported `repository/shop_db/shop`, which did not compile with
+the store's output (see [the known differences](../README.md#differences-from-v080)).
+
+The import of protoc-gen-cache's package is the exception: it keeps the raw
+database name, `<cache_module>/shop_db/<schema>cache`, because protoc-gen-cache
+v0.6.0 writes its files there (`cache=true`, [caching.md](caching.md)).
 
 ## What is read
 
@@ -41,7 +45,7 @@ Only the `entity.v1` options are read, as the store reads them (store v1.10.1):
 | `entity.v1.table` | message | 51001: `table`, `skip`, `id` (ULID or UUID) |
 | `entity.v1.column` | field | 51002: `column`, `skip` |
 
-The older `orm.v1` and `store.v1` spellings are not read. No Go package of
+The deprecated `orm.v1` and `store.v1` spellings are not read, as in v0.8.0. No Go package of
 `entity.v1` is linked: the options are decoded from the values kiln carries.
 
 ## The config file

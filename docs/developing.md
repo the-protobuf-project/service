@@ -7,6 +7,7 @@ protoc-gen-service is a kiln plugin written in Go 1.27 on
 that calls it, so `go install` works at either path. The tests need kiln, at
 the version of [`.github/actions/setup-kiln`](../.github/actions/setup-kiln)
 (the same version as `abi/go` in `go.mod` and `tpp_kiln.abi` in `MODULE.bazel`).
+The plugin refuses an older kiln, and `plugin.yaml` declares `go >=1.27`.
 
 ## Justfile
 
@@ -26,6 +27,8 @@ Run `just` to list the recipes. The ones to know (quoted from the
 | `baseline` | compare the plugin's output with the recorded baseline |
 | `same-output` | the cases write the same files under kiln, protoc and buf |
 | `examples` | regenerate the Go examples (needs kiln, protoc-gen-store, protoc-gen-mcp and protoc-gen-go-grpc on `PATH`) |
+| `examples-check` | regenerate the Go examples with `buf` and the Rust ones with `scripts/rust-examples.sh`, then `git diff` must be empty: it catches a stale header the golden tests ignore |
+| `rust-generate` | regenerate `examples/rust` and `examples/rust-store` `src/generated` with `scripts/rust-examples.sh` |
 | `rust-examples` | `cargo test` of `examples/rust` and `examples/rust-store` |
 | `bazel-test`, `gazelle-check` | see [bazel.md](bazel.md) |
 | `generate` | regenerate `plugin/pb/servicepbv1` (needs protoc 37.0) |
@@ -42,6 +45,11 @@ it needs.
 | [`same-output.sh`](../scripts/same-output.sh) `PLUGIN [CASE...]` | runs each case under kiln, protoc and buf and compares the three trees byte for byte, header included; a case with `store=true` is skipped. Needs `WORK` and `PROTO_INCLUDE` |
 | [`compile-with-store.sh`](../scripts/compile-with-store.sh) `PLUGIN [CASE...]` | compiles the output of the plugin together with the frozen output of protoc-gen-store v1.10.1, for each Go case with `store=true` ([layout.md](layout.md)) |
 | [`check-lines.sh`](../scripts/check-lines.sh) | fails when a hand-written Go, Starlark, shell or workflow file passes 200 lines |
+
+`diff-baseline.sh` run with the OLD (v0.8.0) binary is expected to report as not
+ok the 8 editions cases (`editions2023_*`, `editions2024_*`; the old plugin
+cannot run them) and `entity_options_store` (the `shopdb` fix, see
+[layout.md](layout.md)).
 
 `PROTO_INCLUDE` is a directory with `google/api` and `buf/validate`; the Justfile
 exports them at the commits of `buf.lock` when it is not set.
@@ -97,13 +105,17 @@ any language's templates run. A new language is done when:
   0.4.2, until bazelbuild/bazel-central-registry#12593 merges. Remove both
   then. Until then the BCR presubmit of `tpp_service` cannot pass
   ([`.bcr/presubmit.yml`](../.bcr/presubmit.yml) says so).
-- **The wording of the header of generated files.** It is undecided. The header
+- **The wording of the header of generated files.** It is decided: the header
   is written by `abi/go/header` (`header.SetTool`, `header.SetProject` in
-  `servicecmd/main.go`); the goldens are compared below it, so changing the
-  wording changes no golden. Decide it before a release stamps it into every
-  user's generated code.
-- **The version.** [`scripts/set-version.sh`](../scripts/set-version.sh)
-  stamps the release version into `MODULE.bazel` before the tag. Users now need
-  kiln, which is a reason to choose the number with care; it is not chosen here.
+  `servicecmd/main.go`), and the golden headers were updated to the kiln
+  plugin's header (header lines only, commit 94f5a41). `kiln plugin test`, which
+  compares whole files with the header, passes on all 60 cases.
+- **The version.** The release is v0.9.0 (Bazel module `tpp_service` 0.9.0). A
+  release candidate tag comes first; the Bazel registry entry comes later.
+  [`scripts/set-version.sh`](../scripts/set-version.sh) stamps the release
+  version into `MODULE.bazel` before the tag. Users now need kiln 0.4.2 or later
+  (the plugin checks it, `servicecmd/kilnversion.go`).
+- **The differences.** [the known differences](../README.md#differences-from-v080)
+  lists what the release does differently; keep it current.
 - **kiln.** `setup-kiln`, `go.mod` and `MODULE.bazel` pin one kiln version
   (0.4.2 today); move them together.
