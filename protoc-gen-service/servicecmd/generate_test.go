@@ -51,9 +51,8 @@ func withoutGenerators(t *testing.T, f func()) {
 func TestRegistrySeam(t *testing.T) {
 	withoutGenerators(t, func() {
 		for param, want := range map[string]string{
-			goOK:                     "service: the kiln port has no generator for lang=go yet",
-			"lang=rust":              "service: the kiln port has no generator for lang=rust yet",
-			goOK + ",strict=anyrule": "service: the kiln port has no generator for lang=go yet",
+			goOK:        "service: the kiln port has no generator for lang=go yet",
+			"lang=rust": "service: the kiln port has no generator for lang=rust yet",
 		} {
 			if got := serve(t, param); !strings.HasPrefix(got, want) {
 				t.Errorf("%q: error %q, want it to start with %q", param, got, want)

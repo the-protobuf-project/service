@@ -5,6 +5,7 @@ package servicecmd
 
 import (
 	"flag"
+	"fmt"
 	"io"
 	"strings"
 
@@ -43,15 +44,13 @@ type params struct {
 	config string
 	cfg    *config.Config
 
-	// strict is the per-rule severity of schema problems, as protoc-gen-store
-	// takes it.
-	//
-	// SEAM(strict), OPEN DECISION: parsed and accepted exactly as the
-	// old plugin did (any value, even an unknown one, is accepted) and read by
-	// nothing. The rules were the old engine's schema checks; whether
-	// the kiln port keeps them, and in what form, is not decided.
-	strict string
+	// strict, the per-rule severity of schema problems, has no field: the
+	// old engine's schema rules are not in the kiln port yet, so a value is
+	// refused (errStrict) and an empty one is the same as none.
 }
+
+// errStrict is the refusal of strict=VALUE, under kiln and under protoc alike.
+const errStrict = "service: strict=%s: the schema rules of strict= are not available in the kiln port yet; remove the strict parameter"
 
 // parseParams reads the parameter string. A name it does not know is an
 // error, as it was for the old flag set.
@@ -73,7 +72,7 @@ func parseParams(param string) (*params, error) {
 	flags.BoolVar(&p.gateway, "gateway", true, "register REST gateway handlers for services with google.api.http rules")
 	flags.BoolVar(&p.mcp, "mcp", true, "register protoc-gen-mcp's Serve<Service>MCP for each service")
 	flags.StringVar(&p.errorDomain, "error_domain", "", "google.rpc.ErrorInfo domain; default each service's google.api.default_host")
-	flags.StringVar(&p.strict, "strict", "", "per-rule severity for schema problems, as protoc-gen-store takes it")
+	flags.String("strict", "", "per-rule severity for schema problems (refused with a value: not in the kiln port yet)")
 	flags.StringVar(&p.app, "app", "", "also generate the application shell of this name: configuration, assembly and registration on the hybrid server (Go: plus telemetry, database and cmd/<app>, and needs store=true; Rust: under app/)")
 	flags.BoolVar(&p.store, "store", false, "generate repository-backed servers that persist through protoc-gen-store's repositories (Go: <S>Repositories over repox; Rust: runtime-rs database::repository::Repository); default is the handler model, a handler per RPC")
 	flags.BoolVar(&p.cache, "cache", false, "with store=true, also wire protoc-gen-cache's caches from cache.v1 annotations (Go: list caches, cache_module; Rust: cache_repositories in the app shell)")
@@ -92,6 +91,9 @@ func parseParams(param string) (*params, error) {
 		default:
 			if err := flags.Set(name, value); err != nil {
 				return nil, err
+			}
+			if name == "strict" && value != "" {
+				return nil, fmt.Errorf(errStrict, value)
 			}
 		}
 	}

@@ -45,7 +45,6 @@ func TestDefaults(t *testing.T) {
 		"gateway":              p.gateway,
 		"mcp":                  p.mcp,
 		"error_domain":         p.errorDomain == "",
-		"strict":               p.strict == "",
 		"app":                  p.app == "",
 		"store":                !p.store,
 		"cache":                !p.cache,
@@ -132,11 +131,11 @@ func TestEmptyName(t *testing.T) {
 
 // TestAccepted: what is parsed and kept, or accepted with no effect yet.
 func TestAccepted(t *testing.T) {
-	// strict= takes any value, an unknown one too (SEAM(strict)): it is read
-	// by nothing. protoc-gen-go's parameters never reach the flag set: gonames
+	// strict= with no value is accepted (TestStrictRefused has the rest).
+	// protoc-gen-go's parameters never reach the flag set: gonames
 	// reads and checks them (internal/goseam), so even a bad paths= is
 	// accepted here. config= is read by validate, so it names a file here.
-	p, err := parseParams(goOK + ",strict=ref:error,strict=nonsense:what,config=testdata/_baseline/refusals.txt,paths=bogus,Mx.proto=a.b/c,module=m,,apilevelMx.proto=API_OPEN")
+	p, err := parseParams(goOK + ",strict=,config=testdata/_baseline/refusals.txt,paths=bogus,Mx.proto=a.b/c,module=m,,apilevelMx.proto=API_OPEN")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +147,25 @@ func TestAccepted(t *testing.T) {
 	if err := p.validate(); err != nil {
 		t.Fatal(err)
 	}
-	if p.strict != "nonsense:what" {
-		t.Errorf("strict=%q", p.strict)
+}
+
+// TestStrictRefused: any non-empty strict= is refused with one text, the
+// first bad parameter being the one reported; an empty one is accepted.
+func TestStrictRefused(t *testing.T) {
+	for _, v := range []string{"ref:error", "nonsense:what", "x"} {
+		want := "service: strict=" + v + ": the schema rules of strict= are not available in the kiln port yet; remove the strict parameter"
+		if got := refusal(goOK + ",strict=" + v); got != want {
+			t.Errorf("strict=%s: %q", v, got)
+		}
+	}
+	if got := refusal(goOK + ",strict=,bogus=1"); got != "no such flag -bogus" {
+		t.Errorf("empty strict, then a bad one: %q", got)
+	}
+	// The same refusal reaches the response of a run.
+	if got := serve(t, goOK+",strict=x"); !strings.HasPrefix(got, "service: strict=x: the schema rules") {
+		t.Errorf("served: %q", got)
+	}
+	if got := refusal("strict=x,bogus=1"); !strings.Contains(got, "strict=x") {
+		t.Errorf("strict first: %q", got)
 	}
 }
