@@ -80,6 +80,13 @@ generate:
 examples: build
     PATH="{{justfile_directory()}}/bin:$PATH" buf generate --template buf.gen.example.yaml
 
+# The committed examples are what the plugins write now. The golden tests
+# (plugin-test, baseline) ignore the header block, so only this catches a header
+# that went stale. Needs buf, kiln, protoc-gen-store (STORE_VERSION of
+# .github/workflows/examples.yaml), protoc-gen-go-grpc and protoc-gen-mcp on PATH.
+examples-check: examples
+    git diff --exit-code -- examples/generated/ || { echo "examples/generated is stale: run just examples, then commit" >&2; exit 1; }
+
 rust-examples:
     cargo test --locked --manifest-path examples/rust/Cargo.toml
     cargo test --locked --manifest-path examples/rust-store/Cargo.toml
@@ -108,4 +115,4 @@ actionlint:
     actionlint
 
 # The fast checks.
-check: fmt-check vet lines kiln-check against buf-lint plugin-test test
+check: fmt-check vet lines kiln-check against buf-lint plugin-test test examples-check
