@@ -14,8 +14,8 @@
 #      repository output of testdata/_baseline/store/CASE (copied), the service
 #      and cache output. service.v1 (plugin/pb/servicepbv1 here) and entity.v1
 #      (the store module) are required, not generated. Each go.mod requires what
-#      go.mod and examples/go.mod require (the higher version of each) and
-#      replaces the sibling trees, runtime-go and this repository by directories;
+#      go.mod and examples/go.mod require (the higher version of each; store is
+#      pinned) and replaces sibling trees, runtime-go and this repository;
 #   4. runs go build ./... and go vet ./... in the service module.
 # It prints "ok CASE", "FAIL CASE: ..." with the first errors, or "skip CASE:
 # reason". Exit status 1 on any FAIL or missing tool; 2 for a wrong call.
@@ -58,12 +58,14 @@ export GOFLAGS=-mod=mod GOWORK=off
 incs=()
 IFS=: read -r -a pi <<<"$PROTO_INCLUDE"
 for f in "${pi[@]}"; do incs+=(-I "$f"); done
-
 # Requirements: those of go.mod and examples/go.mod, the higher version of each.
+# store is pinned here, as go.mod no longer requires it: v1.10.1 is the version
+# of testdata/_baseline/store.
 req_lines() {
 	awk '/^require \(/ { r = 1; next } r && /^\)/ { r = 0 } r { sub(/\/\/.*/, ""); if (NF >= 2) print $1, $2 }' "$1"
 }
-{ req_lines "$repo/go.mod"; req_lines "$repo/examples/go.mod"; } | LC_ALL=C sort -k1,1 -k2,2V |
+{ { req_lines "$repo/go.mod"; req_lines "$repo/examples/go.mod"; } | grep -v '^github.com/the-protobuf-project/store '
+  echo "github.com/the-protobuf-project/store v1.10.1"; } | LC_ALL=C sort -k1,1 -k2,2V |
 	awk '{ v[$1] = $2 } END { for (k in v) print k, v[k] }' | LC_ALL=C sort >"$WORK/ext/req"
 cat "$repo/go.sum" "$repo/examples/go.sum" "$runtime_go"/*/go.sum | LC_ALL=C sort -u >"$WORK/ext/go.sum"
 # runtime-go: every module of the checkout, by its directory; and this repository.
@@ -72,7 +74,6 @@ cat "$repo/go.sum" "$repo/examples/go.sum" "$runtime_go"/*/go.sum | LC_ALL=C sor
 	echo "github.com/the-protobuf-project/runtime-go/$rel => $runtime_go/$rel"
 done
 echo "github.com/the-protobuf-project/service => $repo"; } >"$WORK/ext/replace"
-
 status=0
 fail() { status=1; echo "FAIL $1: $2"; [ -z "${3:-}" ] || while IFS= read -r l; do echo "    $l"; done <<<"$3"; }
 
@@ -100,7 +101,6 @@ commondir() {
 	done
 	echo "$c"
 }
-
 run_case() {
 	local dir=$1 name w stage params f p protos=() all=() gen=() vocab=() maps=() inc=() kv=() cfg="" repo_mod="" go_mod="" cache_mod="" cache=0
 	name=${dir#"$testdata"/}
