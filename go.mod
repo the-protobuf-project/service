@@ -23,7 +23,7 @@ module github.com/the-protobuf-project/service
 go 1.27.0
 
 require (
-	github.com/the-protobuf-project/kiln/abi/go v0.4.1
+	github.com/the-protobuf-project/kiln/abi/go v0.4.2
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
 )

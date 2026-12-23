@@ -12,9 +12,8 @@ import (
 // TestGoNamesRefusalTexts: the texts protoc-gen-go v1.36 gives for the
 // refusals of its parameters and files, which the old plugin passed on as
 // the Go plugin framework gave them and which testdata/_baseline/refusals.txt records for the
-// first. gonames words some of them differently, which is kiln#78, not
-// something to patch here: a case whose text differs is skipped, with both
-// texts, and it passes by itself when gonames says what protoc-gen-go says.
+// first. gonames says the same since kiln 0.4.2 (kiln#78); a text that differs
+// fails with both texts.
 func TestGoNamesRefusalTexts(t *testing.T) {
 	baseline, err := os.ReadFile("../../testdata/_baseline/refusals.txt")
 	if err != nil {
@@ -47,7 +46,7 @@ func TestGoNamesRefusalTexts(t *testing.T) {
 				got = err.Error()
 			}
 			if got != c.want {
-				t.Skipf("kiln#78, gonames (kiln 0.4.1) differs from protoc-gen-go v1.36:\n  gonames:        %q\n  protoc-gen-go:  %q", got, c.want)
+				t.Errorf("gonames differs from protoc-gen-go v1.36:\n  gonames:        %q\n  protoc-gen-go:  %q", got, c.want)
 			}
 		})
 	}

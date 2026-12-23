@@ -73,6 +73,9 @@ func (c *checker) enum(gr *graph.Graph, ed protoreflect.EnumDescriptor) {
 }
 
 func (c *checker) message(gr *graph.Graph, md protoreflect.MessageDescriptor) {
+	if md.IsMapEntry() {
+		return // kiln's IR has no map-entry messages: a map is a field of cardinality map
+	}
 	m, ok, err := gr.Message(string(md.FullName()))
 	if err != nil || !ok {
 		c.t.Errorf("message %s: %v, %v", md.FullName(), ok, err)
