@@ -73,9 +73,8 @@ func (t *Target) renderApp(model *spec.Model) error {
 	module := t.appModule(name, services)
 	config, release, dev := appConfig(name), appRelease(name), appDev(name)
 	if t.Settings.Store {
-		// SEAM(P4): the shell over the repositories is plugin/rustgen/store.go
-		// of the old generator, which is not ported.
-		return fmt.Errorf("service: app=%s with store=true: the Rust application shell over the repositories is not ported yet (SEAM(P4))", name)
+		module = t.appStore(module, services)
+		config, release, dev = t.storeConfig(name, config, release, dev)
 	}
 	if t.Settings.CDN {
 		module = appCDN(module)

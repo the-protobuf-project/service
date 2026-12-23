@@ -18,5 +18,8 @@ func generateGo(r *run) error {
 		Store:   r.params.store,
 		Cache:   r.params.cache,
 		App:     r.params.app,
+
+		GoModule:    r.params.goModule,
+		CacheModule: r.params.cacheModule,
 	})
 }

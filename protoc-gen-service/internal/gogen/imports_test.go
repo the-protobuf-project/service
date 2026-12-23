@@ -70,12 +70,3 @@ func TestHandlerSig(t *testing.T) {
 		}
 	}
 }
-
-// TestNotPorted: the application shell and the cache wiring are refused.
-func TestNotPorted(t *testing.T) {
-	for _, in := range []Input{{App: "acme"}, {Cache: true}} {
-		if err := Generate(in); err != ErrNotPorted {
-			t.Errorf("Generate(%+v) = %v, want ErrNotPorted", in, err)
-		}
-	}
-}

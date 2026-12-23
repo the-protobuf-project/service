@@ -12,11 +12,14 @@ func init() { registerGenerator("rust", generateRust) }
 func generateRust(r *run) error {
 	p := r.params
 	return rustgen.Generate(r.gen, r.model, rustgen.Settings{
-		ProtoModule:    p.rustProtoModule,
-		ServiceModule:  p.rustServiceModule,
-		ServicexModule: p.rustServicexModule,
-		App:            p.app,
-		Store:          p.store,
-		CDN:            p.rustCDN,
+		ProtoModule:      p.rustProtoModule,
+		ServiceModule:    p.rustServiceModule,
+		ServicexModule:   p.rustServicexModule,
+		App:              p.app,
+		Store:            p.store,
+		Cache:            p.cache,
+		RepositoryModule: p.rustRepositoryModule,
+		Database:         p.rustDatabase,
+		CDN:              p.rustCDN,
 	}, resolveVersion())
 }

@@ -17,7 +17,6 @@ go_library(
     visibility = ["//protoc-gen-service:__subpackages__"],
     deps = [
         "//protoc-gen-service/internal/graph",
-        "@org_golang_google_protobuf//encoding/protowire",
         "@tpp_kiln.abi//go/irv1",
         "@tpp_kiln.abi//go/naming",
     ],

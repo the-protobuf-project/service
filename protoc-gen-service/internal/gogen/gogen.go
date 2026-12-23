@@ -12,16 +12,11 @@
 // generator's (plugin/generator), so the output is the same below the header.
 // The header of every file goes through internal/banner.
 //
-// Not ported: the Go application shell (plugin/generator/app.go, app=NAME) and
-// the cache wiring (plugin/generator/cache.go, cache=true). Both exist only
-// with store=true and cannot be checked before the layout of protoc-gen-store
-// exists (SEAM(P4)); Generate refuses them. The code of the other files that
-// runs only with store=true is ported mechanically and marked "not checked
-// until SEAM(P4)".
+// With app=NAME it also writes the application shell (app.go and what it
+// calls), and with cache=true the cache wiring of each package (cache.go).
 package gogen
 
 import (
-	"fmt"
 	"path"
 	"text/template"
 
@@ -59,6 +54,9 @@ type Input struct {
 	// Store, Cache and App are the store, cache and app parameters.
 	Store, Cache bool
 	App          string
+	// GoModule is the Go import path of the plugin's out directory, and
+	// CacheModule that of protoc-gen-cache's output (cache=true).
+	GoModule, CacheModule string
 }
 
 // generator is one run: the input and the Go package name of every Go import
@@ -68,16 +66,9 @@ type generator struct {
 	pkgNames map[string]string
 }
 
-// ErrNotPorted refuses what is not ported to the kiln generator yet.
-var ErrNotPorted = fmt.Errorf("service: the Go application shell (app=) and the cache wiring (cache=true) are " +
-	"not ported to the kiln generator yet: they exist only with store=true (SEAM(P4))")
-
 // Generate writes the Go files of the model, package by package, in the
 // order of the old generator.
 func Generate(in Input) error {
-	if in.Cache || in.App != "" {
-		return ErrNotPorted
-	}
 	g := &generator{Input: in, pkgNames: map[string]string{}}
 	if err := g.indexPackages(); err != nil {
 		return err
@@ -86,6 +77,9 @@ func Generate(in Input) error {
 		if err := g.pkg(pkg); err != nil {
 			return err
 		}
+	}
+	if in.App != "" {
+		return g.app()
 	}
 	return nil
 }
@@ -136,7 +130,13 @@ func (g *generator) pkg(pkg *spec.Package) error {
 			return err
 		}
 	}
-	return g.extras(pkg, sources)
+	if err := g.extras(pkg, sources); err != nil {
+		return err
+	}
+	if g.Cache {
+		return g.renderCache(pkg, sources)
+	}
+	return nil
 }
 
 // banner is the header of a Go file.

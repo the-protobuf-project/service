@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "adapters.go",
         "build.go",
+        "cache.go",
         "classify.go",
         "classify_fields.go",
         "dump.go",
@@ -31,6 +32,7 @@ go_library(
         "//protoc-gen-service/internal/graph",
         "//protoc-gen-service/internal/layout",
         "//protoc-gen-service/internal/opts",
+        "@org_golang_google_protobuf//encoding/protowire",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@tpp_kiln.abi//go/factsv1",
         "@tpp_kiln.abi//go/gonames",
@@ -43,6 +45,7 @@ go_library(
 go_test(
     name = "spec_test",
     srcs = [
+        "cache_test.go",
         "elements_test.go",
         "layout_test.go",
         "pattern_test.go",
@@ -65,6 +68,8 @@ go_test(
         "//protoc-gen-service/internal/graph",
         "//protoc-gen-service/internal/layout",
         "//protoc-gen-service/internal/spectest",
+        "@org_golang_google_protobuf//encoding/protowire",
+        "@tpp_kiln.abi//go/irv1",
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/plugintest",
     ],

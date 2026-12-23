@@ -4,9 +4,9 @@
 package layout
 
 import (
-	"google.golang.org/protobuf/encoding/protowire"
-
 	"github.com/the-protobuf-project/kiln/abi/go/irv1"
+
+	"github.com/the-protobuf-project/service/protoc-gen-service/internal/graph"
 )
 
 // The entity.v1 options this package reads, by their full names in kiln's
@@ -45,28 +45,28 @@ type columnOptions struct {
 }
 
 func readDatasource(n irv1.Node) (d datasource) {
-	forEach(n, nameDatasource, func(f field) {
+	graph.OptionFields(n, nameDatasource, func(f graph.Field) {
 		switch {
-		case f.num == dsDatabase && f.isBytes:
-			d.database = string(f.b)
-		case f.num == dsSchema && f.isBytes:
-			d.schema = string(f.b)
-		case f.num == dsProvider && f.isBytes:
-			d.provider = string(f.b)
+		case f.Num == dsDatabase && f.IsBytes:
+			d.database = string(f.B)
+		case f.Num == dsSchema && f.IsBytes:
+			d.schema = string(f.B)
+		case f.Num == dsProvider && f.IsBytes:
+			d.provider = string(f.B)
 		}
 	})
 	return d
 }
 
 func readTable(n irv1.Node) (t tableOptions) {
-	forEach(n, nameTable, func(f field) {
+	graph.OptionFields(n, nameTable, func(f graph.Field) {
 		switch {
-		case f.num == tableName && f.isBytes:
-			t.table = string(f.b)
-		case f.num == tableSkip && !f.isBytes:
-			t.skip = f.x != 0
-		case f.num == tableID && !f.isBytes:
-			t.id = int(f.x)
+		case f.Num == tableName && f.IsBytes:
+			t.table = string(f.B)
+		case f.Num == tableSkip && !f.IsBytes:
+			t.skip = f.X != 0
+		case f.Num == tableID && !f.IsBytes:
+			t.id = int(f.X)
 		}
 	})
 	if t.id != idULID && t.id != idUUID {
@@ -76,57 +76,13 @@ func readTable(n irv1.Node) (t tableOptions) {
 }
 
 func readColumn(n irv1.Node) (c columnOptions) {
-	forEach(n, nameColumn, func(f field) {
+	graph.OptionFields(n, nameColumn, func(f graph.Field) {
 		switch {
-		case f.num == columnName && f.isBytes:
-			c.column = string(f.b)
-		case f.num == columnSkip && !f.isBytes:
-			c.skip = f.x != 0
+		case f.Num == columnName && f.IsBytes:
+			c.column = string(f.B)
+		case f.Num == columnSkip && !f.IsBytes:
+			c.skip = f.X != 0
 		}
 	})
 	return c
-}
-
-// field is one field of an encoded message: a varint (x) or the bytes of a
-// length-delimited one (b).
-type field struct {
-	num     protowire.Number
-	isBytes bool
-	b       []byte
-	x       uint64
-}
-
-// forEach calls f for every field of every value of the option name of n, in
-// order, as a protobuf merge would see them. A value that does not parse
-// ends where it stops.
-func forEach(n irv1.Node, name string, f func(field)) {
-	for _, o := range n.Options {
-		if o.Name != name {
-			continue
-		}
-		b := o.Value
-		for len(b) > 0 {
-			num, typ, l := protowire.ConsumeTag(b)
-			if l < 0 {
-				break
-			}
-			b = b[l:]
-			fd := field{num: num}
-			switch typ {
-			case protowire.VarintType:
-				fd.x, l = protowire.ConsumeVarint(b)
-			case protowire.BytesType:
-				fd.isBytes = true
-				fd.b, l = protowire.ConsumeBytes(b)
-			default:
-				l = protowire.ConsumeFieldValue(num, typ, b)
-				fd.num = 0
-			}
-			if l < 0 {
-				break
-			}
-			b = b[l:]
-			f(fd)
-		}
-	}
 }

@@ -30,30 +30,15 @@ func serveRequest(t *testing.T, req []byte) *pluginpb.CodeGeneratorResponse {
 	return resp
 }
 
-// pending are the store cases that cannot pass TestGolden before the next
-// package, each with the reason. Their names (the layout, the model) are the
-// store's and agree with the old plugin (internal/spectest); what is missing is
-// the generator's, which this table does not own.
-var pending = map[string]string{
-	"cache":               "cache=true: the Go cache wiring (cache.svc.go) is not ported (internal/gogen)",
-	"cache_layout_store":  "cache=true: the Go cache wiring (cache.svc.go) is not ported (internal/gogen)",
-	"examples_go":         "app=acme: the Go application shell, and its cache wiring, is not ported (internal/gogen)",
-	"examples_rust_store": "app=acme: the Rust application shell over the repositories (store.go, cache=true) is not ported (internal/rustgen)",
-}
-
 // TestGolden holds the plugin to the golden tree of every case of testdata,
 // below the header of each file (see belowHeader). The goldens are those of
 // the old plugin and are never written by this test:
 //
 //   - a case of a language with no registered generator must end with the
 //     registry's error (registry.go);
-//   - a case with store=true is generated like any other, unless it is in
-//     pending: the cases that cannot pass before the next package, each with
-//     its reason. The test fails when a listed case passes, so the table
-//     shrinks as the work lands;
-//   - any other case is generated twice in process, both runs must be the
-//     same, and the files written must be the files of golden/, each the
-//     same below its header.
+//   - any other case (store=true and app=acme ones too) is generated twice in
+//     process, both runs must be the same, and the files written must be the
+//     files of golden/, each the same below its header.
 //
 // It covers a language the day its generator is registered, with no edit.
 func TestGolden(t *testing.T) {
@@ -71,17 +56,8 @@ func TestGolden(t *testing.T) {
 				}
 				return
 			}
-			diffs := goldenDiffs(t, c.Golden, req)
-			reason, isPending := pending[c.Name]
-			switch {
-			case isPending && len(diffs) == 0:
-				t.Errorf("%s is listed as pending (%s) but passes: delete it from pending", c.Name, reason)
-			case isPending:
-				t.Logf("pending (%s): %d differences, the first: %s", reason, len(diffs), diffs[0])
-			default:
-				for _, d := range diffs {
-					t.Error(d)
-				}
+			for _, d := range goldenDiffs(t, c.Golden, req) {
+				t.Error(d)
 			}
 		})
 	}

@@ -3,6 +3,13 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "gogen",
     srcs = [
+        "app.go",
+        "app_files_base.go",
+        "app_files_server.go",
+        "app_model.go",
+        "app_notes.go",
+        "app_view.go",
+        "cache.go",
         "extras.go",
         "gogen.go",
         "hooks.go",

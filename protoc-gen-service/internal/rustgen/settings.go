@@ -9,14 +9,6 @@
 // file is formatted with rustfmt, called as the old generator called it.
 //
 // It renders the model of internal/spec and decides nothing itself.
-//
-// Not ported: the old plugin/rustgen/store.go, the repository-backed app
-// shell of store=true (appStore, storeConfig and their wiring of the
-// repositories and the cache). A run with store=true ends in internal/layout's
-// error, SEAM(P4), before any generator runs. What of store=true is
-// interleaved with the rest is ported as it was, and not checked until
-// SEAM(P4): the <S>Repositories and handlers of service (store_handlers.go),
-// and Settings.Store, which makes an application shell refuse to render.
 package rustgen
 
 import (
@@ -40,9 +32,17 @@ type Settings struct {
 	App string
 	// Store generates repository-backed servers: every standard method's
 	// handler is filled from a per-service struct of runtime-rs
-	// database::repository::Repository (<S>Repositories). Not checked until
-	// SEAM(P4); its application shell is not ported.
+	// database::repository::Repository (<S>Repositories); with App, the shell
+	// opens the database and builds the repositories (store.go).
 	Store bool
+	// Cache, with Store, wraps the repositories of cached resources in
+	// protoc-gen-cache's cache_repositories (cache=true).
+	Cache bool
+	// RepositoryModule is the Rust module of protoc-gen-store's lang=rust
+	// repositories, one module per proto package under it.
+	RepositoryModule string
+	// Database is the dialect the shell opens: postgres, mysql, sqlite or d1.
+	Database string
 	// CDN has the app shell open a Cloudflare CDN purger from [cdn]
 	// (app::open_cdn), over runtime-rs's cache::cdn. Opt-in, unlike Go's,
 	// because tpp-cache's cdn feature links a network client.
