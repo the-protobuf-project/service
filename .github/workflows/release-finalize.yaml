@@ -1,0 +1,52 @@
+name: Release (publish)
+
+# The last step of release.yaml but the cask, a reusable workflow of its own so
+# that no workflow passes 200 lines: it publishes the draft release.
+#
+# Once published, a release is immutable and takes no more files, so it first
+# checks that every file is there; when one is missing the release stays a
+# draft, which can be fixed and the failed jobs run again.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version of the tag, without the v
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  finalize:
+    name: Publish the GitHub release
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The draft has every file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          have="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          status=0
+          for want in checksums.txt "tpp_service-$VERSION.tar.gz" "tpp_service-$VERSION.tar.gz.sha256" \
+            "tpp_service-$VERSION.tar.gz.intoto.jsonl" \
+            "protoc-gen-service_${VERSION}_"{linux,darwin}_{amd64,arm64}.tar.gz \
+            "protoc-gen-service_${VERSION}_windows_"{amd64,arm64}.zip; do
+            if ! grep -qxF "$want" <<<"$have"; then
+              echo "::error::the draft release has no $want"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Publish it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ contains(inputs.version, '-') }}
+        run: |
+          latest=true
+          if [[ "$PRERELEASE" == true ]]; then latest=false; fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest="$latest"

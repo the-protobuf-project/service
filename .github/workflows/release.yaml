@@ -1,27 +1,128 @@
 name: Release
 
+# One release, on tags vX.Y.Z, publishes every channel at that one version:
+#
+#   Go        the tag itself: the module github.com/the-protobuf-project/service,
+#             so `go install github.com/the-protobuf-project/service/protoc-gen-service@vX.Y.Z`
+#   Bazel     the source archive of the module tpp_service, built by
+#             bazel-contrib's release_ruleset (.github/workflows/release_prep.sh)
+#             with SLSA provenance, attached to the release, and published to
+#             the Bazel Central Registry, attestations included, when a
+#             BCR_PUBLISH_TOKEN secret is set (release-bcr.yaml, see .bcr/)
+#   binaries  GoReleaser builds protoc-gen-service from ./protoc-gen-service and
+#             attaches the archives and checksums (.github/release/goreleaser.yaml)
+#   Homebrew  walle commits Casks/protoc-gen-service.rb (which depends on the
+#             kiln cask) to the-protobuf-project/homebrew-tap once the release
+#             is published, with the walle GitHub App (WALLE_CLIENT_ID variable,
+#             WALLE_PRIVATE_KEY secret); no person's token is used
+#   BSR       publish.yaml pushes protobuf/ to buf.build/the-protobuf-project/service
+#             on the same tag
+#
+# Before tagging, stamp the version: scripts/set-version.sh X.Y.Z. The verify
+# job refuses a tag whose version is not stamped.
+#
+# The BCR pull request comes from walle's machine account (BCR_PUBLISH_TOKEN
+# secret, WALLE_BOT_NAME and WALLE_BOT_EMAIL variables), not from a person: a
+# GitHub App cannot open pull requests on bazelbuild/bazel-central-registry.
+# That account must have signed Google's CLA.
+#
+# The release stays a draft until GoReleaser has added the binaries and the BCR
+# publish its attestations; then finalize publishes it, after which it is
+# immutable. The cask follows the published release.
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  goreleaser:
-    runs-on: ubuntu-latest
+  verify:
+    # A broken tag is never published: the checks and tests run again on the
+    # tag itself.
+    name: Verify
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: v
+        name: The tag names a version, and the module is stamped with it
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          if [[ "$TAG" != v* || ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::release tag must look like v1.2.3, got '$TAG'"
+            exit 1
+          fi
+          scripts/set-version.sh --check "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: true
+      - uses: ./.github/actions/setup-kiln
+      - name: Install protoc
+        run: scripts/install-protoc.sh
+      - name: Install Rust formatter
+        run: rustup component add rustfmt
+      - name: Test
+        run: |
+          go vet ./...
+          go test -race ./...
+          kiln plugin test protoc-gen-service
+          kiln -D warnings protobuf
 
+  # The BCR accepts a source archive's attestation only from this workflow: it
+  # runs the Bazel tests, then .github/workflows/release_prep.sh, attests what
+  # that writes and creates the release (a draft) with the archive and the
+  # notes release_prep.sh prints.
+  release:
+    name: Release tpp_service (bazel-contrib release_ruleset)
+    needs: verify
+    # By tag, not by commit SHA like every other action here: the BCR checks the
+    # attestations with slsa-verifier, which accepts a builder only at a tag.
+    uses: bazel-contrib/.github/.github/workflows/release_ruleset.yaml@v7.7.0
+    with:
+      tag_name: ${{ github.ref_name }}
+      release_files: |
+        tpp_service-*.tar.gz
+        tpp_service-*.tar.gz.sha256
+      # The tests that generate Rust run rustfmt from the PATH of the job.
+      bazel_test_command: >-
+        rustup component add rustfmt &&
+        bazel test //... --repo_env=ANDROID_HOME= --test_output=errors &&
+        cd e2e && bazel test //... --repo_env=ANDROID_HOME= --test_output=errors
+      draft: true
+      prerelease: ${{ contains(needs.verify.outputs.version, '-') }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+  # GoReleaser builds the cross-platform binaries, archives and checksums and
+  # adds them to the draft that release made. It must run before finalize: a
+  # published release takes no more files. The cask is only written here; the
+  # cask job commits it once the release is published, so brew never points at
+  # a draft.
+  goreleaser:
+    name: Binaries and cask (GoReleaser)
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
@@ -30,5 +131,47 @@ jobs:
           args: release --clean --config .github/release/goreleaser.yaml
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # PAT with repo scope, add at: Settings → Secrets → Actions
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cask
+          path: dist/homebrew/Casks/protoc-gen-service.rb
+          if-no-files-found: error
+
+  # tpp_service to the Bazel Central Registry, as walle's machine account;
+  # skipped until BCR_PUBLISH_TOKEN is set. Its own file: release-bcr.yaml.
+  bcr:
+    name: Bazel Central Registry
+    needs: goreleaser
+    uses: ./.github/workflows/release-bcr.yaml
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    secrets:
+      BCR_PUBLISH_TOKEN: ${{ secrets.BCR_PUBLISH_TOKEN }}
+
+  # Publishes the draft, once it has the binaries and the BCR publish (if it
+  # ran) has attached its attestations; release-finalize.yaml first checks that
+  # every file is there.
+  finalize:
+    name: Publish the GitHub release
+    needs: [verify, goreleaser, bcr]
+    if: >-
+      ${{ always() && needs.goreleaser.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.bcr.result) }}
+    uses: ./.github/workflows/release-finalize.yaml
+    with:
+      version: ${{ needs.verify.outputs.version }}
+    permissions:
+      contents: write
+
+  # walle commits the cask to the-protobuf-project/homebrew-tap, as kiln's
+  # release does. A pre-release keeps the cask at the last full release. Its
+  # own file: release-cask.yaml.
+  cask:
+    name: Cask (walle)
+    needs: [verify, finalize]
+    if: ${{ !contains(needs.verify.outputs.version, '-') }}
+    uses: ./.github/workflows/release-cask.yaml
+    secrets:
+      WALLE_PRIVATE_KEY: ${{ secrets.WALLE_PRIVATE_KEY }}

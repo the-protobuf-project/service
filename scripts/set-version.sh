@@ -25,7 +25,7 @@ fi
 
 file=MODULE.bazel
 if [[ ! -f "$file" ]]; then
-  echo "$file: not found in $(pwd); the Bazel module has not been added yet" >&2
+  echo "$file: not found in $(pwd)" >&2
   exit 1
 fi
 

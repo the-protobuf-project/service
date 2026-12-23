@@ -1,0 +1,46 @@
+name: Release (cask)
+
+# The Homebrew step of release.yaml, a reusable workflow of its own so that no
+# workflow passes 200 lines. It runs once the GitHub release is published, so
+# the cask's download URLs work from the first moment.
+#
+# GoReleaser wrote Casks/protoc-gen-service.rb to dist/homebrew and the
+# goreleaser job of release.yaml uploaded it as the artifact "cask". walle (the
+# walle GitHub App: WALLE_CLIENT_ID variable, WALLE_PRIVATE_KEY secret)
+# commits it to the-protobuf-project/homebrew-tap; no person's token is used.
+on:
+  workflow_call:
+    secrets:
+      WALLE_PRIVATE_KEY:
+        description: Private key of the walle GitHub App
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    name: Commit the cask
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cask
+      - id: walle
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.WALLE_CLIENT_ID }}
+          private-key: ${{ secrets.WALLE_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: homebrew-tap
+      - name: Commit Casks/protoc-gen-service.rb
+        env:
+          GH_TOKEN: ${{ steps.walle.outputs.token }}
+        run: |
+          set -euo pipefail
+          path=Casks/protoc-gen-service.rb
+          repo="${GITHUB_REPOSITORY_OWNER}/homebrew-tap"
+          sha="$(gh api "repos/$repo/contents/$path" --jq .sha 2>/dev/null || true)"
+          args=(-f message="protoc-gen-service ${GITHUB_REF_NAME}" -f content="$(base64 -w0 protoc-gen-service.rb)")
+          [[ -n "$sha" ]] && args+=(-f sha="$sha")
+          gh api -X PUT "repos/$repo/contents/$path" "${args[@]}" --jq .commit.html_url

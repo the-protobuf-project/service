@@ -1,0 +1,78 @@
+name: Release (BCR)
+
+# The Bazel Central Registry step of release.yaml, a reusable workflow of its
+# own so that no workflow passes 200 lines. release.yaml calls it after
+# GoReleaser, and finalize waits for it.
+#
+# tpp_service to the Bazel Central Registry: a pull request from a fork of
+# bazelbuild/bazel-central-registry, made with the BCR_PUBLISH_TOKEN secret (a
+# classic token of walle's machine account with repo and workflow scopes). The
+# job is skipped until that secret is set. tpp_kiln.abi must be in the BCR
+# first (see the TEMPORARY archive_override in MODULE.bazel): the presubmit of
+# tpp_service cannot pass before.
+on:
+  workflow_call:
+    secrets:
+      BCR_PUBLISH_TOKEN:
+        description: Classic token of walle's machine account (repo, workflow)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  enabled:
+    name: Check BCR publishing
+    runs-on: ubuntu-24.04
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.BCR_PUBLISH_TOKEN }}
+          BOT: ${{ vars.WALLE_BOT_NAME }}
+        run: |
+          if [[ -n "$TOKEN" && -z "$BOT" ]]; then
+            echo "::error::BCR_PUBLISH_TOKEN is set but WALLE_BOT_NAME and WALLE_BOT_EMAIL are not"
+            exit 1
+          fi
+          if [[ -n "$TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::BCR_PUBLISH_TOKEN is not set; not publishing to the BCR"
+          fi
+
+  publish:
+    name: Publish tpp_service to the Bazel Central Registry
+    needs: enabled
+    if: ${{ needs.enabled.outputs.enabled == 'true' }}
+    # By tag, not by commit SHA: the BCR checks the attestations with
+    # slsa-verifier, which accepts a builder only at a tag.
+    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@v1.7.0
+    with:
+      tag_name: ${{ github.ref_name }}
+      # The version is the tag without this prefix.
+      tag_prefix: v
+      # The fork the pull request comes from; set the BCR_FORK variable to use another.
+      registry_fork: ${{ vars.BCR_FORK || 'the-protobuf-project/bazel-central-registry' }}
+      # Attests the generated MODULE.bazel and source.json, uploads those
+      # attestations to the draft release, and adds attestations.json to the
+      # entry, which the registry shows on the version's Attestations tab.
+      attest: true
+      # Ready for review, not a draft: the BCR's reviewer skips drafts.
+      draft: false
+      # walle's machine account writes and opens it. Google's CLA check on BCR
+      # pull requests covers the author and the committer, so that account
+      # must have signed the CLA; the default committer (the Actions bot)
+      # cannot.
+      author_name: ${{ vars.WALLE_BOT_NAME }}
+      author_email: ${{ vars.WALLE_BOT_EMAIL }}
+      committer_name: ${{ vars.WALLE_BOT_NAME }}
+      committer_email: ${{ vars.WALLE_BOT_EMAIL }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    secrets:
+      publish_token: ${{ secrets.BCR_PUBLISH_TOKEN }}
