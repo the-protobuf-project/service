@@ -11,9 +11,13 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
 )
 
-// minKiln is the oldest kiln the plugin runs with: the one the abi/go it is
-// built with belongs to. A kiln that is older, or whose version cannot be read, is
-// refused before anything is read from its graph.
+// minKiln is the oldest kiln the plugin runs with: the oldest one its output
+// is proven with. The baseline and kiln plugin test pass with kiln 0.4.2, 0.4.3
+// and 0.4.4 with this abi/go (v0.4.4), so the floor is not the kiln the abi/go
+// belongs to. 0.4.2 brought what the plugin needs: gonames refuses as
+// protoc-gen-go does (kiln#78), and linked proto directories work in kiln
+// plugin test (kiln#76). A kiln that is older, or whose version cannot be
+// read, is refused before anything is read from its graph.
 var minKiln = [3]int{0, 4, 2}
 
 // checkKiln refuses a kiln older than minKiln. The version is the one in the
