@@ -34,6 +34,7 @@ go_test(
     name = "servicecmd_test",
     srcs = [
         "cases_test.go",
+        "editions_json_test.go",
         "editions_test.go",
         "errors_test.go",
         "generate_test.go",
