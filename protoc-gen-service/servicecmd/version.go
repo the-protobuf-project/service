@@ -12,28 +12,58 @@ import (
 // version is set by -ldflags "-X main.version=..." at release.
 var version = ""
 
-// resolveVersion returns the build version to stamp into generated files: a
-// release's ldflags, else a tagged module version, else "dev". Whichever
-// answers, a version is spelled as Go spells it, with a leading "v" (see
-// canonicalVersion): goreleaser's ldflags carry a bare "0.2.1", a `go
-// install` the module's "v0.2.1", and a banner must not flip between the two
-// with whoever regenerates.
+// devVersion is what a build that names no release reports and stamps.
+const devVersion = "dev"
+
+// resolveVersion returns the build version to stamp into generated files and
+// to print for --version. See releaseVersion for the rules.
 func resolveVersion() string {
-	if version != "" {
-		return canonicalVersion(version)
-	}
 	bi, ok := debug.ReadBuildInfo()
 	if !ok {
-		return "dev"
+		bi = nil
 	}
-	// A build from a checkout carries a VCS pseudo-version (and "+dirty" with
-	// local edits), which changes with every commit; stamping it would make
-	// generated output differ between identical builds. Only a tagged module
-	// version (go install ...@vX.Y.Z) is reported.
-	if v := bi.Main.Version; v != "" && v != "(devel)" && !pseudoVersion.MatchString(v) && !strings.Contains(v, "+dirty") {
-		return canonicalVersion(v)
+	return releaseVersion(version, bi)
+}
+
+// releaseVersion decides the version of a build from what the build carries:
+// the linker's -X main.version (ldflags) and the build info bi (nil when the
+// binary has none). Only two things name a release:
+//
+//   - ldflags, which goreleaser sets from the tag ("0.9.0"), and
+//   - a module version with no VCS settings, which is what `go install
+//     MODULE/protoc-gen-service@v0.9.0` builds from the module proxy.
+//
+// Every other build is "dev": a build made in a VCS checkout (the build info
+// has vcs.* settings) is a development build whatever tag sits on HEAD, since
+// Go stamps a checkout with the tag, a pseudo-version, or "+dirty", all of
+// which would make the generated files, and so the golden tests, differ with
+// the commit and the state of the tree. A test binary and a Bazel build have
+// no VCS settings and report "(devel)" or nothing, so they are "dev" too. A
+// version is spelled with a leading "v" (see canonicalVersion), so a banner
+// does not flip between goreleaser's "0.9.0" and `go install`'s "v0.9.0".
+func releaseVersion(ldflags string, bi *debug.BuildInfo) string {
+	if ldflags != "" {
+		return canonicalVersion(ldflags)
 	}
-	return "dev"
+	if bi == nil || hasVCS(bi) {
+		return devVersion
+	}
+	v := bi.Main.Version
+	if v == "" || v == "(devel)" || pseudoVersion.MatchString(v) || strings.Contains(v, "+dirty") {
+		return devVersion
+	}
+	return canonicalVersion(v)
+}
+
+// hasVCS reports whether the toolchain recorded version control information
+// in the build, as it does for a build in a checkout (unless -buildvcs=false).
+func hasVCS(bi *debug.BuildInfo) bool {
+	for _, s := range bi.Settings {
+		if strings.HasPrefix(s.Key, "vcs.") {
+			return true
+		}
+	}
+	return false
 }
 
 // canonicalVersion prefixes a numeric version with "v" ("0.2.1" -> "v0.2.1",
