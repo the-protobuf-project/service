@@ -78,13 +78,13 @@ go_sdk.download(version = "1.27.5")
 # @tpp_service//protoc-gen-service/bazel:kiln.
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
-KILN_VERSION = "0.4.2"
+KILN_VERSION = "0.4.4"
 
 KILN_SHA256 = {
-    "darwin-amd64": "dc8bb05baeb337c8ea5288b282d242748c891f506bbd6261ba3085901d59b2f1",
-    "darwin-arm64": "33d4ab00802d73b5cb281c0011da35f012d39533c73f393e1d281f417d9fa1fb",
-    "linux-amd64": "794fdacfb6548f96aa77b12912af254a2b7c6f383f833a40c40a9e7bcfc18d96",
-    "linux-arm64": "0e9a3d44f10608e09270bff27aa152518bcd085be2524247bdc8bfd17468b31f",
+    "darwin-amd64": "107f9aa6eb3fcf6297b1780017e24f2a50a95abcb8e4ee1f3a4ee19ec7191f7e",
+    "darwin-arm64": "d804b1073d0922b6f56cf75c33b7254379d681544b4d0e777798ed93646f0ecf",
+    "linux-amd64": "5bcc3d76b520e549b346d77a1f388a29b7c660cc50cc1176e2049df85042c5b6",
+    "linux-arm64": "a14165ab4dbec2c98aadec9f38b4dcfccd768fd117b74482c88a3b199b2192d5",
 }
 
 [

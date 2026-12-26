@@ -30,7 +30,7 @@ tracing and error translation.
 ## What it is
 
 protoc-gen-service is a [kiln](https://github.com/the-protobuf-project/kiln)
-plugin (`abi/go` v0.4.2; Go 1.27 to build it). It is also an ordinary protoc
+plugin (`abi/go` v0.4.4; Go 1.27 to build it). It is also an ordinary protoc
 plugin, so kiln, `protoc` and `buf` all run it, and they write the same files.
 
 **kiln 0.4.2 or newer must be installed in all three cases**, on `PATH` or named

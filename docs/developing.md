@@ -118,4 +118,4 @@ any language's templates run. A new language is done when:
 - **The differences.** [the known differences](../README.md#differences-from-v080)
   lists what the release does differently; keep it current.
 - **kiln.** `setup-kiln`, `go.mod` and `MODULE.bazel` pin one kiln version
-  (0.4.2 today); move them together.
+  (0.4.4 today); move them together.
