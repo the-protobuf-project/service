@@ -1,0 +1,8 @@
+# The test cases of protoc-gen-service reach protobuf/service through symlinks
+# (testdata/CASE/proto/service -> protobuf/service), which would make each a
+# copy of the package //protobuf/service/v1. Bazel skips them; the go_test gets
+# the same files from //protobuf/service/v1 (see protoc-gen-service/BUILD.bazel).
+ignore_directories([
+    "protoc-gen-service/testdata/*/proto/service",
+    "protoc-gen-service/testdata/_errors/*/proto/service",
+])

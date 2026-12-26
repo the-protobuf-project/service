@@ -1,0 +1,419 @@
+// every service.v1 option: service, method, event, state_event, error_domain, error_reason, adapter; every field of their messages.
+
+syntax = "proto3";
+
+package shapes.options_all.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/field_info.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "service/v1/annotations.proto";
+
+option go_package = "example.com/gen/shapes/options_all/v1;options_allv1";
+
+// Widgets serves widgets.
+service Widgets {
+  option (google.api.default_host) = "options_all.shapes.example";
+
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget) {
+    option (google.api.http) = {get: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists widgets.
+  rpc ListWidgets(ListWidgetsRequest) returns (ListWidgetsResponse) {
+    option (google.api.http) = {get: "/v1/widgets"};
+  }
+
+  // Creates a widget.
+  rpc CreateWidget(CreateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      post: "/v1/widgets"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,widget_id";
+  }
+
+  // Updates a widget.
+  rpc UpdateWidget(UpdateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      patch: "/v1/{widget.name=widgets/*}"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,update_mask";
+  }
+
+  // Deletes a widget.
+  rpc DeleteWidget(DeleteWidgetRequest) returns (Widget) {
+    option (google.api.http) = {delete: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Undeletes a widget: custom is set.
+  rpc UndeleteWidget(UndeleteWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      post: "/v1/{name=widgets/*}:undelete"
+      body: "*"
+    };
+    option (service.v1.method) = {custom: true};
+  }
+
+  // Archives a widget: custom is set to false.
+  rpc GetArchivedWidget(GetWidgetRequest) returns (Widget) {
+    option (service.v1.method) = {custom: false};
+  }
+}
+
+// Hidden is left entirely to the consumer.
+service Hidden {
+  option (service.v1.service) = {skip: true};
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget);
+}
+
+// Shown is a service with skip set to false.
+service Shown {
+  option (service.v1.service) = {skip: false};
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget);
+}
+
+// A widget.
+message Widget {
+  option (google.api.resource) = {
+    type: "options_all.shapes.example/Widget"
+    pattern: "widgets/{widget}"
+    singular: "widget"
+    plural: "widgets"
+  };
+  option (service.v1.event) = {
+    type: "example.options.widget"
+    omit: [
+      "created",
+      "updated",
+      "deleted"
+    ]
+    scope: "site"
+  };
+
+  // Where a widget stands.
+  enum State {
+    // Unset.
+    STATE_UNSPECIFIED = 0;
+    // Active, default type.
+    STATE_ACTIVE = 1 [(service.v1.state_event) = {}];
+    // Retired, with a type.
+    STATE_RETIRED = 2 [(service.v1.state_event) = {type: "example.options.widget.retired"}];
+    // Parked, with a type, omit and scope.
+    STATE_PARKED = 3 [(service.v1.state_event) = {
+      type: "example.options.widget.parked"
+      omit: ["created"]
+      scope: "site"
+    }];
+  }
+
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The site.
+  string site = 10 [(google.api.field_behavior) = OPTIONAL];
+  // Its state.
+  State state = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetWidget.
+message GetWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "options_all.shapes.example/Widget"
+  ];
+}
+
+// Request for ListWidgets.
+message ListWidgetsRequest {
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted widgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListWidgets.
+message ListWidgetsResponse {
+  // The page.
+  repeated Widget widgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateWidget.
+message CreateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string widget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateWidget.
+message UpdateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteWidget.
+message DeleteWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "options_all.shapes.example/Widget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UndeleteWidget.
+message UndeleteWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "options.shapes.example/Widget"
+  ];
+}
+
+// A gadget: an event with only a type.
+message Gadget {
+  option (google.api.resource) = {
+    type: "options.shapes.example/Gadget"
+    pattern: "gadgets/{gadget}"
+    singular: "gadget"
+    plural: "gadgets"
+  };
+  option (service.v1.event) = {type: "example.options.gadget"};
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+}
+
+// The reasons the service returns (AIP-193), one of each detail kind.
+enum ErrorReason {
+  option (service.v1.error_domain) = {domain: "options.shapes.example"};
+
+  // Unset.
+  ERROR_REASON_UNSPECIFIED = 0;
+  // No detail, retryable.
+  ERROR_REASON_BUSY = 1 [(service.v1.error_reason) = {
+    code: "UNAVAILABLE"
+    description: "The server is busy."
+    fix: "Retry later."
+    retryable: true
+  }];
+  // A bad request.
+  ERROR_REASON_BAD_INPUT = 2 [(service.v1.error_reason) = {
+    code: "INVALID_ARGUMENT"
+    description: "A field is malformed."
+    fix: "Correct the field."
+    detail: DETAIL_KIND_BAD_REQUEST
+    sentinel: true
+  }];
+  // A resource that is gone.
+  ERROR_REASON_GONE = 3 [(service.v1.error_reason) = {
+    code: "NOT_FOUND"
+    description: "The resource does not exist."
+    fix: "Create it first."
+    detail: DETAIL_KIND_RESOURCE_INFO
+  }];
+  // A precondition that fails.
+  ERROR_REASON_STALE = 4 [(service.v1.error_reason) = {
+    code: "FAILED_PRECONDITION"
+    description: "The etag is stale."
+    fix: "Read again."
+    detail: DETAIL_KIND_PRECONDITION_FAILURE
+    sentinel: true
+    retryable: false
+  }];
+  // The unspecified detail, named.
+  ERROR_REASON_PLAIN = 5 [(service.v1.error_reason) = {
+    code: "ABORTED"
+    description: "Aborted."
+    fix: "Retry."
+    detail: DETAIL_KIND_UNSPECIFIED
+  }];
+}
+
+// A webhook: an endpoint subscribed to changes.
+message Webhook {
+  option (google.api.resource) = {
+    type: "webhook.acme.example/Webhook"
+    pattern: "webhooks/{webhook}"
+    singular: "webhook"
+    plural: "webhooks"
+  };
+  option (service.v1.adapter) = {
+    role: ROLE_WEBHOOK
+    fields: [
+      {
+        key: "scope"
+        value: "organizational_unit"
+      }
+    ]
+  };
+
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The endpoint.
+  string uri = 2 [(google.api.field_behavior) = REQUIRED];
+  // The event types it is sent; empty is all.
+  repeated string event_types = 3 [(google.api.field_behavior) = OPTIONAL];
+  // The site it is limited to.
+  string organizational_unit = 4 [(google.api.field_behavior) = OPTIONAL];
+  // Whether it is sent nothing for now; its deliveries wait.
+  bool paused = 5 [(google.api.field_behavior) = OPTIONAL];
+  // The signing secret, sealed.
+  string secret = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it was created.
+  google.protobuf.Timestamp create_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it last changed.
+  google.protobuf.Timestamp update_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The concurrency token.
+  string etag = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// A delivery: one change recorded for one webhook.
+message Delivery {
+  option (google.api.resource) = {
+    type: "webhook.acme.example/Delivery"
+    pattern: "webhooks/{webhook}/deliveries/{delivery}"
+    singular: "delivery"
+    plural: "deliveries"
+  };
+  option (service.v1.adapter) = {role: ROLE_DELIVERY};
+
+  // Where a delivery stands.
+  enum State {
+    // Unset.
+    STATE_UNSPECIFIED = 0;
+    // Waiting for its next attempt.
+    STATE_PENDING = 1;
+    // Accepted.
+    STATE_SUCCEEDED = 2;
+    // Out of attempts.
+    STATE_FAILED = 3;
+  }
+
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The CloudEvent id.
+  string event_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The CloudEvent type.
+  string event_type = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The record the event is about.
+  string subject = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The request body.
+  string payload = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Where it stands.
+  State state = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // How many attempts so far.
+  int32 attempt_count = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it is next due.
+  google.protobuf.Timestamp next_attempt_time = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The last HTTP status.
+  int32 response_code = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The last failure.
+  string error_message = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it was accepted.
+  google.protobuf.Timestamp deliver_time = 11 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it was recorded.
+  google.protobuf.Timestamp create_time = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it last changed.
+  google.protobuf.Timestamp update_time = 13 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The concurrency token.
+  string etag = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// A feed cursor: how far a change feed has been read.
+message FeedCursor {
+  option (google.api.resource) = {
+    type: "webhook.acme.example/FeedCursor"
+    pattern: "feedCursors/{feed_cursor}"
+    singular: "feedCursor"
+    plural: "feedCursors"
+  };
+  option (service.v1.adapter) = {
+    role: ROLE_FEED_CURSOR
+    fields: [
+      {
+        key: "position"
+        value: "position_time"
+      }
+    ]
+  };
+
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The latest update time read.
+  google.protobuf.Timestamp position_time = 2 [(google.api.field_behavior) = REQUIRED];
+  // When it last changed.
+  google.protobuf.Timestamp update_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The concurrency token.
+  string etag = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+// An idempotency key: one (method, request_id) and its first response.
+message IdempotencyKey {
+  option (google.api.resource) = {
+    type: "idempotency.acme.example/IdempotencyKey"
+    pattern: "idempotencyKeys/{idempotency_key}"
+    singular: "idempotencyKey"
+    plural: "idempotencyKeys"
+  };
+  option (service.v1.adapter) = {role: ROLE_IDEMPOTENCY_KEY};
+
+  // Where an idempotency key stands.
+  enum State {
+    // Unset.
+    STATE_UNSPECIFIED = 0;
+    // The first call is running.
+    STATE_IN_FLIGHT = 1;
+    // The first call succeeded.
+    STATE_DONE = 2;
+  }
+
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The full method.
+  string method = 2 [(google.api.field_behavior) = REQUIRED];
+  // The caller's request id.
+  string request_id = 3 [
+    (google.api.field_info).format = UUID4,
+    (google.api.field_behavior) = REQUIRED
+  ];
+  // Where it stands.
+  State state = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The first response.
+  string response = 5 [(google.api.field_behavior) = OPTIONAL];
+  // When it was claimed.
+  google.protobuf.Timestamp create_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When it last changed.
+  google.protobuf.Timestamp update_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}

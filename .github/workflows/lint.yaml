@@ -1,5 +1,9 @@
 name: Lint
 
+# Go and proto lint, the checks kiln makes of service.v1 (-D warnings, and
+# --against for what a change breaks), and the size limit of 200 lines of
+# scripts/check-lines.sh.
+
 on:
   push:
     branches: [main]
@@ -26,9 +30,9 @@ jobs:
           cache: true
       - name: gofmt
         run: |
-          unformatted="$(gofmt -l plugin examples/integration)"
+          unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
-            echo "::error::unformatted files (run: gofmt -w plugin examples/integration)"
+            echo "::error::unformatted files (run: gofmt -w .)"
             echo "$unformatted"
             exit 1
           fi
@@ -37,6 +41,17 @@ jobs:
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: latest
+
+  lines:
+    name: Lint (200 lines)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Go, Starlark, shell and workflow files. No file is exempt but the
+      # generated ones, the testdata and the templates (see the script).
+      - name: No hand-written file passes 200 lines
+        run: scripts/check-lines.sh
 
   proto:
     name: Lint (Proto)
@@ -58,18 +73,57 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: true
 
-      # servicepbv1 forwards to the Buf SDK, which owns the only registration of
-      # these protos (store#87). Two things can go stale: the forwarding file,
-      # and the SDK version pinned in go.mod, which must have been generated
-      # from the protos in protobuf/.
-      - name: Forwarding stubs up to date
+      # plugin/pb/servicepbv1 is the one Go home of service.v1 (see its
+      # doc.go): protoc-gen-go output of protobuf/service/v1, with protoc-gen-go
+      # built from the version in go.mod and the protoc that scripts/
+      # install-protoc.sh installs. It must be what the protos give now; a
+      # protoc of another version shows as a diff of the header line.
+      - name: Install protoc
+        run: scripts/install-protoc.sh
+      - name: go generate ./plugin/pb/... leaves no diff
         run: |
           go generate ./plugin/pb/...
-          git diff --exit-code -- plugin/pb/ \
-            || (echo "::error::forwarding stubs are stale — run 'go generate ./plugin/pb/...' and commit" && exit 1)
-          buf build protobuf --exclude-source-info -o "$RUNNER_TEMP/image.binpb"
-          STUBS_IMAGE="$RUNNER_TEMP/image.binpb" go test -count=1 ./plugin/pb/servicepbv1/
+          if [ -n "$(git status --porcelain -- plugin/pb)" ]; then
+            git status --short -- plugin/pb
+            git diff --stat -- plugin/pb
+            echo "::error::plugin/pb is stale: run 'go generate ./plugin/pb/...' and commit"
+            exit 1
+          fi
+
+  kiln:
+    name: Lint (kiln)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # --against needs the base branch, the pushed range and the tags
+      - uses: ./.github/actions/setup-kiln
+      # Every rule on, none allowed: a warning fails the job.
+      - name: service.v1 compiles and lints clean
+        run: kiln -D warnings protobuf
+      # What a change breaks for clients of service.v1. Accept a meant break
+      # only in a kiln.yaml, one entry per code and node, with a reason.
+      # Pull requests: since where the branch left its base (kiln uses the
+      # merge base). Pushes to main: since the commit before the push.
+      - name: Against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: kiln --against="$BASE" protobuf
+      - name: Against the previous main
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: kiln --against="$BEFORE" protobuf
+      # A released option is never renumbered or retyped.
+      - name: Against the last release (v*)
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD)
+          echo "comparing with $tag"
+          kiln --against="$tag" protobuf
 
   aip:
     name: Lint (AIP)

@@ -1,0 +1,73 @@
+spec dump v1
+warnings: 0
+packages: 1
+package acme.webhook.v1
+  dir: acme/webhook/v1/webhookv1svc
+  go_package: webhookv1svc
+  feeds: -
+  adapter Webhook
+    resource: acme.webhook.v1.Webhook
+    field create_time: create_time
+    field event_types: event_types
+    field paused: paused
+    field scope: organizational_unit
+    field secret: secret
+    field uri: uri
+  adapter Delivery
+    resource: acme.webhook.v1.Delivery
+    field attempt_count: attempt_count
+    field create_time: create_time
+    field deliver_time: deliver_time
+    field error_message: error_message
+    field etag: etag
+    field event_id: event_id
+    field event_type: event_type
+    field next_attempt_time: next_attempt_time
+    field payload: payload
+    field response_code: response_code
+    field state: state
+    field subject: subject
+    field update_time: update_time
+    state FAILED: STATE_FAILED
+    state PENDING: STATE_PENDING
+    state SUCCEEDED: STATE_SUCCEEDED
+  adapter FeedCursor
+    resource: acme.webhook.v1.FeedCursor
+    field etag: etag
+    field position: position_time
+resources: 3
+resource acme.webhook.v1.Delivery
+  type: webhook.acme.example/Delivery
+  pattern: webhooks/{webhook}/deliveries/{delivery}
+  segments: webhooks/{webhook}, deliveries/{delivery}
+  singular: delivery
+  parented: true soft_delete: false has_etag: true
+  required: -
+  output_only: event_id, event_type, subject, payload, state, attempt_count, next_attempt_time, response_code, error_message, deliver_time, create_time, update_time, etag
+  immutable: -
+  events: none
+resource acme.webhook.v1.FeedCursor
+  type: webhook.acme.example/FeedCursor
+  pattern: feedCursors/{feed_cursor}
+  segments: feedCursors/{feed_cursor}
+  singular: feed_cursor
+  parented: false soft_delete: false has_etag: true
+  required: position_time
+  output_only: update_time, etag
+  immutable: -
+  events: none
+resource acme.webhook.v1.Webhook
+  type: webhook.acme.example/Webhook
+  pattern: webhooks/{webhook}
+  segments: webhooks/{webhook}
+  singular: webhook
+  parented: false soft_delete: false has_etag: true
+  required: uri
+  output_only: secret, create_time, update_time, etag
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/webhookacmeexample webhookacmeexample
+  resource acme.webhook.v1.Delivery: example.com/gen/repository/v1/webhookacmeexample webhookacmeexample DeliveryRepository
+  resource acme.webhook.v1.FeedCursor: example.com/gen/repository/v1/webhookacmeexample webhookacmeexample FeedCursorRepository
+  resource acme.webhook.v1.Webhook: example.com/gen/repository/v1/webhookacmeexample webhookacmeexample WebhookRepository

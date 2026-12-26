@@ -1,0 +1,42 @@
+spec dump v1
+warnings: 0
+packages: 1
+package acme.activity.v1
+  dir: acme/activity/v1/activityv1svc
+  go_package: activityv1svc
+  service acme.activity.v1.Activity
+    go_name: Activity
+    file: acme/activity/v1/activity.proto
+    grpc: example.com/test/gen activityv1
+    gateway: example.com/test/gen activityv1
+    mcp: example.com/test/gen activityv1
+    domain: "activity.acme.example"
+    event_source: "//activity.acme.example"
+    resources: -
+    standard: false
+    method WatchCalendar
+      go_name: WatchCalendar
+      input: acme.activity.v1.WatchCalendarRequest
+      output: acme.activity.v1.WatchCalendarResponse
+      streaming: client=false server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method ImportEvents
+      go_name: ImportEvents
+      input: acme.activity.v1.ImportEventsRequest
+      output: acme.activity.v1.ImportEventsResponse
+      streaming: client=true server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method SyncEvents
+      go_name: SyncEvents
+      input: acme.activity.v1.SyncEventsRequest
+      output: acme.activity.v1.SyncEventsResponse
+      streaming: client=true server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: -
+resources: 0

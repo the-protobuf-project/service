@@ -1,0 +1,82 @@
+spec dump v1
+warnings: 0
+packages: 1
+package shapes.maps.v1
+  dir: shapes/maps/v1/mapsv1svc
+  go_package: mapsv1svc
+  service shapes.maps.v1.Widgets
+    go_name: Widgets
+    file: shapes/maps/v1/maps.proto
+    grpc: example.com/gen/shapes/maps/v1 mapsv1
+    gateway: -
+    mcp: -
+    domain: "maps.shapes.example"
+    event_source: "//maps.shapes.example"
+    resources: shapes.maps.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.maps.v1.GetWidgetRequest
+      output: shapes.maps.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.maps.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: shapes.maps.v1.ListWidgetsRequest
+      output: shapes.maps.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.maps.v1.Widget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: shapes.maps.v1.CreateWidgetRequest
+      output: shapes.maps.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.maps.v1.Widget
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: shapes.maps.v1.UpdateWidgetRequest
+      output: shapes.maps.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.maps.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: shapes.maps.v1.DeleteWidgetRequest
+      output: shapes.maps.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.maps.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 1
+resource shapes.maps.v1.Widget
+  type: maps.shapes.example/Widget
+  pattern: widgets/{widget}
+  segments: widgets/{widget}
+  singular: widget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none

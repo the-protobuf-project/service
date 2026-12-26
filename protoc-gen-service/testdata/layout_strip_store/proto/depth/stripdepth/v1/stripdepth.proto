@@ -1,0 +1,138 @@
+// strip_version: a rule without one inherits the global true; schema_depth.
+
+syntax = "proto3";
+
+package depth.stripdepth.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/depth/stripdepth/v1;stripdepthv1";
+
+
+// Sprockets serves sprockets.
+service Sprockets {
+  option (google.api.default_host) = "stripdepth.depth.example";
+
+  // Gets a sprocket.
+  rpc GetSprocket(GetSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {get: "/v1/{name=sprockets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists sprockets.
+  rpc ListSprockets(ListSprocketsRequest) returns (ListSprocketsResponse) {
+    option (google.api.http) = {get: "/v1/sprockets"};
+  }
+
+  // Creates a sprocket.
+  rpc CreateSprocket(CreateSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {
+      post: "/v1/sprockets"
+      body: "sprocket"
+    };
+    option (google.api.method_signature) = "sprocket,sprocket_id";
+  }
+
+  // Updates a sprocket.
+  rpc UpdateSprocket(UpdateSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {
+      patch: "/v1/{sprocket.name=sprockets/*}"
+      body: "sprocket"
+    };
+    option (google.api.method_signature) = "sprocket,update_mask";
+  }
+
+  // Deletes a sprocket.
+  rpc DeleteSprocket(DeleteSprocketRequest) returns (Sprocket) {
+    option (google.api.http) = {delete: "/v1/{name=sprockets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A sprocket.
+message Sprocket {
+  option (google.api.resource) = {
+    type: "stripdepth.depth.example/Sprocket"
+    pattern: "sprockets/{sprocket}"
+    singular: "sprocket"
+    plural: "sprockets"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetSprocket.
+message GetSprocketRequest {
+  // The sprocket.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "stripdepth.depth.example/Sprocket"
+  ];
+}
+
+// Request for ListSprockets.
+message ListSprocketsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted sprockets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListSprockets.
+message ListSprocketsResponse {
+  // The page.
+  repeated Sprocket sprockets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateSprocket.
+message CreateSprocketRequest {
+  // The sprocket.
+  Sprocket sprocket = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string sprocket_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateSprocket.
+message UpdateSprocketRequest {
+  // The sprocket.
+  Sprocket sprocket = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteSprocket.
+message DeleteSprocketRequest {
+  // The sprocket.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "stripdepth.depth.example/Sprocket"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

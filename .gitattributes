@@ -26,6 +26,12 @@
 # breaks every byte comparison at once.
 plugin/generator/testdata/** text eol=lf
 
+# The golden fixtures of the kiln port, with the baseline of the old plugin's
+# output and refusals they are measured against. Same reason: compared
+# byte-for-byte, so git must not rewrite them. Verify with
+# `git check-attr text eol -- protoc-gen-service/testdata/options_all/params`.
+protoc-gen-service/testdata/** text eol=lf
+
 # Committed generated output. `just regen` rewrites it with LF, so a CRLF
 # checkout would show every line of every file as modified.
 examples/generated/** text eol=lf

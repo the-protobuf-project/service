@@ -1,0 +1,3 @@
+strip_version: true
+dedupe_schema_table: true
+keep_eponymous_tables: true

@@ -1,0 +1,93 @@
+spec dump v1
+warnings: 2
+  warning: "archive.v1.Documents.ListPages stays custom: archive.v1.Page is nested (documents/{document}/pages/{page}) and the request has no parent"
+  warning: "archive.v1.Documents.GetSettings looks like a standard Get method but stays custom: archive.v1.Settings's pattern \"settings\" is not collection/{var} pairs (singletons stay hand-written)"
+packages: 1
+package archive.v1
+  dir: archive/v1/archivev1svc
+  go_package: archivev1svc
+  service archive.v1.Documents
+    go_name: Documents
+    file: purge.proto
+    grpc: example.com/test/gen archivev1
+    gateway: -
+    mcp: example.com/test/gen archivev1
+    domain: "archive.v1"
+    event_source: "//archive.v1"
+    resources: archive.v1.Document
+    standard: true
+    method GetDocument
+      go_name: GetDocument
+      input: archive.v1.GetDocumentRequest
+      output: archive.v1.Document
+      streaming: client=false server=false
+      kind: Get
+      resource: archive.v1.Document
+      field Name: name
+      returns_empty: false
+    method DeleteDocument
+      go_name: DeleteDocument
+      input: archive.v1.DeleteDocumentRequest
+      output: archive.v1.Document
+      streaming: client=false server=false
+      kind: Delete
+      resource: archive.v1.Document
+      field Name: name
+      field Etag: etag
+      field AllowMissing: allow_missing
+      field ValidateOnly: validate_only
+      field Force: force
+      returns_empty: false
+    method PurgeDocument
+      go_name: PurgeDocument
+      input: archive.v1.PurgeDocumentRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Purge
+      resource: archive.v1.Document
+      field Name: name
+      returns_empty: true
+    method GetDocumentByHand
+      go_name: GetDocumentByHand
+      input: archive.v1.GetDocumentRequest
+      output: archive.v1.Document
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method UndeleteDocument
+      go_name: UndeleteDocument
+      input: archive.v1.UndeleteDocumentRequest
+      output: archive.v1.Document
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method ListPages
+      go_name: ListPages
+      input: archive.v1.ListPagesRequest
+      output: archive.v1.ListPagesResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method GetSettings
+      go_name: GetSettings
+      input: archive.v1.GetSettingsRequest
+      output: archive.v1.Settings
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: -
+resources: 1
+resource archive.v1.Document
+  type: archive.example/Document
+  pattern: documents/{document}
+  segments: documents/{document}
+  singular: document
+  parented: false soft_delete: true has_etag: true
+  required: title
+  output_only: etag, delete_time
+  immutable: -
+  events: none

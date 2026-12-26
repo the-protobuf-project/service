@@ -1,0 +1,62 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_go//go:def.bzl", "go_test")
+load("@rules_go//proto:def.bzl", "go_proto_library")
+load("@tpp_service//protoc-gen-service/bazel:defs.bzl", "service_compile")
+
+proto_library(
+    name = "shop_proto",
+    srcs = ["shop/v1/shop.proto"],
+    deps = ["@tpp_service//protobuf/service/v1:servicepbv1_proto"],
+)
+
+go_proto_library(
+    name = "shop_go_proto",
+    importpath = "example.com/shop/v1",
+    proto = ":shop_proto",
+    deps = ["@tpp_service//protobuf/service/v1:servicepbv1_go_proto"],
+)
+
+# The option is readable from Go: service.v1 is the Go package of
+# tpp_service, linked once.
+go_test(
+    name = "option_test",
+    srcs = ["option_test.go"],
+    deps = [
+        ":shop_go_proto",
+        "@org_golang_google_protobuf//proto",
+        "@tpp_service//protobuf/service/v1:servicepbv1_go_proto",
+    ],
+)
+
+# The files the plugin writes for shop.proto, as a build action: protoc runs
+# the plugin of tpp_service, and the plugin runs kiln (the one tpp_service
+# pins). outs names every file; the action fails when one is missing.
+service_compile(
+    name = "shop_service",
+    outs = [
+        "shop/v1/shopv1svc/register.svc.go",
+        "shop/v1/shopv1svc/shop_service.svc.go",
+    ],
+    params = "go_module=example.com/shop/service",
+    proto = ":shop_proto",
+)
+
+filegroup(
+    name = "golden_files",
+    srcs = glob(["golden/**"]),
+)
+
+# The files of shop_service are the goldens' below their headers (golden_test.go).
+go_test(
+    name = "golden_test",
+    srcs = ["golden_test.go"],
+    data = [
+        ":golden_files",
+        ":shop_service",
+    ],
+    env = {
+        "GENERATED": "$(rlocationpaths :shop_service)",
+        "GOLDEN": "$(rlocationpaths :golden_files)",
+    },
+    deps = ["@rules_go//go/runfiles"],
+)

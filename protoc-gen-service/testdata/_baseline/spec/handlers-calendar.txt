@@ -1,0 +1,200 @@
+spec dump v1
+warnings: 0
+packages: 1
+package acme.calendar.v1
+  dir: acme/calendar/v1/calendarv1svc
+  go_package: calendarv1svc
+  service acme.calendar.v1.Calendars
+    go_name: Calendars
+    file: acme/calendar/v1/calendar.proto
+    grpc: example.com/test/gen calendarv1
+    gateway: example.com/test/gen calendarv1
+    mcp: example.com/test/gen calendarv1
+    domain: "calendar.acme.example"
+    event_source: "//calendar.acme.example"
+    resources: acme.calendar.v1.Calendar
+    standard: true
+    method GetCalendar
+      go_name: GetCalendar
+      input: acme.calendar.v1.GetCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      returns_empty: false
+    method ListCalendars
+      go_name: ListCalendars
+      input: acme.calendar.v1.ListCalendarsRequest
+      output: acme.calendar.v1.ListCalendarsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.calendar.v1.Calendar
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field ReadMask: read_mask
+      field Items: calendars
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateCalendar
+      go_name: CreateCalendar
+      input: acme.calendar.v1.CreateCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.calendar.v1.Calendar
+      field Body: calendar
+      field ID: calendar_id
+      returns_empty: false
+    method UpdateCalendar
+      go_name: UpdateCalendar
+      input: acme.calendar.v1.UpdateCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.calendar.v1.Calendar
+      field Body: calendar
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteCalendar
+      go_name: DeleteCalendar
+      input: acme.calendar.v1.DeleteCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      field Etag: etag
+      field Force: force
+      returns_empty: false
+    method UndeleteCalendar
+      go_name: UndeleteCalendar
+      input: acme.calendar.v1.UndeleteCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      field Etag: etag
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method QueryFreeBusy
+      go_name: QueryFreeBusy
+      input: acme.calendar.v1.QueryFreeBusyRequest
+      output: acme.calendar.v1.QueryFreeBusyResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  service acme.calendar.v1.Events
+    go_name: Events
+    file: acme/calendar/v1/calendar.proto
+    grpc: example.com/test/gen calendarv1
+    gateway: example.com/test/gen calendarv1
+    mcp: example.com/test/gen calendarv1
+    domain: "calendar.acme.example"
+    event_source: "//calendar.acme.example"
+    resources: acme.calendar.v1.Event
+    standard: true
+    method GetEvent
+      go_name: GetEvent
+      input: acme.calendar.v1.GetEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: false
+    method ListEvents
+      go_name: ListEvents
+      input: acme.calendar.v1.ListEventsRequest
+      output: acme.calendar.v1.ListEventsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.calendar.v1.Event
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: events
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateEvent
+      go_name: CreateEvent
+      input: acme.calendar.v1.CreateEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.calendar.v1.Event
+      field Parent: parent
+      field Body: event
+      field ID: event_id
+      returns_empty: false
+    method UpdateEvent
+      go_name: UpdateEvent
+      input: acme.calendar.v1.UpdateEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.calendar.v1.Event
+      field Body: event
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteEvent
+      go_name: DeleteEvent
+      input: acme.calendar.v1.DeleteEventRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: true
+    method UndeleteEvent
+      go_name: UndeleteEvent
+      input: acme.calendar.v1.UndeleteEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: false
+    method ExpandEvent
+      go_name: ExpandEvent
+      input: acme.calendar.v1.ExpandEventRequest
+      output: acme.calendar.v1.ExpandEventResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: acme.calendar.v1.Event
+resources: 2
+resource acme.calendar.v1.Calendar
+  type: calendar.acme.example/Calendar
+  pattern: calendars/{calendar}
+  segments: calendars/{calendar}
+  singular: calendar
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: none
+resource acme.calendar.v1.Event
+  type: calendar.acme.example/Event
+  pattern: calendars/{calendar}/events/{event}
+  segments: calendars/{calendar}, events/{event}
+  singular: event
+  parented: true soft_delete: true has_etag: true
+  required: summary, start_time
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: prefix=example.acme.calendar.event id=example.acme.calendar.event
+    scope: var="calendar" collection="calendars"
+    feed: name, etag, update_time, create_time, delete_time
+    lifecycle created: Created example.acme.calendar.event.created
+    lifecycle updated: Updated example.acme.calendar.event.updated
+    lifecycle deleted: Deleted example.acme.calendar.event.deleted

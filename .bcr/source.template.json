@@ -1,0 +1,5 @@
+{
+  "integrity": "",
+  "strip_prefix": "tpp_service-{VERSION}",
+  "url": "https://github.com/{OWNER}/{REPO}/releases/download/{TAG}/tpp_service-{VERSION}.tar.gz"
+}

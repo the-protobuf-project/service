@@ -1,0 +1,1 @@
+go_module=example.com/gen/service,repository_module=example.com/gen/repository,package_suffix=svc

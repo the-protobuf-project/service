@@ -1,0 +1,261 @@
+// store=true with no layout file and no datasource option: names come from the resource types and the package path.
+
+syntax = "proto3";
+
+package acme.layout_none.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/acme/layout_none/v1;layout_nonev1";
+
+
+// Widgets serves widgets.
+service Widgets {
+  option (google.api.default_host) = "none.shapes.example";
+
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget) {
+    option (google.api.http) = {get: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists widgets.
+  rpc ListWidgets(ListWidgetsRequest) returns (ListWidgetsResponse) {
+    option (google.api.http) = {get: "/v1/widgets"};
+  }
+
+  // Creates a widget.
+  rpc CreateWidget(CreateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      post: "/v1/widgets"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,widget_id";
+  }
+
+  // Updates a widget.
+  rpc UpdateWidget(UpdateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      patch: "/v1/{widget.name=widgets/*}"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,update_mask";
+  }
+
+  // Deletes a widget.
+  rpc DeleteWidget(DeleteWidgetRequest) returns (Widget) {
+    option (google.api.http) = {delete: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Gadgets serves gadgets.
+service Gadgets {
+  option (google.api.default_host) = "none.shapes.example";
+
+  // Gets a gadget.
+  rpc GetGadget(GetGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {get: "/v1/{name=gadgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists gadgets.
+  rpc ListGadgets(ListGadgetsRequest) returns (ListGadgetsResponse) {
+    option (google.api.http) = {get: "/v1/gadgets"};
+  }
+
+  // Creates a gadget.
+  rpc CreateGadget(CreateGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {
+      post: "/v1/gadgets"
+      body: "gadget"
+    };
+    option (google.api.method_signature) = "gadget,gadget_id";
+  }
+
+  // Updates a gadget.
+  rpc UpdateGadget(UpdateGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {
+      patch: "/v1/{gadget.name=gadgets/*}"
+      body: "gadget"
+    };
+    option (google.api.method_signature) = "gadget,update_mask";
+  }
+
+  // Deletes a gadget.
+  rpc DeleteGadget(DeleteGadgetRequest) returns (Gadget) {
+    option (google.api.http) = {delete: "/v1/{name=gadgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A widget.
+message Widget {
+  option (google.api.resource) = {
+    type: "none.shapes.example/Widget"
+    pattern: "widgets/{widget}"
+    singular: "widget"
+    plural: "widgets"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetWidget.
+message GetWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "none.shapes.example/Widget"
+  ];
+}
+
+// Request for ListWidgets.
+message ListWidgetsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted widgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListWidgets.
+message ListWidgetsResponse {
+  // The page.
+  repeated Widget widgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateWidget.
+message CreateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string widget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateWidget.
+message UpdateWidgetRequest {
+  // The widget.
+  Widget widget = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteWidget.
+message DeleteWidgetRequest {
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "none.shapes.example/Widget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A gadget.
+message Gadget {
+  option (google.api.resource) = {
+    type: "none.shapes.example/Gadget"
+    pattern: "gadgets/{gadget}"
+    singular: "gadget"
+    plural: "gadgets"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetGadget.
+message GetGadgetRequest {
+  // The gadget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "none.shapes.example/Gadget"
+  ];
+}
+
+// Request for ListGadgets.
+message ListGadgetsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted gadgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListGadgets.
+message ListGadgetsResponse {
+  // The page.
+  repeated Gadget gadgets = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateGadget.
+message CreateGadgetRequest {
+  // The gadget.
+  Gadget gadget = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string gadget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateGadget.
+message UpdateGadgetRequest {
+  // The gadget.
+  Gadget gadget = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteGadget.
+message DeleteGadgetRequest {
+  // The gadget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "none.shapes.example/Gadget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

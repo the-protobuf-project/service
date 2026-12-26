@@ -1,0 +1,120 @@
+strict= in protoc-gen-service, as the old plugin (origin/main f7f270e, protokit v1.4.3) does it today.
+Source: protokit v1.4.3 diag.go (parseStrict, resolve). main.go passes the value
+as protokit.Options.Strict, for lang=go and for lang=rust alike. The inputs are
+in strict/ beside this file; strict.sh PLUGIN prints the matrix below.
+
+WHAT IT DOES
+A schema problem is "recoverable but suspicious". protokit records each with a
+rule key and, after the IR is built and before anything is generated, prints it
+(warning) or fails the run (error). The rule keys in the code are ref, collision,
+index and lint (diag.go); ref, collision and lint were seen here, index needs an
+index annotation on a missing column and was not triggered by these inputs.
+The generator's own warnings ("protoc-gen-service: warning: ... stays custom")
+are not under strict=: they always warn.
+
+ACCEPTED FORMS (comma-separated parts, each trimmed; the value is a single
+protoc parameter, see LIMITS):
+  (unset) or ""        every problem warns. The default.
+  true                 every rule is an error.
+  false                every rule warns.
+  RULE:error           that rule is an error ("ref:error").
+  RULE:anything-else   that rule warns: "lint:warn" and "lint:bogus" are the same.
+  *:error, default:error   the fallback for unlisted rules is error.
+  *:warn               the fallback is warn (any value but "error").
+  a part without ":" that is not true/false (such as "bogus") is skipped, silently.
+A rule name that is not one of the four is accepted and does nothing
+("nosuchrule:error"). Rule names are case-sensitive ("LINT:error" does nothing).
+A per-rule entry overrides the bare true/false fallback.
+There is no invalid value: nothing is ever rejected, so a typo turns the check
+off without a message.
+
+LIMITS ON THE COMMAND LINE
+  - A comma ends the parameter, so only one part can follow strict=. With
+    "strict=ref:error,lint:error" protogen reads "lint:error" as a flag and fails:
+    --service_out: no such flag -lint:error   (exit 1, nothing written).
+    "strict=true,lint:warn" fails the same way. Several rules need "strict=*:error"
+    or "strict=true" (all), or one rule per run.
+  - protoc splits --service_out=PARAMS:DIR at the first colon, so "strict=ref:error"
+    in --service_out breaks; use --service_opt=strict=ref:error (diff-baseline.sh
+    does this). buf passes opt entries joined with commas and has no such problem.
+
+EFFECT ON THE RUN (input strict/ref: a rule ref and a rule lint problem)
+  unset / strict= / strict=false / strict=lint:warn / strict=lint:bogus /
+  strict=bogus / strict=collision:error / strict=index:error / strict=LINT:error
+      exit 0; both problems printed to stderr as
+        protokit: warning: [ref] table "things" column "owner" references unknown model "Owner" (...)
+        protokit: warning: [lint] message "Thing": resource type host "ref.strict.example" is neither package "strict.ref.v1" nor a declared google.api.default_host
+      2 files written. The files are the same as with strict unset (checked for
+      the collision input with strict=false, lint:bogus, index:error).
+  strict=ref:error   (also " ref : error ")
+      exit 1, no files. The lint problem is still printed as a warning first:
+        protokit: warning: [lint] message "Thing": ...
+        --service_out: protokit: strict: 1 schema problem(s):
+          - [ref] table "things" column "owner" references unknown model "Owner" (...)
+  strict=lint:error  exit 1, no files; "strict: 1 schema problem(s)" with the [lint] line,
+      and the [ref] problem printed as a warning.
+  strict=true, strict=*:error, strict=default:error
+      exit 1, no files; "strict: 2 schema problem(s):" lists the [ref] and the [lint] line.
+  Errors of one run are summed into one message: "strict: N schema problem(s):"
+  followed by "  - [rule] text" lines, in the order the problems were found.
+  protoc prints it after "--service_out: " and exits 1.
+  Input strict/collision gives 4 [collision] and 2 [lint] problems;
+  strict=collision:error fails with "strict: 4 schema problem(s)".
+
+THE MATRIX (strict.sh, old binary, the three inputs; "files" are written files)
+lint                                          exit=0 files=2 warnings=[lint]
+lint       ,strict=                           exit=0 files=2 warnings=[lint]
+lint       ,strict=true                       exit=1 files=0 warnings=[] strict errors: lint
+lint       ,strict=false                      exit=0 files=2 warnings=[lint]
+lint       ,strict=lint:error                 exit=1 files=0 warnings=[] strict errors: lint
+lint       ,strict=ref:error                  exit=0 files=2 warnings=[lint]
+lint       ,strict=collision:error            exit=0 files=2 warnings=[lint]
+lint       ,strict=index:error                exit=0 files=2 warnings=[lint]
+lint       ,strict=*:error                    exit=1 files=0 warnings=[] strict errors: lint
+lint       ,strict=default:error              exit=1 files=0 warnings=[] strict errors: lint
+lint       ,strict=lint:warn                  exit=0 files=2 warnings=[lint]
+lint       ,strict=lint:bogus                 exit=0 files=2 warnings=[lint]
+lint       ,strict=bogus                      exit=0 files=2 warnings=[lint]
+lint       ,strict=LINT:error                 exit=0 files=2 warnings=[lint]
+lint       ,strict=nosuchrule:error           exit=0 files=2 warnings=[lint]
+lint       ,strict=true,lint:warn             exit=1 files=0 warnings=[] --service_out: no such flag -lint:warn
+lint       ,strict=ref:error,lint:error       exit=1 files=0 warnings=[] --service_out: no such flag -lint:error
+lint       ,strict= ref : error               exit=0 files=2 warnings=[lint]
+ref                                           exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=                           exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=true                       exit=1 files=0 warnings=[] strict errors: ref,lint
+ref        ,strict=false                      exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=lint:error                 exit=1 files=0 warnings=[ref] strict errors: lint
+ref        ,strict=ref:error                  exit=1 files=0 warnings=[lint] strict errors: ref
+ref        ,strict=collision:error            exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=index:error                exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=*:error                    exit=1 files=0 warnings=[] strict errors: ref,lint
+ref        ,strict=default:error              exit=1 files=0 warnings=[] strict errors: ref,lint
+ref        ,strict=lint:warn                  exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=lint:bogus                 exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=bogus                      exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=LINT:error                 exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=nosuchrule:error           exit=0 files=2 warnings=[ref,lint]
+ref        ,strict=true,lint:warn             exit=1 files=0 warnings=[] --service_out: no such flag -lint:warn
+ref        ,strict=ref:error,lint:error       exit=1 files=0 warnings=[] --service_out: no such flag -lint:error
+ref        ,strict= ref : error               exit=1 files=0 warnings=[lint] strict errors: ref
+collision                                     exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=                           exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=true                       exit=1 files=0 warnings=[] strict errors: collision,collision,collision,collision,lint,lint
+collision  ,strict=false                      exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=lint:error                 exit=1 files=0 warnings=[collision,collision,collision,collision] strict errors: lint,lint
+collision  ,strict=ref:error                  exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=collision:error            exit=1 files=0 warnings=[lint,lint] strict errors: collision,collision,collision,collision
+collision  ,strict=index:error                exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=*:error                    exit=1 files=0 warnings=[] strict errors: collision,collision,collision,collision,lint,lint
+collision  ,strict=default:error              exit=1 files=0 warnings=[] strict errors: collision,collision,collision,collision,lint,lint
+collision  ,strict=lint:warn                  exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=lint:bogus                 exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=bogus                      exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=LINT:error                 exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=nosuchrule:error           exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+collision  ,strict=true,lint:warn             exit=1 files=0 warnings=[] --service_out: no such flag -lint:warn
+collision  ,strict=ref:error,lint:error       exit=1 files=0 warnings=[] --service_out: no such flag -lint:error
+collision  ,strict= ref : error               exit=0 files=4 warnings=[collision,collision,collision,collision,lint,lint]
+ref        lang=rust,store=true,strict=ref:error exit=1 files=0 warnings=[lint] strict errors: ref
+lint       lang=rust,strict=true              exit=1 files=0 warnings=[] strict errors: lint

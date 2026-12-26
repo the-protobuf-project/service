@@ -1,0 +1,501 @@
+spec dump v1
+warnings: 0
+packages: 3
+package acme.calendar.v1
+  dir: acme/calendar/v1/calendarv1svc
+  go_package: calendarv1svc
+  service acme.calendar.v1.Calendars
+    go_name: Calendars
+    file: acme/calendar/v1/calendar.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    gateway: -
+    mcp: -
+    domain: "calendar.acme.example"
+    event_source: "//calendar.acme.example"
+    resources: acme.calendar.v1.Calendar
+    standard: true
+    method GetCalendar
+      go_name: GetCalendar
+      input: acme.calendar.v1.GetCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      returns_empty: false
+    method ListCalendars
+      go_name: ListCalendars
+      input: acme.calendar.v1.ListCalendarsRequest
+      output: acme.calendar.v1.ListCalendarsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.calendar.v1.Calendar
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field ReadMask: read_mask
+      field Items: calendars
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateCalendar
+      go_name: CreateCalendar
+      input: acme.calendar.v1.CreateCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.calendar.v1.Calendar
+      field Body: calendar
+      field ID: calendar_id
+      returns_empty: false
+    method UpdateCalendar
+      go_name: UpdateCalendar
+      input: acme.calendar.v1.UpdateCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.calendar.v1.Calendar
+      field Body: calendar
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteCalendar
+      go_name: DeleteCalendar
+      input: acme.calendar.v1.DeleteCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      field Etag: etag
+      field Force: force
+      returns_empty: false
+    method UndeleteCalendar
+      go_name: UndeleteCalendar
+      input: acme.calendar.v1.UndeleteCalendarRequest
+      output: acme.calendar.v1.Calendar
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.calendar.v1.Calendar
+      field Name: name
+      field Etag: etag
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method QueryFreeBusy
+      go_name: QueryFreeBusy
+      input: acme.calendar.v1.QueryFreeBusyRequest
+      output: acme.calendar.v1.QueryFreeBusyResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  service acme.calendar.v1.Events
+    go_name: Events
+    file: acme/calendar/v1/calendar.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/calendar/v1 calendarv1
+    gateway: -
+    mcp: -
+    domain: "calendar.acme.example"
+    event_source: "//calendar.acme.example"
+    resources: acme.calendar.v1.Event
+    standard: true
+    method GetEvent
+      go_name: GetEvent
+      input: acme.calendar.v1.GetEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: false
+    method ListEvents
+      go_name: ListEvents
+      input: acme.calendar.v1.ListEventsRequest
+      output: acme.calendar.v1.ListEventsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.calendar.v1.Event
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: events
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateEvent
+      go_name: CreateEvent
+      input: acme.calendar.v1.CreateEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.calendar.v1.Event
+      field Parent: parent
+      field Body: event
+      field ID: event_id
+      returns_empty: false
+    method UpdateEvent
+      go_name: UpdateEvent
+      input: acme.calendar.v1.UpdateEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.calendar.v1.Event
+      field Body: event
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteEvent
+      go_name: DeleteEvent
+      input: acme.calendar.v1.DeleteEventRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: true
+    method UndeleteEvent
+      go_name: UndeleteEvent
+      input: acme.calendar.v1.UndeleteEventRequest
+      output: acme.calendar.v1.Event
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.calendar.v1.Event
+      field Name: name
+      returns_empty: false
+    method ExpandEvent
+      go_name: ExpandEvent
+      input: acme.calendar.v1.ExpandEventRequest
+      output: acme.calendar.v1.ExpandEventResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: acme.calendar.v1.Event
+package acme.directory.v1
+  dir: acme/directory/v1/directoryv1svc
+  go_package: directoryv1svc
+  service acme.directory.v1.OrganizationalUnits
+    go_name: OrganizationalUnits
+    file: acme/directory/v1/directory.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    gateway: -
+    mcp: -
+    domain: "directory.acme.example"
+    event_source: "//directory.acme.example"
+    resources: acme.directory.v1.OrganizationalUnit
+    standard: true
+    method GetOrganizationalUnit
+      go_name: GetOrganizationalUnit
+      input: acme.directory.v1.GetOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.directory.v1.OrganizationalUnit
+      field Name: name
+      returns_empty: false
+    method ListOrganizationalUnits
+      go_name: ListOrganizationalUnits
+      input: acme.directory.v1.ListOrganizationalUnitsRequest
+      output: acme.directory.v1.ListOrganizationalUnitsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.directory.v1.OrganizationalUnit
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field ShowDeleted: show_deleted
+      field Items: organizational_units
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateOrganizationalUnit
+      go_name: CreateOrganizationalUnit
+      input: acme.directory.v1.CreateOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.directory.v1.OrganizationalUnit
+      field Body: organizational_unit
+      field ID: organizational_unit_id
+      returns_empty: false
+    method UpdateOrganizationalUnit
+      go_name: UpdateOrganizationalUnit
+      input: acme.directory.v1.UpdateOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.directory.v1.OrganizationalUnit
+      field Body: organizational_unit
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteOrganizationalUnit
+      go_name: DeleteOrganizationalUnit
+      input: acme.directory.v1.DeleteOrganizationalUnitRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.directory.v1.OrganizationalUnit
+      field Name: name
+      returns_empty: true
+    method UndeleteOrganizationalUnit
+      go_name: UndeleteOrganizationalUnit
+      input: acme.directory.v1.UndeleteOrganizationalUnitRequest
+      output: acme.directory.v1.OrganizationalUnit
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.directory.v1.OrganizationalUnit
+      field Name: name
+      returns_empty: false
+  service acme.directory.v1.Organizations
+    go_name: Organizations
+    file: acme/directory/v1/directory.proto
+    grpc: github.com/the-protobuf-project/service/examples/generated/go/acme/directory/v1 directoryv1
+    gateway: -
+    mcp: -
+    domain: "directory.acme.example"
+    event_source: "//directory.acme.example"
+    resources: acme.directory.v1.Organization
+    standard: true
+    method GetOrganization
+      go_name: GetOrganization
+      input: acme.directory.v1.GetOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Get
+      resource: acme.directory.v1.Organization
+      field Name: name
+      returns_empty: false
+    method ListOrganizations
+      go_name: ListOrganizations
+      input: acme.directory.v1.ListOrganizationsRequest
+      output: acme.directory.v1.ListOrganizationsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: acme.directory.v1.Organization
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: organizations
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateOrganization
+      go_name: CreateOrganization
+      input: acme.directory.v1.CreateOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Create
+      resource: acme.directory.v1.Organization
+      field Body: organization
+      field ID: organization_id
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method UpdateOrganization
+      go_name: UpdateOrganization
+      input: acme.directory.v1.UpdateOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Update
+      resource: acme.directory.v1.Organization
+      field Body: organization
+      field UpdateMask: update_mask
+      field AllowMissing: allow_missing
+      field ValidateOnly: validate_only
+      returns_empty: false
+    method DeleteOrganization
+      go_name: DeleteOrganization
+      input: acme.directory.v1.DeleteOrganizationRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: acme.directory.v1.Organization
+      field Name: name
+      field Etag: etag
+      field AllowMissing: allow_missing
+      field ValidateOnly: validate_only
+      returns_empty: true
+    method UndeleteOrganization
+      go_name: UndeleteOrganization
+      input: acme.directory.v1.UndeleteOrganizationRequest
+      output: acme.directory.v1.Organization
+      streaming: client=false server=false
+      kind: Undelete
+      resource: acme.directory.v1.Organization
+      field Name: name
+      returns_empty: false
+  feeds: -
+package catalog.v1
+  dir: catalog/v1/catalogv1svc
+  go_package: catalogv1svc
+  service catalog.v1.Products
+    go_name: Products
+    file: catalog.proto
+    grpc: example.com/catalog/v1 catalogv1
+    gateway: -
+    mcp: -
+    domain: "catalog.v1"
+    event_source: "//catalog.v1"
+    resources: catalog.v1.Product
+    standard: true
+    method GetProduct
+      go_name: GetProduct
+      input: catalog.v1.GetProductRequest
+      output: catalog.v1.Product
+      streaming: client=false server=false
+      kind: Get
+      resource: catalog.v1.Product
+      field Name: name
+      returns_empty: false
+    method ListProducts
+      go_name: ListProducts
+      input: catalog.v1.ListProductsRequest
+      output: catalog.v1.ListProductsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: catalog.v1.Product
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field Items: products
+      field NextPageToken: next_page_token
+      returns_empty: false
+  service catalog.v1.Shops
+    go_name: Shops
+    file: catalog.proto
+    grpc: example.com/catalog/v1 catalogv1
+    gateway: -
+    mcp: -
+    domain: "catalog.v1"
+    event_source: "//catalog.v1"
+    resources: catalog.v1.Shop
+    standard: true
+    method GetShop
+      go_name: GetShop
+      input: catalog.v1.GetShopRequest
+      output: catalog.v1.Shop
+      streaming: client=false server=false
+      kind: Get
+      resource: catalog.v1.Shop
+      field Name: name
+      returns_empty: false
+    method ListShops
+      go_name: ListShops
+      input: catalog.v1.ListShopsRequest
+      output: catalog.v1.ListShopsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: catalog.v1.Shop
+      field PageSize: page_size
+      field PageToken: page_token
+      field Items: shops
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateShop
+      go_name: CreateShop
+      input: catalog.v1.CreateShopRequest
+      output: catalog.v1.Shop
+      streaming: client=false server=false
+      kind: Create
+      resource: catalog.v1.Shop
+      field Body: shop
+      field ID: shop_id
+      returns_empty: false
+    method UpdateShop
+      go_name: UpdateShop
+      input: catalog.v1.UpdateShopRequest
+      output: catalog.v1.Shop
+      streaming: client=false server=false
+      kind: Update
+      resource: catalog.v1.Shop
+      field Body: shop
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteShop
+      go_name: DeleteShop
+      input: catalog.v1.DeleteShopRequest
+      output: google.protobuf.Empty
+      streaming: client=false server=false
+      kind: Delete
+      resource: catalog.v1.Shop
+      field Name: name
+      field Etag: etag
+      returns_empty: true
+  feeds: -
+resources: 6
+resource acme.calendar.v1.Calendar
+  type: calendar.acme.example/Calendar
+  pattern: calendars/{calendar}
+  segments: calendars/{calendar}
+  singular: calendar
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: none
+resource acme.calendar.v1.Event
+  type: calendar.acme.example/Event
+  pattern: calendars/{calendar}/events/{event}
+  segments: calendars/{calendar}, events/{event}
+  singular: event
+  parented: true soft_delete: true has_etag: true
+  required: summary, start_time
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: prefix=example.acme.calendar.event id=example.acme.calendar.event
+    scope: var="calendar" collection="calendars"
+    feed: name, etag, update_time, create_time, delete_time
+    lifecycle created: Created example.acme.calendar.event.created
+    lifecycle updated: Updated example.acme.calendar.event.updated
+    lifecycle deleted: Deleted example.acme.calendar.event.deleted
+resource acme.directory.v1.Organization
+  type: directory.acme.example/Organization
+  pattern: organizations/{organization}
+  segments: organizations/{organization}
+  singular: organization
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: registration
+  events: none
+resource acme.directory.v1.OrganizationalUnit
+  type: directory.acme.example/OrganizationalUnit
+  pattern: organizationalUnits/{organizational_unit}
+  segments: organizationalUnits/{organizational_unit}
+  singular: organizational_unit
+  parented: false soft_delete: true has_etag: true
+  required: display_name, organization
+  output_only: create_time, update_time, etag, delete_time, purge_time
+  immutable: -
+  events: none
+resource catalog.v1.Product
+  type: catalog.example/Product
+  pattern: shops/{shop}/products/{product}
+  segments: shops/{shop}, products/{product}
+  singular: product
+  parented: true soft_delete: false has_etag: false
+  required: -
+  output_only: -
+  immutable: -
+  events: none
+resource catalog.v1.Shop
+  type: catalog.example/Shop
+  pattern: shops/{shop}
+  segments: shops/{shop}
+  singular: shop
+  parented: false soft_delete: false has_etag: true
+  required: display_name
+  output_only: etag
+  immutable: -
+  events: none
+repositories: 3
+  repository: rust/v1/calendaracmeexample calendaracmeexample
+  repository: rust/v1/catalogexample catalogexample
+  repository: rust/v1/directoryacmeexample directoryacmeexample
+  resource acme.calendar.v1.Calendar: rust/v1/calendaracmeexample calendaracmeexample CalendarRepository
+  resource acme.calendar.v1.Event: rust/v1/calendaracmeexample calendaracmeexample EventRepository
+  resource acme.directory.v1.Organization: rust/v1/directoryacmeexample directoryacmeexample OrganizationRepository
+  resource acme.directory.v1.OrganizationalUnit: rust/v1/directoryacmeexample directoryacmeexample OrganizationalUnitRepository
+  resource catalog.v1.Product: rust/v1/catalogexample catalogexample ProductRepository
+  resource catalog.v1.Shop: rust/v1/catalogexample catalogexample ShopRepository

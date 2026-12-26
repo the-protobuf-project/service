@@ -1,0 +1,27 @@
+edition = "2023";
+
+package shop.v1;
+
+import "service/v1/annotations.proto";
+
+option go_package = "example.com/shop/v1;shopv1";
+
+// Sells things.
+service ShopService {
+  // Gets an item.
+  rpc GetItem(GetItemRequest) returns (Item) {
+    option (service.v1.method) = {custom: true};
+  }
+}
+
+// An item.
+message Item {
+  // The name of the item.
+  string name = 1;
+}
+
+// The request of GetItem.
+message GetItemRequest {
+  // The name of the item.
+  string name = 1;
+}

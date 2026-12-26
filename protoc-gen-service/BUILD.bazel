@@ -1,0 +1,69 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+load("//protoc-gen-service/bazel:testdata.bzl", "testdata_links")
+
+# The test cases are data, not Go packages.
+# gazelle:exclude testdata
+
+# The test cases, for this package's tests and its internal packages'.
+filegroup(
+    name = "testdata_files",
+    testonly = True,
+    srcs = glob(["testdata/**"]),
+    visibility = ["//protoc-gen-service:__subpackages__"],
+)
+
+# The test cases import service/v1/... through a symlink,
+# testdata/CASE/proto/service -> protobuf/service, which Bazel skips
+# (REPO.bazel). This puts the same files there in the tests' runfiles, with
+# kiln at _tools/kiln, relative to this package.
+testdata_links(
+    name = "testdata_links",
+    testonly = True,
+    dirs = [
+        "testdata/_errors/bad_code/proto",
+        "testdata/_errors/no_domain/proto",
+        "testdata/_errors/partial_mask_field/proto",
+        "testdata/booking/proto",
+        "testdata/calendar/proto",
+        "testdata/editions2023_options_all_rust/proto",
+        "testdata/editions2023_options_all/proto",
+        "testdata/editions2024_options_all_rust/proto",
+        "testdata/editions2024_options_all/proto",
+        "testdata/examples_go/proto",
+        "testdata/examples_rust_store/proto",
+        "testdata/examples_rust/proto",
+        "testdata/handlers-calendar/proto",
+        "testdata/handlers-purge/proto",
+        "testdata/idempotency/proto",
+        "testdata/options_all_rust/proto",
+        "testdata/options_all_store/proto",
+        "testdata/options_all/proto",
+        "testdata/purge/proto",
+        "testdata/webhook/proto",
+    ],
+    service = ["//protobuf/service/v1:servicepbv1_srcs"],
+    tools = {
+        "//protoc-gen-service/bazel:kiln": "kiln",
+    },
+    visibility = ["//protoc-gen-service:__subpackages__"],
+)
+
+go_library(
+    name = "protoc-gen-service_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service",
+    visibility = ["//visibility:private"],
+    deps = ["//protoc-gen-service/servicecmd"],
+)
+
+go_binary(
+    name = "protoc-gen-service",
+    embed = [":protoc-gen-service_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "protoc-gen-service_test",
+    srcs = ["version_test.go"],
+    embed = [":protoc-gen-service_lib"],
+)

@@ -1,0 +1,40 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "goseam",
+    srcs = [
+        "lookup.go",
+        "names.go",
+    ],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/goseam",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = [
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/gonames",
+        "@tpp_kiln.abi//go/plugin",
+    ],
+)
+
+go_test(
+    name = "goseam_test",
+    srcs = [
+        "errors_test.go",
+        "names_test.go",
+        "paths_test.go",
+    ],
+    # The baseline of the refusals, from //protoc-gen-service.
+    data = ["//protoc-gen-service:testdata_files"],  # keep
+    embed = [":goseam"],
+    deps = [
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/gonames",
+        "@tpp_kiln.abi//go/plugin",
+    ],
+)

@@ -1,0 +1,47 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "gogen",
+    srcs = [
+        "app.go",
+        "app_files_base.go",
+        "app_files_server.go",
+        "app_model.go",
+        "app_notes.go",
+        "app_view.go",
+        "cache.go",
+        "extras.go",
+        "gogen.go",
+        "hooks.go",
+        "imports.go",
+        "render.go",
+        "view.go",
+        "view_adapters.go",
+        "view_errors.go",
+        "view_feeds.go",
+        "view_register.go",
+        "view_service.go",
+    ],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/gogen",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = [
+        "//internal/gotemplates",
+        "//protoc-gen-service/internal/banner",
+        "//protoc-gen-service/internal/goseam",
+        "//protoc-gen-service/internal/spec",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@tpp_kiln.abi//go/gonames",
+        "@tpp_kiln.abi//go/naming",
+        "@tpp_kiln.abi//go/plugin",
+    ],
+)
+
+go_test(
+    name = "gogen_test",
+    srcs = [
+        "cache_test.go",
+        "imports_test.go",
+    ],
+    embed = [":gogen"],
+    deps = ["//protoc-gen-service/internal/spec"],
+)

@@ -1,0 +1,4 @@
+protokit: warning: [lint] message "FeedCursor": resource type host "bad.example" is neither package "bad.v1" nor a declared google.api.default_host
+protokit: warning: [lint] message "FeedCursor": resource has no IDENTIFIER field (AIP-122 expects `name`)
+--service_out: service: bad.v1.FeedCursor: (service.v1.adapter).fields maps position to "nowhere", which the message does not have
+protoc exit=1

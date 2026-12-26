@@ -1,0 +1,235 @@
+spec dump v1
+warnings: 0
+packages: 1
+package shapes.layout_destutter.v1
+  dir: shapes/layout_destutter/v1/layout_destutterv1svc
+  go_package: layout_destutterv1svc
+  service shapes.layout_destutter.v1.BookingNotes
+    go_name: BookingNotes
+    file: shapes/layout_destutter/v1/layout_destutter.proto
+    grpc: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    gateway: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    mcp: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    domain: "booking.v1"
+    event_source: "//booking.v1"
+    resources: shapes.layout_destutter.v1.BookingNote
+    standard: true
+    method GetBookingNote
+      go_name: GetBookingNote
+      input: shapes.layout_destutter.v1.GetBookingNoteRequest
+      output: shapes.layout_destutter.v1.BookingNote
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.layout_destutter.v1.BookingNote
+      field Name: name
+      returns_empty: false
+    method ListBookingNotes
+      go_name: ListBookingNotes
+      input: shapes.layout_destutter.v1.ListBookingNotesRequest
+      output: shapes.layout_destutter.v1.ListBookingNotesResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.layout_destutter.v1.BookingNote
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: booking_notes
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateBookingNote
+      go_name: CreateBookingNote
+      input: shapes.layout_destutter.v1.CreateBookingNoteRequest
+      output: shapes.layout_destutter.v1.BookingNote
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.layout_destutter.v1.BookingNote
+      field Body: booking_note
+      field ID: booking_note_id
+      returns_empty: false
+    method UpdateBookingNote
+      go_name: UpdateBookingNote
+      input: shapes.layout_destutter.v1.UpdateBookingNoteRequest
+      output: shapes.layout_destutter.v1.BookingNote
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.layout_destutter.v1.BookingNote
+      field Body: booking_note
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteBookingNote
+      go_name: DeleteBookingNote
+      input: shapes.layout_destutter.v1.DeleteBookingNoteRequest
+      output: shapes.layout_destutter.v1.BookingNote
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.layout_destutter.v1.BookingNote
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.layout_destutter.v1.Bookings
+    go_name: Bookings
+    file: shapes/layout_destutter/v1/layout_destutter.proto
+    grpc: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    gateway: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    mcp: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    domain: "booking.v1"
+    event_source: "//booking.v1"
+    resources: shapes.layout_destutter.v1.Booking
+    standard: true
+    method GetBooking
+      go_name: GetBooking
+      input: shapes.layout_destutter.v1.GetBookingRequest
+      output: shapes.layout_destutter.v1.Booking
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.layout_destutter.v1.Booking
+      field Name: name
+      returns_empty: false
+    method ListBookings
+      go_name: ListBookings
+      input: shapes.layout_destutter.v1.ListBookingsRequest
+      output: shapes.layout_destutter.v1.ListBookingsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.layout_destutter.v1.Booking
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: bookings
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateBooking
+      go_name: CreateBooking
+      input: shapes.layout_destutter.v1.CreateBookingRequest
+      output: shapes.layout_destutter.v1.Booking
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.layout_destutter.v1.Booking
+      field Body: booking
+      field ID: booking_id
+      returns_empty: false
+    method UpdateBooking
+      go_name: UpdateBooking
+      input: shapes.layout_destutter.v1.UpdateBookingRequest
+      output: shapes.layout_destutter.v1.Booking
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.layout_destutter.v1.Booking
+      field Body: booking
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteBooking
+      go_name: DeleteBooking
+      input: shapes.layout_destutter.v1.DeleteBookingRequest
+      output: shapes.layout_destutter.v1.Booking
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.layout_destutter.v1.Booking
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.layout_destutter.v1.Venues
+    go_name: Venues
+    file: shapes/layout_destutter/v1/layout_destutter.proto
+    grpc: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    gateway: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    mcp: example.com/gen/shapes/layout_destutter/v1 layout_destutterv1
+    domain: "booking.v1"
+    event_source: "//booking.v1"
+    resources: shapes.layout_destutter.v1.Venue
+    standard: true
+    method GetVenue
+      go_name: GetVenue
+      input: shapes.layout_destutter.v1.GetVenueRequest
+      output: shapes.layout_destutter.v1.Venue
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.layout_destutter.v1.Venue
+      field Name: name
+      returns_empty: false
+    method ListVenues
+      go_name: ListVenues
+      input: shapes.layout_destutter.v1.ListVenuesRequest
+      output: shapes.layout_destutter.v1.ListVenuesResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.layout_destutter.v1.Venue
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: venues
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateVenue
+      go_name: CreateVenue
+      input: shapes.layout_destutter.v1.CreateVenueRequest
+      output: shapes.layout_destutter.v1.Venue
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.layout_destutter.v1.Venue
+      field Body: venue
+      field ID: venue_id
+      returns_empty: false
+    method UpdateVenue
+      go_name: UpdateVenue
+      input: shapes.layout_destutter.v1.UpdateVenueRequest
+      output: shapes.layout_destutter.v1.Venue
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.layout_destutter.v1.Venue
+      field Body: venue
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteVenue
+      go_name: DeleteVenue
+      input: shapes.layout_destutter.v1.DeleteVenueRequest
+      output: shapes.layout_destutter.v1.Venue
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.layout_destutter.v1.Venue
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 3
+resource shapes.layout_destutter.v1.Booking
+  type: booking.v1/Booking
+  pattern: bookings/{booking}
+  segments: bookings/{booking}
+  singular: booking
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.layout_destutter.v1.BookingNote
+  type: booking.v1/BookingNote
+  pattern: booking_notes/{booking_note}
+  segments: booking_notes/{booking_note}
+  singular: booking_note
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.layout_destutter.v1.Venue
+  type: booking.v1/Venue
+  pattern: venues/{venue}
+  segments: venues/{venue}
+  singular: venue
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/booking booking
+  resource shapes.layout_destutter.v1.Booking: example.com/gen/repository/v1/booking booking BookingRepository
+  resource shapes.layout_destutter.v1.BookingNote: example.com/gen/repository/v1/booking booking BookingNoteRepository
+  resource shapes.layout_destutter.v1.Venue: example.com/gen/repository/v1/booking booking VenueRepository

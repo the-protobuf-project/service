@@ -1,0 +1,87 @@
+spec dump v1
+warnings: 0
+packages: 1
+package shapes.resource_import.v1
+  dir: shapes/resource_import/v1/resource_importv1svc
+  go_package: resource_importv1svc
+  service shapes.resource_import.v1.Widgets
+    go_name: Widgets
+    file: shapes/resource_import/v1/resource_import.proto
+    grpc: example.com/gen/shapes/resource_import/v1 resource_importv1
+    gateway: example.com/gen/shapes/resource_import/v1 resource_importv1
+    mcp: example.com/gen/shapes/resource_import/v1 resource_importv1
+    domain: "resource_import.shapes.example"
+    event_source: "//resource_import.shapes.example"
+    resources: shapes.resource_import.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.resource_import.v1.GetWidgetRequest
+      output: shapes.resource_import.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.resource_import.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: shapes.resource_import.v1.ListWidgetsRequest
+      output: shapes.resource_import.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.resource_import.v1.Widget
+      field Parent: parent
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: shapes.resource_import.v1.CreateWidgetRequest
+      output: shapes.resource_import.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.resource_import.v1.Widget
+      field Parent: parent
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: shapes.resource_import.v1.UpdateWidgetRequest
+      output: shapes.resource_import.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.resource_import.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: shapes.resource_import.v1.DeleteWidgetRequest
+      output: shapes.resource_import.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.resource_import.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 1
+resource shapes.resource_import.v1.Widget
+  type: resource_import.shapes.example/Widget
+  pattern: tenants/{tenant}/widgets/{widget}
+  segments: tenants/{tenant}, widgets/{widget}
+  singular: widget
+  parented: true soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/resourceimportshapesexample resourceimportshapesexample
+  resource shapes.resource_import.v1.Widget: example.com/gen/repository/v1/resourceimportshapesexample resourceimportshapesexample WidgetRepository

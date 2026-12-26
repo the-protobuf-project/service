@@ -1,0 +1,1 @@
+lang=rust,app=acme,store=true,cache=true,rust_database=sqlite

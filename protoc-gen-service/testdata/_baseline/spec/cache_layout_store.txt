@@ -1,0 +1,160 @@
+spec dump v1
+warnings: 0
+packages: 1
+package shapes.cache_layout.v1
+  dir: shapes/cache_layout/v1/cache_layoutv1svc
+  go_package: cache_layoutv1svc
+  service shapes.cache_layout.v1.Products
+    go_name: Products
+    file: shapes/cache_layout/v1/cache_layout.proto
+    grpc: example.com/gen/shapes/cache_layout/v1 cache_layoutv1
+    gateway: example.com/gen/shapes/cache_layout/v1 cache_layoutv1
+    mcp: example.com/gen/shapes/cache_layout/v1 cache_layoutv1
+    domain: "cache_layout.v1"
+    event_source: "//cache_layout.v1"
+    resources: shapes.cache_layout.v1.Product
+    standard: true
+    method GetProduct
+      go_name: GetProduct
+      input: shapes.cache_layout.v1.GetProductRequest
+      output: shapes.cache_layout.v1.Product
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.cache_layout.v1.Product
+      field Name: name
+      returns_empty: false
+    method ListProducts
+      go_name: ListProducts
+      input: shapes.cache_layout.v1.ListProductsRequest
+      output: shapes.cache_layout.v1.ListProductsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.cache_layout.v1.Product
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: products
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateProduct
+      go_name: CreateProduct
+      input: shapes.cache_layout.v1.CreateProductRequest
+      output: shapes.cache_layout.v1.Product
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.cache_layout.v1.Product
+      field Body: product
+      field ID: product_id
+      returns_empty: false
+    method UpdateProduct
+      go_name: UpdateProduct
+      input: shapes.cache_layout.v1.UpdateProductRequest
+      output: shapes.cache_layout.v1.Product
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.cache_layout.v1.Product
+      field Body: product
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteProduct
+      go_name: DeleteProduct
+      input: shapes.cache_layout.v1.DeleteProductRequest
+      output: shapes.cache_layout.v1.Product
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.cache_layout.v1.Product
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.cache_layout.v1.Shops
+    go_name: Shops
+    file: shapes/cache_layout/v1/cache_layout.proto
+    grpc: example.com/gen/shapes/cache_layout/v1 cache_layoutv1
+    gateway: example.com/gen/shapes/cache_layout/v1 cache_layoutv1
+    mcp: example.com/gen/shapes/cache_layout/v1 cache_layoutv1
+    domain: "cache_layout.v1"
+    event_source: "//cache_layout.v1"
+    resources: shapes.cache_layout.v1.Shop
+    standard: true
+    method GetShop
+      go_name: GetShop
+      input: shapes.cache_layout.v1.GetShopRequest
+      output: shapes.cache_layout.v1.Shop
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.cache_layout.v1.Shop
+      field Name: name
+      returns_empty: false
+    method ListShops
+      go_name: ListShops
+      input: shapes.cache_layout.v1.ListShopsRequest
+      output: shapes.cache_layout.v1.ListShopsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.cache_layout.v1.Shop
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: shops
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateShop
+      go_name: CreateShop
+      input: shapes.cache_layout.v1.CreateShopRequest
+      output: shapes.cache_layout.v1.Shop
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.cache_layout.v1.Shop
+      field Body: shop
+      field ID: shop_id
+      returns_empty: false
+    method UpdateShop
+      go_name: UpdateShop
+      input: shapes.cache_layout.v1.UpdateShopRequest
+      output: shapes.cache_layout.v1.Shop
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.cache_layout.v1.Shop
+      field Body: shop
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteShop
+      go_name: DeleteShop
+      input: shapes.cache_layout.v1.DeleteShopRequest
+      output: shapes.cache_layout.v1.Shop
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.cache_layout.v1.Shop
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 2
+resource shapes.cache_layout.v1.Product
+  type: cache_layout.v1/Product
+  pattern: products/{product}
+  segments: products/{product}
+  singular: product
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.cache_layout.v1.Shop
+  type: cache_layout.v1/Shop
+  pattern: shops/{shop}
+  segments: shops/{shop}
+  singular: shop
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/shop/cachelayout cachelayout
+  resource shapes.cache_layout.v1.Product: example.com/gen/repository/shop/cachelayout cachelayout ProductRepository
+  resource shapes.cache_layout.v1.Shop: example.com/gen/repository/shop/cachelayout cachelayout ShopRepository

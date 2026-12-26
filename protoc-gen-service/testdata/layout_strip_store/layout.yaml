@@ -1,0 +1,9 @@
+strip_version: true
+datasources:
+  - match: "keep.**"
+    database: keepdb
+    schema_depth: 3
+    strip_version: false
+  - match: "depth.**"
+    database: depthdb
+    schema_depth: 3

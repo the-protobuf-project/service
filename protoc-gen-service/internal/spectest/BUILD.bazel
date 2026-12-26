@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "spectest",
+    srcs = ["spectest.go"],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/spectest",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = [
+        "//protoc-gen-service/internal/spec",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/plugintest",
+    ],
+)
+
+go_test(
+    name = "spectest_test",
+    srcs = ["spectest_test.go"],
+    embed = [":spectest"],
+)

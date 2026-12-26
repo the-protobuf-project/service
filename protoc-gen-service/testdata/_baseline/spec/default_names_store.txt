@@ -1,0 +1,237 @@
+spec dump v1
+warnings: 0
+packages: 1
+package shapes.default_names.v1
+  dir: shapes/default_names/v1/default_namesv1svc
+  go_package: default_namesv1svc
+  service shapes.default_names.v1.Books
+    go_name: Books
+    file: shapes/default_names/v1/default_names.proto
+    grpc: example.com/gen/shapes/default_names/v1 default_namesv1
+    gateway: example.com/gen/shapes/default_names/v1 default_namesv1
+    mcp: example.com/gen/shapes/default_names/v1 default_namesv1
+    domain: "default_names.shapes.example"
+    event_source: "//default_names.shapes.example"
+    resources: shapes.default_names.v1.Book
+    standard: true
+    method GetBook
+      go_name: GetBook
+      input: shapes.default_names.v1.GetBookRequest
+      output: shapes.default_names.v1.Book
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.default_names.v1.Book
+      field Name: name
+      returns_empty: false
+    method ListBooks
+      go_name: ListBooks
+      input: shapes.default_names.v1.ListBooksRequest
+      output: shapes.default_names.v1.ListBooksResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.default_names.v1.Book
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: books
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateBook
+      go_name: CreateBook
+      input: shapes.default_names.v1.CreateBookRequest
+      output: shapes.default_names.v1.Book
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.default_names.v1.Book
+      field Body: book
+      field ID: book_id
+      returns_empty: false
+    method UpdateBook
+      go_name: UpdateBook
+      input: shapes.default_names.v1.UpdateBookRequest
+      output: shapes.default_names.v1.Book
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.default_names.v1.Book
+      field Body: book
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteBook
+      go_name: DeleteBook
+      input: shapes.default_names.v1.DeleteBookRequest
+      output: shapes.default_names.v1.Book
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.default_names.v1.Book
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.default_names.v1.Racks
+    go_name: Racks
+    file: shapes/default_names/v1/default_names.proto
+    grpc: example.com/gen/shapes/default_names/v1 default_namesv1
+    gateway: example.com/gen/shapes/default_names/v1 default_namesv1
+    mcp: example.com/gen/shapes/default_names/v1 default_namesv1
+    domain: "default_names.shapes.example"
+    event_source: "//default_names.shapes.example"
+    resources: shapes.default_names.v1.Rack
+    standard: true
+    method GetRack
+      go_name: GetRack
+      input: shapes.default_names.v1.GetRackRequest
+      output: shapes.default_names.v1.Rack
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.default_names.v1.Rack
+      field Name: name
+      returns_empty: false
+    method ListRacks
+      go_name: ListRacks
+      input: shapes.default_names.v1.ListRacksRequest
+      output: shapes.default_names.v1.ListRacksResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.default_names.v1.Rack
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: racks
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateRack
+      go_name: CreateRack
+      input: shapes.default_names.v1.CreateRackRequest
+      output: shapes.default_names.v1.Rack
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.default_names.v1.Rack
+      field Body: rack
+      field ID: rack_id
+      returns_empty: false
+    method UpdateRack
+      go_name: UpdateRack
+      input: shapes.default_names.v1.UpdateRackRequest
+      output: shapes.default_names.v1.Rack
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.default_names.v1.Rack
+      field Body: rack
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteRack
+      go_name: DeleteRack
+      input: shapes.default_names.v1.DeleteRackRequest
+      output: shapes.default_names.v1.Rack
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.default_names.v1.Rack
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.default_names.v1.Shelves
+    go_name: Shelves
+    file: shapes/default_names/v1/default_names.proto
+    grpc: example.com/gen/shapes/default_names/v1 default_namesv1
+    gateway: example.com/gen/shapes/default_names/v1 default_namesv1
+    mcp: example.com/gen/shapes/default_names/v1 default_namesv1
+    domain: "default_names.shapes.example"
+    event_source: "//default_names.shapes.example"
+    resources: shapes.default_names.v1.Shelf
+    standard: true
+    method GetShelf
+      go_name: GetShelf
+      input: shapes.default_names.v1.GetShelfRequest
+      output: shapes.default_names.v1.Shelf
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.default_names.v1.Shelf
+      field Name: name
+      returns_empty: false
+    method ListShelves
+      go_name: ListShelves
+      input: shapes.default_names.v1.ListShelvesRequest
+      output: shapes.default_names.v1.ListShelvesResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.default_names.v1.Shelf
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: shelves
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateShelf
+      go_name: CreateShelf
+      input: shapes.default_names.v1.CreateShelfRequest
+      output: shapes.default_names.v1.Shelf
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.default_names.v1.Shelf
+      field Body: shelf
+      field ID: shelf_id
+      returns_empty: false
+    method UpdateShelf
+      go_name: UpdateShelf
+      input: shapes.default_names.v1.UpdateShelfRequest
+      output: shapes.default_names.v1.Shelf
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.default_names.v1.Shelf
+      field Body: shelf
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteShelf
+      go_name: DeleteShelf
+      input: shapes.default_names.v1.DeleteShelfRequest
+      output: shapes.default_names.v1.Shelf
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.default_names.v1.Shelf
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 3
+resource shapes.default_names.v1.Book
+  type: library.example.com/Book
+  pattern: books/{book}
+  segments: books/{book}
+  singular: book
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.default_names.v1.Rack
+  type: acme.shapes.v1beta1/Rack
+  pattern: racks/{rack}
+  segments: racks/{rack}
+  singular: rack
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.default_names.v1.Shelf
+  type: bookstore.v1/Shelf
+  pattern: shelves/{shelf}
+  segments: shelves/{shelf}
+  singular: shelf
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 3
+  repository: example.com/gen/repository/v1/acmeshapesv1beta1 acmeshapesv1beta1
+  repository: example.com/gen/repository/v1/bookstorev1 bookstorev1
+  repository: example.com/gen/repository/v1/libraryexamplecom libraryexamplecom
+  resource shapes.default_names.v1.Book: example.com/gen/repository/v1/libraryexamplecom libraryexamplecom BookRepository
+  resource shapes.default_names.v1.Rack: example.com/gen/repository/v1/acmeshapesv1beta1 acmeshapesv1beta1 RackRepository
+  resource shapes.default_names.v1.Shelf: example.com/gen/repository/v1/bookstorev1 bookstorev1 ShelfRepository

@@ -1,0 +1,269 @@
+// store=true with cache=true: a cached resource under a layout and an entity table name, and one that is not cached.
+
+syntax = "proto3";
+
+package shapes.cache_layout.v1;
+
+import "cache/v1/annotations.proto";
+import "entity/v1/annotations.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/cache_layout/v1;cache_layoutv1";
+
+
+// Shops serves shops.
+service Shops {
+  option (google.api.default_host) = "cache_layout.v1";
+
+  // Gets a shop.
+  rpc GetShop(GetShopRequest) returns (Shop) {
+    option (google.api.http) = {get: "/v1/{name=shops/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists shops.
+  rpc ListShops(ListShopsRequest) returns (ListShopsResponse) {
+    option (google.api.http) = {get: "/v1/shops"};
+  }
+
+  // Creates a shop.
+  rpc CreateShop(CreateShopRequest) returns (Shop) {
+    option (google.api.http) = {
+      post: "/v1/shops"
+      body: "shop"
+    };
+    option (google.api.method_signature) = "shop,shop_id";
+  }
+
+  // Updates a shop.
+  rpc UpdateShop(UpdateShopRequest) returns (Shop) {
+    option (google.api.http) = {
+      patch: "/v1/{shop.name=shops/*}"
+      body: "shop"
+    };
+    option (google.api.method_signature) = "shop,update_mask";
+  }
+
+  // Deletes a shop.
+  rpc DeleteShop(DeleteShopRequest) returns (Shop) {
+    option (google.api.http) = {delete: "/v1/{name=shops/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// Products serves products.
+service Products {
+  option (google.api.default_host) = "cache_layout.v1";
+
+  // Gets a product.
+  rpc GetProduct(GetProductRequest) returns (Product) {
+    option (google.api.http) = {get: "/v1/{name=products/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists products.
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse) {
+    option (google.api.http) = {get: "/v1/products"};
+  }
+
+  // Creates a product.
+  rpc CreateProduct(CreateProductRequest) returns (Product) {
+    option (google.api.http) = {
+      post: "/v1/products"
+      body: "product"
+    };
+    option (google.api.method_signature) = "product,product_id";
+  }
+
+  // Updates a product.
+  rpc UpdateProduct(UpdateProductRequest) returns (Product) {
+    option (google.api.http) = {
+      patch: "/v1/{product.name=products/*}"
+      body: "product"
+    };
+    option (google.api.method_signature) = "product,update_mask";
+  }
+
+  // Deletes a product.
+  rpc DeleteProduct(DeleteProductRequest) returns (Product) {
+    option (google.api.http) = {delete: "/v1/{name=products/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A shop.
+message Shop {
+  option (google.api.resource) = {
+    type: "cache_layout.v1/Shop"
+    pattern: "shops/{shop}"
+    singular: "shop"
+    plural: "shops"
+  };
+  option (entity.v1.table) = {table: "shop_rows"};
+  option (cache.v1.cache) = {
+    enabled: true
+    ttl: {seconds: 60}
+    list: {enabled: true, ttl: {seconds: 30}}
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetShop.
+message GetShopRequest {
+  // The shop.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "cache_layout.v1/Shop"
+  ];
+}
+
+// Request for ListShops.
+message ListShopsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted shops.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListShops.
+message ListShopsResponse {
+  // The page.
+  repeated Shop shops = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateShop.
+message CreateShopRequest {
+  // The shop.
+  Shop shop = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string shop_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateShop.
+message UpdateShopRequest {
+  // The shop.
+  Shop shop = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteShop.
+message DeleteShopRequest {
+  // The shop.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "cache_layout.v1/Shop"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// A product.
+message Product {
+  option (google.api.resource) = {
+    type: "cache_layout.v1/Product"
+    pattern: "products/{product}"
+    singular: "product"
+    plural: "products"
+  };
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for GetProduct.
+message GetProductRequest {
+  // The product.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "cache_layout.v1/Product"
+  ];
+}
+
+// Request for ListProducts.
+message ListProductsRequest {
+  // The parent.
+  string parent = 1;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted products.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListProducts.
+message ListProductsResponse {
+  // The page.
+  repeated Product products = 1;
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateProduct.
+message CreateProductRequest {
+  // The product.
+  Product product = 1 [(google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string product_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateProduct.
+message UpdateProductRequest {
+  // The product.
+  Product product = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteProduct.
+message DeleteProductRequest {
+  // The product.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "cache_layout.v1/Product"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

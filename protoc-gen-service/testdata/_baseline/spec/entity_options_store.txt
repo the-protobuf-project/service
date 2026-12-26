@@ -1,0 +1,292 @@
+spec dump v1
+warnings: 5
+  warning: "shapes.entity_options.v1.Ghosts.GetGhost looks like a standard Get method but stays custom: protoc-gen-store generates no repository for shapes.entity_options.v1.Ghost (is its proto in this run, and does it carry an id?)"
+  warning: "shapes.entity_options.v1.Ghosts.ListGhosts looks like a standard List method but stays custom: protoc-gen-store generates no repository for shapes.entity_options.v1.Ghost (is its proto in this run, and does it carry an id?)"
+  warning: "shapes.entity_options.v1.Ghosts.CreateGhost looks like a standard Create method but stays custom: protoc-gen-store generates no repository for shapes.entity_options.v1.Ghost (is its proto in this run, and does it carry an id?)"
+  warning: "shapes.entity_options.v1.Ghosts.UpdateGhost looks like a standard Update method but stays custom: protoc-gen-store generates no repository for shapes.entity_options.v1.Ghost (is its proto in this run, and does it carry an id?)"
+  warning: "shapes.entity_options.v1.Ghosts.DeleteGhost looks like a standard Delete method but stays custom: protoc-gen-store generates no repository for shapes.entity_options.v1.Ghost (is its proto in this run, and does it carry an id?)"
+packages: 1
+package shapes.entity_options.v1
+  dir: shapes/entity_options/v1/entity_optionsv1svc
+  go_package: entity_optionsv1svc
+  service shapes.entity_options.v1.Gadgets
+    go_name: Gadgets
+    file: shapes/entity_options/v1/entity_options.proto
+    grpc: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    gateway: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    mcp: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    domain: "entity_options.shapes.example"
+    event_source: "//entity_options.shapes.example"
+    resources: shapes.entity_options.v1.Gadget
+    standard: true
+    method GetGadget
+      go_name: GetGadget
+      input: shapes.entity_options.v1.GetGadgetRequest
+      output: shapes.entity_options.v1.Gadget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.entity_options.v1.Gadget
+      field Name: name
+      returns_empty: false
+    method ListGadgets
+      go_name: ListGadgets
+      input: shapes.entity_options.v1.ListGadgetsRequest
+      output: shapes.entity_options.v1.ListGadgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.entity_options.v1.Gadget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: gadgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateGadget
+      go_name: CreateGadget
+      input: shapes.entity_options.v1.CreateGadgetRequest
+      output: shapes.entity_options.v1.Gadget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.entity_options.v1.Gadget
+      field Body: gadget
+      field ID: gadget_id
+      returns_empty: false
+    method UpdateGadget
+      go_name: UpdateGadget
+      input: shapes.entity_options.v1.UpdateGadgetRequest
+      output: shapes.entity_options.v1.Gadget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.entity_options.v1.Gadget
+      field Body: gadget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteGadget
+      go_name: DeleteGadget
+      input: shapes.entity_options.v1.DeleteGadgetRequest
+      output: shapes.entity_options.v1.Gadget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.entity_options.v1.Gadget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.entity_options.v1.Ghosts
+    go_name: Ghosts
+    file: shapes/entity_options/v1/entity_options.proto
+    grpc: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    gateway: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    mcp: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    domain: "entity_options.shapes.example"
+    event_source: "//entity_options.shapes.example"
+    resources: -
+    standard: false
+    method GetGhost
+      go_name: GetGhost
+      input: shapes.entity_options.v1.GetGhostRequest
+      output: shapes.entity_options.v1.Ghost
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method ListGhosts
+      go_name: ListGhosts
+      input: shapes.entity_options.v1.ListGhostsRequest
+      output: shapes.entity_options.v1.ListGhostsResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      field Items: ghosts
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateGhost
+      go_name: CreateGhost
+      input: shapes.entity_options.v1.CreateGhostRequest
+      output: shapes.entity_options.v1.Ghost
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method UpdateGhost
+      go_name: UpdateGhost
+      input: shapes.entity_options.v1.UpdateGhostRequest
+      output: shapes.entity_options.v1.Ghost
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method DeleteGhost
+      go_name: DeleteGhost
+      input: shapes.entity_options.v1.DeleteGhostRequest
+      output: shapes.entity_options.v1.Ghost
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+  service shapes.entity_options.v1.Sprockets
+    go_name: Sprockets
+    file: shapes/entity_options/v1/entity_options.proto
+    grpc: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    gateway: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    mcp: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    domain: "entity_options.shapes.example"
+    event_source: "//entity_options.shapes.example"
+    resources: shapes.entity_options.v1.Sprocket
+    standard: true
+    method GetSprocket
+      go_name: GetSprocket
+      input: shapes.entity_options.v1.GetSprocketRequest
+      output: shapes.entity_options.v1.Sprocket
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.entity_options.v1.Sprocket
+      field Name: name
+      returns_empty: false
+    method ListSprockets
+      go_name: ListSprockets
+      input: shapes.entity_options.v1.ListSprocketsRequest
+      output: shapes.entity_options.v1.ListSprocketsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.entity_options.v1.Sprocket
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: sprockets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateSprocket
+      go_name: CreateSprocket
+      input: shapes.entity_options.v1.CreateSprocketRequest
+      output: shapes.entity_options.v1.Sprocket
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.entity_options.v1.Sprocket
+      field Body: sprocket
+      field ID: sprocket_id
+      returns_empty: false
+    method UpdateSprocket
+      go_name: UpdateSprocket
+      input: shapes.entity_options.v1.UpdateSprocketRequest
+      output: shapes.entity_options.v1.Sprocket
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.entity_options.v1.Sprocket
+      field Body: sprocket
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteSprocket
+      go_name: DeleteSprocket
+      input: shapes.entity_options.v1.DeleteSprocketRequest
+      output: shapes.entity_options.v1.Sprocket
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.entity_options.v1.Sprocket
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  service shapes.entity_options.v1.Widgets
+    go_name: Widgets
+    file: shapes/entity_options/v1/entity_options.proto
+    grpc: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    gateway: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    mcp: example.com/gen/shapes/entity_options/v1 entity_optionsv1
+    domain: "entity_options.shapes.example"
+    event_source: "//entity_options.shapes.example"
+    resources: shapes.entity_options.v1.Widget
+    standard: true
+    method GetWidget
+      go_name: GetWidget
+      input: shapes.entity_options.v1.GetWidgetRequest
+      output: shapes.entity_options.v1.Widget
+      streaming: client=false server=false
+      kind: Get
+      resource: shapes.entity_options.v1.Widget
+      field Name: name
+      returns_empty: false
+    method ListWidgets
+      go_name: ListWidgets
+      input: shapes.entity_options.v1.ListWidgetsRequest
+      output: shapes.entity_options.v1.ListWidgetsResponse
+      streaming: client=false server=false
+      kind: List
+      resource: shapes.entity_options.v1.Widget
+      field PageSize: page_size
+      field PageToken: page_token
+      field Filter: filter
+      field OrderBy: order_by
+      field ShowDeleted: show_deleted
+      field Items: widgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+    method CreateWidget
+      go_name: CreateWidget
+      input: shapes.entity_options.v1.CreateWidgetRequest
+      output: shapes.entity_options.v1.Widget
+      streaming: client=false server=false
+      kind: Create
+      resource: shapes.entity_options.v1.Widget
+      field Body: widget
+      field ID: widget_id
+      returns_empty: false
+    method UpdateWidget
+      go_name: UpdateWidget
+      input: shapes.entity_options.v1.UpdateWidgetRequest
+      output: shapes.entity_options.v1.Widget
+      streaming: client=false server=false
+      kind: Update
+      resource: shapes.entity_options.v1.Widget
+      field Body: widget
+      field UpdateMask: update_mask
+      returns_empty: false
+    method DeleteWidget
+      go_name: DeleteWidget
+      input: shapes.entity_options.v1.DeleteWidgetRequest
+      output: shapes.entity_options.v1.Widget
+      streaming: client=false server=false
+      kind: Delete
+      resource: shapes.entity_options.v1.Widget
+      field Name: name
+      field Etag: etag
+      returns_empty: false
+  feeds: -
+resources: 3
+resource shapes.entity_options.v1.Gadget
+  type: entity_options.shapes.example/Gadget
+  pattern: gadgets/{gadget}
+  segments: gadgets/{gadget}
+  singular: gadget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.entity_options.v1.Sprocket
+  type: entity_options.shapes.example/Sprocket
+  pattern: sprockets/{sprocket}
+  segments: sprockets/{sprocket}
+  singular: sprocket
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+resource shapes.entity_options.v1.Widget
+  type: entity_options.shapes.example/Widget
+  pattern: widgets/{widget}
+  segments: widgets/{widget}
+  singular: widget
+  parented: false soft_delete: true has_etag: true
+  required: display_name
+  output_only: etag, create_time, update_time, delete_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/shopdb/shop shop
+  resource shapes.entity_options.v1.Gadget: example.com/gen/repository/shopdb/shop shop GadgetRepository
+  resource shapes.entity_options.v1.Sprocket: example.com/gen/repository/shopdb/shop shop SprocketRepository
+  resource shapes.entity_options.v1.Widget: example.com/gen/repository/shopdb/shop shop WidgetRepository

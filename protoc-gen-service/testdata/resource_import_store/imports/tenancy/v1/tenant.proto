@@ -1,0 +1,36 @@
+// A tenant, defined in a proto that is imported but never generated.
+syntax = "proto3";
+
+package tenancy.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/tenancy/v1;tenancyv1";
+
+// A tenant.
+message Tenant {
+  option (google.api.resource) = {
+    type: "tenancy.shapes.example/Tenant"
+    pattern: "tenants/{tenant}"
+    singular: "tenant"
+    plural: "tenants"
+  };
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The display name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // The postal address.
+  Address address = 3;
+  // When it was created.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// A postal address, not a resource.
+message Address {
+  // The street.
+  string street = 1;
+  // The city.
+  string city = 2;
+}

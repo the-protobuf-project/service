@@ -1,0 +1,30 @@
+spec dump v1
+warnings: 0
+packages: 1
+package acme.idempotency.v1
+  dir: acme/idempotency/v1/idempotencyv1svc
+  go_package: idempotencyv1svc
+  feeds: -
+  adapter IdempotencyKey
+    resource: acme.idempotency.v1.IdempotencyKey
+    field create_time: create_time
+    field method: method
+    field request_id: request_id
+    field response: response
+    field state: state
+    state DONE: STATE_DONE
+    state IN_FLIGHT: STATE_IN_FLIGHT
+resources: 1
+resource acme.idempotency.v1.IdempotencyKey
+  type: idempotency.acme.example/IdempotencyKey
+  pattern: idempotencyKeys/{idempotency_key}
+  segments: idempotencyKeys/{idempotency_key}
+  singular: idempotency_key
+  parented: false soft_delete: false has_etag: false
+  required: method, request_id
+  output_only: state, create_time, update_time
+  immutable: -
+  events: none
+repositories: 1
+  repository: example.com/gen/repository/v1/idempotencyacmeexample idempotencyacmeexample
+  resource acme.idempotency.v1.IdempotencyKey: example.com/gen/repository/v1/idempotencyacmeexample idempotencyacmeexample IdempotencyKeyRepository

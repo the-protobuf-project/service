@@ -1,0 +1,39 @@
+spec dump v1
+warnings: 2
+  warning: "shapes.nested_resource.v1.Gadgets.GetGadget looks like a standard Get method but stays custom: protoc-gen-store generates no repository for shapes.nested_resource.v1.Catalog.Gadget (is its proto in this run, and does it carry an id?)"
+  warning: "shapes.nested_resource.v1.Gadgets.ListGadgets looks like a standard List method but stays custom: protoc-gen-store generates no repository for shapes.nested_resource.v1.Catalog.Gadget (is its proto in this run, and does it carry an id?)"
+packages: 1
+package shapes.nested_resource.v1
+  dir: shapes/nested_resource/v1/nested_resourcev1svc
+  go_package: nested_resourcev1svc
+  service shapes.nested_resource.v1.Gadgets
+    go_name: Gadgets
+    file: shapes/nested_resource/v1/nested_resource.proto
+    grpc: example.com/gen/shapes/nested_resource/v1 nested_resourcev1
+    gateway: example.com/gen/shapes/nested_resource/v1 nested_resourcev1
+    mcp: example.com/gen/shapes/nested_resource/v1 nested_resourcev1
+    domain: "nested.shapes.example"
+    event_source: "//nested.shapes.example"
+    resources: -
+    standard: false
+    method GetGadget
+      go_name: GetGadget
+      input: shapes.nested_resource.v1.GetGadgetRequest
+      output: shapes.nested_resource.v1.Catalog.Gadget
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method ListGadgets
+      go_name: ListGadgets
+      input: shapes.nested_resource.v1.ListGadgetsRequest
+      output: shapes.nested_resource.v1.ListGadgetsResponse
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      field Items: gadgets
+      field NextPageToken: next_page_token
+      returns_empty: false
+  feeds: -
+resources: 0
+repositories: 0

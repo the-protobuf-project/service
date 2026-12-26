@@ -1,0 +1,16 @@
+edition = "2023";
+
+package feat.v1;
+
+message M {
+  string plain = 1;
+  string unverified = 2 [features.utf8_validation = NONE];
+  string implicit = 3 [features.field_presence = IMPLICIT];
+  repeated int32 expanded = 4 [features.repeated_field_encoding = EXPANDED];
+  M delimited = 5 [features.message_encoding = DELIMITED];
+}
+
+enum E {
+  option features.enum_type = CLOSED;
+  E_UNSPECIFIED = 0;
+}

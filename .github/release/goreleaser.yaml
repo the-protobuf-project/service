@@ -1,32 +1,31 @@
+# GoReleaser builds protoc-gen-service for every platform on a tag vX.Y.Z and
+# adds the archives and checksums to the draft release that release.yaml made.
+# It writes the Homebrew cask to dist/homebrew; walle commits it (the cask job
+# of release.yaml). Run it with --config .github/release/goreleaser.yaml.
 version: 2
 project_name: protoc-gen-service
 
 before:
   hooks:
     - go mod tidy
-    # The root module's tests only. examples/ is a separate module whose tests
-    # exercise generated code against a fake driver, and the Redis integration
-    # lives in test.yaml where a service container exists. The release gate is
-    # that the generator builds and its golden, agreement and refusal tests pass;
-    # a tag is only ever cut from a commit that already passed the full matrix.
-    - go test ./...
 
 builds:
-  # One binary. Unlike its sibling repositories there is no second entry point:
-  # this plugin generates code and drives no toolchain, so there is nothing for a
-  # CLI to do that `buf generate` does not.
+  # One binary. This plugin generates code and drives no toolchain, so there is
+  # nothing for a CLI to do that `buf generate` does not. It is a kiln plugin:
+  # under protoc and buf it runs kiln, which must be installed (or KILN must
+  # name it).
   - id: protoc-gen-service
     binary: protoc-gen-service
-    main: ./plugin/cmd/protoc-gen-service
+    main: ./protoc-gen-service
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
+    flags:
+      - -trimpath
     ldflags:
-      # main.version is read by resolveVersion() and stamped into every generated
-      # file's banner, alongside the entity and protokit versions resolved from
-      # build info. A release binary that reported "dev" would put "dev" in the
-      # provenance line of every file it wrote.
+      # main.version is read by resolveVersion() and answers --version. A
+      # release binary that reported "dev" would say so to every user.
       - -s -w -X main.version={{.Version}}
 
 archives:
@@ -42,6 +41,7 @@ archives:
       {{- else }}{{ .Arch }}{{ end }}
     files:
       - LICENSE
+      - NOTICE
       - README.md
     format_overrides:
       - goos: windows
@@ -53,44 +53,35 @@ checksum:
 snapshot:
   version_template: '{{ incpatch .Version }}-next'
 
+# The release notes come from .github/workflows/release_prep.sh (release.yaml
+# creates the release before GoReleaser runs).
 changelog:
-  sort: asc
-  use: github
-  groups:
-    - title: Features
-      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
-      order: 0
-    - title: 'Bug Fixes'
-      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
-      order: 1
-    - title: 'Performance Improvements'
-      regexp: '^.*?perf(\([[:word:]]+\))??!?:.+$'
-      order: 2
-    - title: Others
-      order: 999
-  filters:
-    exclude:
-      - '^docs:'
-      - '^test:'
-      - '^chore:'
-      - typo
+  disable: true
 
-# Homebrew cask, generated and committed to the tap on each release. The url and
-# sha256 for every platform are filled in from the archives above, so there is no
-# checksum to hand-maintain.
+# Homebrew cask, generated on each release. The url and sha256 for every
+# platform are filled in from the archives above. GoReleaser only writes it to
+# dist/homebrew; walle (the walle GitHub App) commits it to the tap in the cask
+# job of .github/workflows/release.yaml. No tap token is needed here.
 homebrew_casks:
   - name: protoc-gen-service
     repository:
       owner: the-protobuf-project
       name: homebrew-tap
-      token: '{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}'
     directory: Casks
     homepage: 'https://github.com/the-protobuf-project/service'
-    description: 'Generate AIP standard-method gRPC servers, change feeds and error reasons over protoc-gen-store repositories'
+    description: 'kiln and protoc plugin generating AIP standard-method gRPC servers, change feeds and error reasons over protoc-gen-store repositories'
     ids:
       - protoc-gen-service-archive
     binaries:
       - protoc-gen-service
+    # Only written to dist/homebrew; walle commits it once the release is
+    # published.
+    skip_upload: true
+    # Under protoc and buf the plugin runs kiln to get the API graph and facts
+    # (the tap's kiln cask tracks the latest release; the plugin is tested with
+    # the version of .github/actions/setup-kiln).
+    dependencies:
+      - cask: the-protobuf-project/tap/kiln
     # Homebrew deprecated `postflight`; GoReleaser hooks can only emit that,
     # so the install steps go in a custom block instead.
     custom_block: |
@@ -100,41 +91,18 @@ homebrew_casks:
         end
       end
 
+# release.yaml creates the release as a draft (bazel-contrib's release_ruleset,
+# with the tpp_service source archive and its provenance). GoReleaser adds the
+# binaries and checksums to that draft and keeps its name and notes; the
+# workflow publishes it afterwards. A published release is immutable, so
+# GoReleaser must neither publish it nor run after it is published.
 release:
   github:
     owner: the-protobuf-project
     name: service
-  draft: false
+  draft: true
+  use_existing_draft: true
+  # So that a failed upload can be run again while it is a draft.
+  replace_existing_artifacts: true
+  mode: keep-existing
   prerelease: auto
-  name_template: 'v{{.Version}}'
-  header: |
-    `protoc-gen-service` generates the AIP standard-method service layer
-    (AIP-131..135, AIP-164) over [protoc-gen-store]'s generated repositories:
-    a gRPC server per service with a hooks interface for business logic, the
-    registration of every server, gateway and MCP binding with runtime-go's
-    HybridServer, change feeds and store adapters for runtime-go's events and
-    idempotency packages, and error reasons declared in proto (AIP-193).
-
-    ```bash
-    brew install the-protobuf-project/tap/protoc-gen-service
-    ```
-
-    ```bash
-    go install github.com/the-protobuf-project/service/plugin/cmd/protoc-gen-service@v{{.Version}}
-    ```
-
-    It runs after protoc-gen-store's repository target, with
-    `strategy: all`; `repository_module` is that target's `go_module`:
-
-    ```yaml
-    plugins:
-      - local: protoc-gen-service
-        out: gen/service
-        strategy: all
-        opt:
-          - go_module=github.com/me/gen/service
-          - repository_module=github.com/me/gen/repository
-          - config=store.yaml
-    ```
-
-    [protoc-gen-store]: https://github.com/the-protobuf-project/store

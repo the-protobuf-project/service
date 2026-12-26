@@ -1,0 +1,174 @@
+// proto2 re-spelt in edition 2024: labels, defaults, an extension range and a nested enum.
+
+edition = "2024";
+
+package shapes.proto2.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "example.com/gen/shapes/proto2/v1;proto2v1";
+
+option features.field_presence = EXPLICIT;
+option features.enum_type = OPEN;
+option features.repeated_field_encoding = EXPANDED;
+option features.utf8_validation = NONE;
+option features.message_encoding = DELIMITED;
+option features.json_format = ALLOW;
+option features.default_symbol_visibility = EXPORT_ALL;
+
+// Widgets serves widgets.
+service Widgets {
+  option (google.api.default_host) = "proto2.shapes.example";
+
+  // Gets a widget.
+  rpc GetWidget(GetWidgetRequest) returns (Widget) {
+    option (google.api.http) = {get: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists widgets.
+  rpc ListWidgets(ListWidgetsRequest) returns (ListWidgetsResponse) {
+    option (google.api.http) = {get: "/v1/widgets"};
+  }
+
+  // Creates a widget.
+  rpc CreateWidget(CreateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      post: "/v1/widgets"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,widget_id";
+  }
+
+  // Updates a widget.
+  rpc UpdateWidget(UpdateWidgetRequest) returns (Widget) {
+    option (google.api.http) = {
+      patch: "/v1/{widget.name=widgets/*}"
+      body: "widget"
+    };
+    option (google.api.method_signature) = "widget,update_mask";
+  }
+
+  // Deletes a widget.
+  rpc DeleteWidget(DeleteWidgetRequest) returns (Widget) {
+    option (google.api.http) = {delete: "/v1/{name=widgets/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// A widget.
+message Widget {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  option (google.api.resource) = {
+    type: "proto2.shapes.example/Widget"
+    pattern: "widgets/{widget}"
+    singular: "widget"
+    plural: "widgets"
+  };
+
+  // How heavy.
+  enum Weight {
+    option features.json_format = LEGACY_BEST_EFFORT;
+    option features.enum_type = CLOSED;
+    // Light.
+    WEIGHT_LIGHT = 0;
+    // Heavy.
+    WEIGHT_HEAVY = 1;
+  }
+
+  extensions 100 to 199;
+
+  // name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // display_name.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+  // etag.
+  string etag = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // create_time.
+  google.protobuf.Timestamp create_time = 4 [features.message_encoding = LENGTH_PREFIXED, (google.api.field_behavior) = OUTPUT_ONLY];
+  // update_time.
+  google.protobuf.Timestamp update_time = 5 [features.message_encoding = LENGTH_PREFIXED, (google.api.field_behavior) = OUTPUT_ONLY];
+  // delete_time.
+  google.protobuf.Timestamp delete_time = 6 [features.message_encoding = LENGTH_PREFIXED, (google.api.field_behavior) = OUTPUT_ONLY];
+  // The SKU; proto2 requires it.
+  string sku = 10 [features.field_presence = LEGACY_REQUIRED];
+  // How heavy it is.
+  Weight weight = 11 [default = WEIGHT_HEAVY];
+  // The stock count.
+  int32 stock = 12 [default = 5];
+  // Labels.
+  repeated string tags = 13;
+  // The note.
+  string note = 14 [default = "none"];
+  // Raw data.
+  bytes blob = 15;
+}
+
+// Request for GetWidget.
+message GetWidgetRequest {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "proto2.shapes.example/Widget"
+  ];
+}
+
+// Request for ListWidgets.
+message ListWidgetsRequest {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  // The page size.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // The page token.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-160 filter.
+  string filter = 4 [(google.api.field_behavior) = OPTIONAL];
+  // An AIP-132 order.
+  string order_by = 5 [(google.api.field_behavior) = OPTIONAL];
+  // Include deleted widgets.
+  bool show_deleted = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response of ListWidgets.
+message ListWidgetsResponse {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  // The page.
+  repeated Widget widgets = 1 [features.message_encoding = LENGTH_PREFIXED];
+  // The next page's token.
+  string next_page_token = 2;
+}
+
+// Request for CreateWidget.
+message CreateWidgetRequest {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  // The widget.
+  Widget widget = 1 [features.message_encoding = LENGTH_PREFIXED, (google.api.field_behavior) = REQUIRED];
+  // Its id; empty mints one.
+  string widget_id = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for UpdateWidget.
+message UpdateWidgetRequest {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  // The widget.
+  Widget widget = 1 [features.message_encoding = LENGTH_PREFIXED, (google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [features.message_encoding = LENGTH_PREFIXED, (google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteWidget.
+message DeleteWidgetRequest {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  // The widget.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "proto2.shapes.example/Widget"
+  ];
+  // The etag the caller read.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}

@@ -1,0 +1,50 @@
+spec dump v1
+warnings: 0
+packages: 1
+package streams.v1
+  dir: streams/v1/streamsv1svc
+  go_package: streamsv1svc
+  service streams.v1.Entries
+    go_name: Entries
+    file: streaming.proto
+    grpc: example.com/streams/v1 streamsv1
+    gateway: -
+    mcp: -
+    domain: "streams.v1"
+    event_source: "//streams.v1"
+    resources: -
+    standard: false
+    method Wrap
+      go_name: Wrap
+      input: google.protobuf.StringValue
+      output: google.protobuf.BytesValue
+      streaming: client=false server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method Watch
+      go_name: Watch
+      input: streams.v1.Entry
+      output: streams.v1.Entry
+      streaming: client=false server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method Upload
+      go_name: Upload
+      input: streams.v1.Entry
+      output: streams.v1.Entry
+      streaming: client=true server=false
+      kind: Custom
+      resource: -
+      returns_empty: false
+    method Exchange
+      go_name: Exchange
+      input: streams.v1.Entry
+      output: streams.v1.Entry
+      streaming: client=true server=true
+      kind: Custom
+      resource: -
+      returns_empty: false
+  feeds: -
+resources: 0

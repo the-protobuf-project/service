@@ -1,0 +1,56 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "rustgen",
+    srcs = [
+        "adapters.go",
+        "app.go",
+        "app_config.go",
+        "app_config_tail.go",
+        "app_module.go",
+        "app_toml.go",
+        "cdn.go",
+        "errors.go",
+        "feeds.go",
+        "format.go",
+        "generate.go",
+        "modules.go",
+        "names.go",
+        "service.go",
+        "settings.go",
+        "standard.go",
+        "store.go",
+        "store_config.go",
+        "store_handlers.go",
+        "store_open.go",
+    ],
+    importpath = "github.com/the-protobuf-project/service/protoc-gen-service/internal/rustgen",
+    visibility = ["//protoc-gen-service:__subpackages__"],
+    deps = [
+        "//protoc-gen-service/internal/banner",
+        "//protoc-gen-service/internal/spec",
+        "@tpp_kiln.abi//go/naming",
+        "@tpp_kiln.abi//go/plugin",
+    ],
+)
+
+go_test(
+    name = "rustgen_test",
+    srcs = [
+        "app_test.go",
+        "format_test.go",
+        "names_test.go",
+    ],
+    embed = [":rustgen"],
+    # The Rust cases run the program rustfmt (internal/rustgen/format.go), which
+    # Bazel's test environment does not have: take PATH and what rustup needs
+    # from the environment of the bazel command.
+    env_inherit = [
+        "CARGO_HOME",
+        "HOME",
+        "PATH",
+        "RUSTUP_HOME",
+        "RUSTUP_TOOLCHAIN",
+    ],  # keep
+    deps = ["//protoc-gen-service/internal/spec"],
+)

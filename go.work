@@ -7,6 +7,6 @@
 // a workspace that also uses a local runtime-go checkout (README,
 // "Developing"). Add ./examples back, and pin those modules in
 // examples/go.mod with `go get ...@main`, once they are pushed.
-go 1.26.5
+go 1.27.0
 
 use .

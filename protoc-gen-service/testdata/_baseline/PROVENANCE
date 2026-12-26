@@ -1,0 +1,182 @@
+PROVENANCE of testdata/ (the baseline of the old protoc-gen-service)
+
+Old plugin: origin/main f7f270e7178e9c596e41f18ac13028384be76d8f
+  ("chore(deps): bump buf.build/gen/go/the-protobuf-project/service/protocolbuffers/go (#40)"),
+  protokit v1.4.3, store v1.10.1. Built from a pristine export of that commit
+  (no .git), which is "ORIG" below. It reports itself as "protoc-gen-service dev".
+Tools: libprotoc 37.0 (headers say "protoc v7.37.0"), buf 1.76.0, go1.27.5 darwin/arm64,
+  rustfmt 1.11.0, cargo 1.100.1, kiln 0.4.0 (only to check that the cases compile).
+Includes: google/api and buf/validate for protoc come from
+  buf export buf.build/googleapis/googleapis:c17df5b2beca46928cc87d5656bd5343
+  buf export buf.build/bufbuild/protovalidate:511051f7f4374c3ca873b53ae68a9288
+  (the commits of buf.lock). service/v1 comes from ORIG/protobuf (the capture) or, in
+  diff-baseline.sh without SERVICE_PROTO, from the proto/service link of each case.
+
+1. The old binary
+   cd ORIG && go build -o OLD/protoc-gen-service ./plugin/cmd/protoc-gen-service
+
+2. golden/ of each case: the raw output of the old binary under protoc, header included.
+   PROTO_INCLUDE=OLD/include SERVICE_PROTO=ORIG/protobuf WORK=OLD/work GOLDEN_FROM=capture \
+     scripts/diff-baseline.sh OLD/protoc-gen-service [CASE...]
+   which runs, in protoc-gen-service/, for each case:
+     protoc -I STAGE/proto [-I CASE/imports] -I OLD/include --plugin=protoc-gen-service=BIN \
+       --service_opt="$(head -n 1 CASE/params)" --service_out=OUT  <every .proto of STAGE/proto>
+   STAGE/proto is a dereferenced copy of CASE/proto. diff-baseline.sh without GOLDEN_FROM
+   compares instead; it ignores the leading header comment block only.
+
+3. Case names and what they are
+   booking cache calendar directory handlers-activity handlers-calendar handlers-directory
+   handlers-purge idempotency purge webhook   plugin/generator/testdata/cases/NAME. Their
+     inputs are copied: the "source" cases from ORIG/examples/proto/acme/X/v1, the others
+     from the case directory; cache/imports/cache/v1 is in cache/proto/cache because
+     kiln plugin test generates every file in proto/. Params: testSettings of
+     golden_test.go (go_module=example.com/gen/service, repository_module=
+     example.com/gen/repository, package_suffix=svc) + the case's "opts" file +
+     MFILE=example.com/test/gen for each file of the case itself (protokit's golden
+     BuildRequest passes that mapping, which is why the committed goldens import
+     "example.com/test/gen"). Result: equal to the committed goldens, see 5.
+   examples_go examples_rust examples_rust_store   buf.gen.example.yaml's options and the
+     options of TestRustExamples (lang=rust,app=acme) and TestRustStoreExamples
+     (lang=rust,app=acme,store=true,cache=true,rust_database=sqlite). examples_go has
+     layout.yaml beside it (config=testdata/examples_go/layout.yaml, run from protoc-gen-service/).
+   rustgen_streaming   plugin/rustgen/testdata/streaming, lang=rust.
+   proto2 oneofs maps wellknown nested nested_resource options_all streaming
+     new, written for this baseline. Each has NAME (handler model), NAME_store
+     (store=true) and NAME_rust (lang=rust). They have no M mapping: go_package is set.
+   resource_import[_store|_rust]   a resource (tenancy.v1.Tenant) reached through
+     imports/tenancy/v1/tenant.proto, which is importable but not generated. They were
+     captured under _imports/ and moved to testdata/ when kiln 0.4.1 gained imports/ (kiln#71),
+     so that kiln plugin test runs them as cases. diff-baseline.sh runs them.
+   _errors/NAME  the three cases of plugin/generator/testdata/errors; error holds the
+     text and exit status. Made with:
+       protoc -I STAGE/proto -I OLD/include --plugin=protoc-gen-service=BIN \
+         --service_opt=<params> --service_out=OUT bad.proto service/v1/... (all files)  2>&1; echo protoc exit=$?
+   Directories that start with "_" are not cases. No edition case exists on purpose.
+
+4. _baseline/
+   refusals.txt   inputs the old plugin cannot run; refusals/ has the two edition files.
+   strict.txt, strict.sh, strict/   what strict= does (PROTO_INCLUDE=... strict.sh BIN).
+   naming.json    naming/ (Go, own go.mod, protokit v1.4.3): for every identifier of every
+     proto under testdata (cases, _errors, strict inputs, with service.v1 and the
+     imports): the output of naming.SnakeCase, PascalGo, Pluralize, CamelFirst and
+     GoPackage. Pluralize also gets SnakeCase of every identifier. The program is removed from
+     the tree with the old plugin (P11); build it as in 8, then redo:
+       cd _baseline/naming && GOFLAGS=-mod=mod go build -o naming . && \
+       ./naming -I CASE/proto [-I CASE/imports] -I OLD/include -o one.json FILE.proto...
+     for each case dir, then merge the pairs (keep one per input, sort by input).
+
+5. Checks made when this was written
+   - the 11 cases equal plugin/generator/testdata/cases/NAME/golden/goservice below the header
+   - examples_go equals examples/generated/service; examples_rust equals
+     examples/rust/src/generated; examples_rust_store equals examples/rust-store/src/generated
+     (descriptor.bin is written by the Go test, not by the plugin, and is not covered)
+   - scripts/diff-baseline.sh BIN exits 0 on every case with the old binary, and 1 after
+     a one-byte change of a body, a removed golden file or an extra one.
+
+KILN GAPS (v0.4.0, no workaround used)
+   - kiln plugin test compiles Inputs=[NAME/proto] only (cmd/kiln/plugintest.go, compileCase):
+     there is no way to give it an import that is not generated, so the case with an
+     import that is not generated was under _imports/ and could not run under kiln plugin test
+     (fixed in kiln 0.4.1: a case may have imports/, kiln#71; the cases moved to testdata/).
+   - Params cannot hold ":" under protoc --NAME_out=PARAMS:DIR (protoc splits at the first colon),
+     which strict=ref:error needs; diff-baseline.sh uses --service_opt.
+
+6. _baseline/spec/ and _baseline/specdump/ (the model of the old plugin, P5a)
+   spec/CASE.txt   for each of the 42 cases, a canonical text dump of the Model of the old
+     plugin/spec (packages, services, methods with their kind and request fields by proto
+     name, resources, pattern segments, events, error reasons, adapters, bindings, warnings;
+     the section "repositories", which is the layout of protoc-gen-store, only for a case with
+     store=true). specdump/ (removed in P11, see 8) was the program: a protoc plugin with its own go.mod, which replaces
+     the service module with this repository, so it builds against plugin/spec, plugin/generator
+     and plugin/rustgen as they are in it (plugin/ is the old plugin, unchanged), and runs them as
+     plugin/cmd/protoc-gen-service/main.go does (the same flag set, request handling, LoadConfig
+     and protokit.RunPlugin; only the target differs: it builds spec.Build's options as the two
+     GenerateIR do, and writes the dump as spec.txt instead of rendering). Redo:
+       cd _baseline/specdump && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/specdump .
+       cd ../../.. && PROTO_INCLUDE=OLD/include _baseline/specdump/run.sh BIN/specdump OUT
+     (run.sh, from protoc-gen-service/, as built in 8, runs protoc on a dereferenced copy of each case exactly as
+     step 2 does, with --specdump_opt=params; OUT/CASE.txt are then copied to _baseline/spec/.)
+     The test internal/spectest (run by internal/spec and by the main package) builds the new
+     model under kiln for every case and compares its dump (spec.Dump): whole for a case without
+     store=true, without the section "repositories" for one with it (P4's oracle).
+
+7. P0b: shapes the baseline did not cover (store layout, entity.v1 options, cache with store)
+   Frozen the same way as 2 to 6, with the old binary of 1 (f7f270e). 10 new cases, written for this baseline, no M
+   mapping (go_package is set), no proto/service link (they use no service.v1 option). Each is about one thing:
+   entity_options_store[_rust]    entity.v1: file datasource (database, schema, provider, url); table name (table);
+                                  skip; id strategy ULID and UUID (the generated key); timestamps; an index; a column
+                                  name and a column skip; a message without a resource used as a field
+                                  (protoc-gen-store gives it a table and a foreign key).
+   layout_strip_store             layout.yaml strip_version (global), a rule with schema_depth, a rule with its own
+                                  strip_version: false, and the resource-type host with a version ("layout_strip.v1").
+   layout_destutter_store         dedupe_schema_table: the eponymous table of a schema becomes "resource", a prefixed
+                                  one loses its prefix.
+   layout_eponymous_store         dedupe_schema_table + keep_eponymous_tables: the eponymous table keeps its name.
+                                  (same protos as layout_destutter_store; only the layout differs.)
+   layout_none_store              store=true, no config= at all, no datasource option: names from the resource type
+                                  host and the package path.
+   default_names_store            the schema taken from the host of the resource type in its three forms (a domain,
+                                  a versioned name "bookstore.v1", a versioned dotted name "acme.shapes.v1beta1").
+   cache_layout_store[_rust]      store=true with cache=true (+ cache_module for Go): one cached resource (cache.v1.cache
+                                  with ttl and list) under a layout rule and an entity table name, one not cached.
+   resource_import_layout_store   a store resource reached through imports/ (tenancy/v1/tenant.proto, not generated)
+                                  that carries its own layout (entity.v1 datasource on its file, table name on the
+                                  message), next to a layout.yaml rule for the importing package.
+   There is no Rust twin of the layout cases: the old Rust generator writes no repository package name, and its
+   output for layout_strip_store is byte-identical with and without config= (checked). entity_options and cache_layout
+   have a twin: the Rust generator has store output for them, and the twin keeps the same protos (and layout.yaml).
+   Imports copied (not generated): imports/entity/v1/{annotations,column,datasource,table}.proto are the files of
+   github.com/the-protobuf-project/store v1.10.1, protobuf/entity/v1, unchanged (diff -r); the two files of
+   cache/v1 (annotations.proto, cache.proto) are in proto/ of the cache cases, because they are generated like in the
+   "cache" case, of which they are a copy (diff -r with cache/proto/cache/v1);
+   imports/tenancy/v1/tenant.proto is that of resource_import_store plus the entity.v1 options.
+   golden/       GOLDEN_FROM=capture as in 2 (the guard stays); ok = diff-baseline.sh with the old binary exits 0.
+   spec/CASE.txt   as in 6, for the 10 cases (the section "repositories" is in each).
+   naming.json   10 cases run through naming/ as in 4; only pairs were added (no pair changed: 0 lines removed).
+   store/CASE/   the output of protoc-gen-store v1.10.1 (sha256 f05aa2b2572128f6b464326f740b25f73a8e0d0c859a6577b8de7618539b3284)
+                 for each of the 28 cases with store=true: the 10 new and the 18 old (booking cache calendar directory
+                 examples_go examples_rust_store idempotency purge webhook maps_store nested_resource_store nested_store
+                 oneofs_store options_all_store proto2_store resource_import_store streaming_store wellknown_store).
+                 CASE/gorm and CASE/repository are the two targets of buf.gen.example.yaml, with its options
+                 (gorm: stores=true,converters=true,filters=true,go_module=; repository: go_module=,gorm_module=), the
+                 config= and the M mappings of the case's params; repository go_module is its repository_module (a rust
+                 case has none: example.com/gen/repository), gorm_module is the same path ending in "gorm". Redo:
+                   PROTO_INCLUDE=OLD/include testdata/_baseline/store/run.sh STORE_BIN testdata/_baseline/store [CASE...]
+                 (it runs protoc as diff-baseline.sh does and refuses to write over a CASE that has files).
+                 nested_resource_store: protoc-gen-store writes no file (a resource nested in a message is not built),
+                 so it has no directory.
+   refusals.txt  two sections added: a layout file that does not parse (plugin and store, with the exact text; inputs
+                 in refusals/layout_badyaml and refusals/layout_unknownkey) and what is not refused.
+   Found, not changed (old behaviour is the spec):
+   - entity_options_store: the datasource database "shop_db" was imported by the old plugin (f7f270e) as
+     example.com/gen/repository/shop_db/shop, while protoc-gen-store writes it to repository/shopdb/shop. FIXED in the
+     kiln plugin (layout.Dir: lowercase, no underscores, as gopkg.Dir of store v1.10.1): the goldens of this case now
+     DIFFER from the old plugin by this fix, and store/ and the plugin agree (internal/layout/agreement_test.go lists
+     no exception). Changed lines, each from "shop_db" to "shopdb":
+       entity_options_store/golden/shapes/entity_options/v1/entity_optionsv1svc/{gadgets,sprockets,widgets}.svc.go
+         line 16: "example.com/gen/repository/shop_db/shop" -> "example.com/gen/repository/shopdb/shop"
+       spec/entity_options_store.txt lines 289-292 and spec/entity_options_store_rust.txt lines 289-292 (the frozen
+         model: the repository import path; the Rust twin's golden has no line of it and did not change).
+     scripts/diff-baseline.sh with the OLD binary now reports entity_options_store as different (the three files
+     above); entity_options_store_rust stays ok. The old plugin is still the spec everywhere else.
+     The other 8 Go store cases agreed between plugin imports and store directories.
+   - resource_import_layout_store: the imported tenancy.v1 messages get tables (gorm/shop/tenancy, "tenancy.tenant_rows",
+     the table name of the import is used, its datasource database "tenants_db" is not: they land in database "shop"),
+     and the plugin's section "repositories" lists only the repository of the importing package.
+
+8. The two old-plugin tools, removed in P11 (the removal of the old plugin)
+   testdata/_baseline/naming/ and testdata/_baseline/specdump/ built against the old plugin's
+   packages (protokit, plugin/spec, plugin/generator, plugin/rustgen), which no longer exist in
+   the tree. Their outputs stay frozen here: naming.json and spec/*.txt. To rebuild them, take
+   the old plugin at f7f270e and the two directories from the last commit that had them, 4d409f6
+   (this branch, feat/on-kiln, before the removal; both are in its history), into one scratch
+   directory outside the checkout:
+       T=$(mktemp -d)
+       git -C CHECKOUT archive f7f270e | tar -x -C "$T"
+       git -C CHECKOUT archive 4d409f6 protoc-gen-service/testdata/_baseline/naming \
+           protoc-gen-service/testdata/_baseline/specdump | tar -x -C "$T"
+       cd "$T/protoc-gen-service/testdata/_baseline/specdump" && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/specdump .
+       cd "$T/protoc-gen-service/testdata/_baseline/naming"   && GOWORK=off GOFLAGS=-mod=mod go build -o BIN/naming .
+   specdump's go.mod replaces the service module with ../../../.., the tree of f7f270e at that
+   depth, which is why both go in the same tree. The old binary of 1 is built in "$T" too:
+   go build -o OLD/protoc-gen-service ./plugin/cmd/protoc-gen-service.

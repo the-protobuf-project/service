@@ -1,0 +1,51 @@
+# gazelle:ignore
+load("@protobuf//bazel:proto_descriptor_set.bzl", "proto_descriptor_set")
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_go//proto:def.bzl", "go_proto_library")
+
+# The service.v1 options. Other modules depend on this to annotate their
+# services:
+#
+#   proto_library(deps = ["@tpp_service//protobuf/service/v1:servicepbv1_proto"])
+#
+# Proto imports use paths like "service/v1/annotations.proto" relative to
+# protobuf/.
+proto_library(
+    name = "servicepbv1_proto",
+    srcs = [
+        "annotations.proto",
+        "service.proto",
+    ],
+    strip_import_prefix = "/protobuf",
+    visibility = ["//visibility:public"],
+    deps = ["@protobuf//:descriptor_proto"],
+)
+
+# The Go package of service.v1,
+# github.com/the-protobuf-project/service/plugin/pb/servicepbv1 (its
+# go_package), for Go code and for the go_proto_library of a proto that imports
+# service/v1. The same package as the protoc-gen-go output checked in at
+# plugin/pb/servicepbv1, which the go tool builds; Bazel builds it from the
+# protos. Do not link the Buf SDK of service.v1 next to it: both register the
+# service.v1 files (store#87).
+go_proto_library(
+    name = "servicepbv1_go_proto",
+    importpath = "github.com/the-protobuf-project/service/plugin/pb/servicepbv1",
+    proto = ":servicepbv1_proto",
+    visibility = ["//visibility:public"],
+)
+
+# Every file of service.v1 and its imports as one FileDescriptorSet, for tools
+# that take --descriptor_set_in.
+proto_descriptor_set(
+    name = "servicepbv1_descriptor_set",
+    visibility = ["//visibility:public"],
+    deps = [":servicepbv1_proto"],
+)
+
+# The .proto files themselves, for tests that compile protos from a directory.
+filegroup(
+    name = "servicepbv1_srcs",
+    srcs = glob(["*.proto"]),
+    visibility = ["//visibility:public"],
+)

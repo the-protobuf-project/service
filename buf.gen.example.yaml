@@ -6,8 +6,14 @@ version: v2
 # feeds, error reasons and store adapters over them.
 #
 # Run from the repository root, with protoc-gen-service built into bin/:
-#   go build -o bin/protoc-gen-service ./plugin/cmd/protoc-gen-service
+#   go build -o bin/protoc-gen-service ./protoc-gen-service
 #   PATH="$PWD/bin:$PATH" buf generate --template buf.gen.example.yaml
+# or: just examples
+#
+# protoc-gen-service is a kiln plugin: under buf it runs kiln to get the API
+# graph, so kiln must be installed (the version of .github/actions/setup-kiln;
+# https://github.com/the-protobuf-project/kiln/releases) or KILN must name it.
+# protoc-gen-store is not on kiln yet and needs no kiln.
 #
 # strategy: all on the store and service plugins: both must see every proto
 # in one invocation to agree on one database.
