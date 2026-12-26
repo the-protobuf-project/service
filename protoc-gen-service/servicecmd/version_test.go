@@ -4,6 +4,7 @@
 package servicecmd
 
 import (
+	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -37,6 +38,51 @@ func TestReleaseVersionIsCanonical(t *testing.T) {
 		if got := resolveVersion(); got != want {
 			t.Errorf("resolveVersion() with ldflags %q = %q, want %q", in, got, want)
 		}
+	}
+}
+
+// TestReleaseVersion: the version of a build as a function of what it carries.
+// Only ldflags, and a module version without VCS settings (`go install
+// MODULE@vX.Y.Z`), name a release; a build in a checkout is "dev".
+func TestReleaseVersion(t *testing.T) {
+	vcs := []debug.BuildSetting{
+		{Key: "vcs", Value: "git"},
+		{Key: "vcs.revision", Value: "60accfd75130daf61d9ab7f94e9dc1202dcbf59e"},
+		{Key: "vcs.modified", Value: "false"},
+	}
+	for _, tc := range []struct {
+		name    string
+		ldflags string
+		bi      *debug.BuildInfo
+		want    string
+	}{
+		{"ldflags", "0.9.0-rc.2", &debug.BuildInfo{Main: debug.Module{Version: "v0.9.0-rc.2"}, Settings: vcs}, "v0.9.0-rc.2"},
+		{"ldflags without build info", "0.9.0", nil, "v0.9.0"},
+		{"ldflags already prefixed", "v0.9.0", nil, "v0.9.0"},
+		{"go install", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.9.0"}}, "v0.9.0"},
+		{"go install of a pre-release", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.9.0-rc.2"}}, "v0.9.0-rc.2"},
+		{"go install of a pseudo-version", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.8.1-0.20261217152716-f7f270e7178e"}}, "dev"},
+		{"tag checkout", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.9.0-rc.1"}, Settings: vcs}, "dev"},
+		{"untagged checkout", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.8.1-0.20261217152716-f7f270e7178e"}, Settings: vcs}, "dev"},
+		{"dirty tag checkout", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.9.0-rc.1+dirty"}, Settings: vcs}, "dev"},
+		{"dirty without VCS settings", "", &debug.BuildInfo{Main: debug.Module{Version: "v0.9.0+dirty"}}, "dev"},
+		{"(devel)", "", &debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}, "dev"},
+		{"test binary or Bazel", "", &debug.BuildInfo{}, "dev"},
+		{"no build info", "", nil, "dev"},
+	} {
+		if got := releaseVersion(tc.ldflags, tc.bi); got != tc.want {
+			t.Errorf("%s: releaseVersion(%q, %+v) = %q, want %q", tc.name, tc.ldflags, tc.bi, got, tc.want)
+		}
+	}
+}
+
+// TestTestBuildIsDev: the test binary, and so every golden test that runs the
+// generator in process, stamps "dev" whatever tag the checkout is on.
+func TestTestBuildIsDev(t *testing.T) {
+	defer func(v string) { version = v }(version)
+	version = ""
+	if got := resolveVersion(); got != "dev" {
+		t.Errorf("resolveVersion() in a test = %q, want dev", got)
 	}
 }
 

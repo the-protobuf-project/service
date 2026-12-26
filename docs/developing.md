@@ -110,6 +110,13 @@ any language's templates run. A new language is done when:
   [`scripts/set-version.sh`](../scripts/set-version.sh) stamps the release
   version into `MODULE.bazel` before the tag. Users now need kiln 0.4.2 or later
   (the plugin checks it, `servicecmd/kilnversion.go`).
+- **The version in the header.** A build made in a VCS checkout is a
+  development build and says `dev`, on a release tag too: Go would stamp the
+  tag (or a pseudo-version, or `+dirty`), and the golden files, which say
+  `dev`, would then differ with the checkout. Only a release names a version:
+  goreleaser's `-ldflags "-X main.version=..."`, or a module version without
+  VCS settings (`go install MODULE/protoc-gen-service@vX.Y.Z`). The rule is
+  `releaseVersion` in `servicecmd/version.go`.
 - **The differences.** [the known differences](../README.md#differences-from-v080)
   lists what the release does differently; keep it current.
 - **kiln.** `setup-kiln`, `go.mod` and `MODULE.bazel` pin one kiln version
