@@ -228,8 +228,7 @@ The Bazel module `tpp_service` ([`MODULE.bazel`](MODULE.bazel)) gives the
 plugin, the `service.v1` protos and the rule `service_compile`
 ([`defs.bzl`](protoc-gen-service/bazel/defs.bzl)), on Bazel 8.x and 9.x.
 [`e2e/`](e2e) is the worked example. [docs/bazel.md](docs/bazel.md) says how to use it,
-including the temporary `archive_override` of `tpp_kiln.abi` and the Go 1.27 SDK a
-consumer declares. The release is v0.9.0: the release candidate tag comes first,
+including the Go 1.27 SDK note (a consumer needs only the `bazel_dep`). The release is v0.9.0: the release candidate tag comes first,
 and the Bazel registry entry of `tpp_service` 0.9.0 later.
 
 ## Differences from v0.8.0

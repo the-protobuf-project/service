@@ -7,25 +7,13 @@ proto. The BCR's presubmit builds and tests it against each release (see
 module(name = "tpp_service.e2e")
 
 bazel_dep(name = "tpp_service", version = "0.0.0")
+bazel_dep(name = "tpp_kiln.abi", version = "0.4.4")
 
 # The copy of tpp_service in this repository. The BCR's presubmit points this
 # at the release instead.
 local_path_override(
     module_name = "tpp_service",
     path = "..",
-)
-
-# TEMPORARY: tpp_kiln.abi@0.4.2 is not in the Bazel Central Registry yet
-# (https://github.com/bazelbuild/bazel-central-registry/pull/12593 is open).
-# Remove this override once that pull request merges. Overrides apply only
-# in the root module, so this module needs its own.
-# The integrity is the one in that pull request's source.json, and the sha256
-# of the release's kiln-abi-0.4.2.tar.gz.sha256.
-archive_override(
-    module_name = "tpp_kiln.abi",
-    integrity = "sha256-59Cz6QlBhOt3zLmovN6NXTE5+kZF8dXet6ZNQrV4evA=",
-    strip_prefix = "kiln-abi-0.4.2",
-    urls = ["https://github.com/the-protobuf-project/kiln/releases/download/v0.4.2/kiln-abi-0.4.2.tar.gz"],
 )
 
 bazel_dep(name = "rules_go", version = "0.66.0")

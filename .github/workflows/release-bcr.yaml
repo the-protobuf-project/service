@@ -7,9 +7,7 @@ name: Release (BCR)
 # tpp_service to the Bazel Central Registry: a pull request from a fork of
 # bazelbuild/bazel-central-registry, made with the BCR_PUBLISH_TOKEN secret (a
 # classic token of walle's machine account with repo and workflow scopes). The
-# job is skipped until that secret is set. tpp_kiln.abi must be in the BCR
-# first (see the TEMPORARY archive_override in MODULE.bazel): the presubmit of
-# tpp_service cannot pass before.
+# job is skipped until that secret is set.
 on:
   workflow_call:
     secrets:

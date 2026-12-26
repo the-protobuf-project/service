@@ -61,18 +61,11 @@ Bazel 8.x and 9.x.
 
 ```starlark
 bazel_dep(name = "tpp_service", version = "0.9.0")  # once the registry entry is published
-
-# Also needed, see below: the temporary tpp_kiln.abi override, and the Go SDK rule.
 ```
 
-Two things the module needs today:
+That one line is all a consumer needs: `tpp_kiln.abi` (0.4.4) is in the Bazel
+Central Registry, so Bazel finds it through `tpp_service`, with no override.
 
-- **A TEMPORARY `archive_override` of `tpp_kiln.abi` 0.4.2.** That module is not
-  in the registry yet (bazelbuild/bazel-central-registry#12593 is open). An
-  override applies only in the root module, so the module that depends on
-  `tpp_service` needs the same one until the pull request merges: copy it from
-  [`e2e/MODULE.bazel`](../e2e/MODULE.bazel). The same holds for the BCR
-  presubmit of `tpp_service` itself, which cannot pass before then.
 - **The Go SDK: nothing, unless you declare one.** The plugin needs Go 1.27, and
   `tpp_kiln.abi` 0.4.2 declares a Go 1.27 SDK of its own
   (the-protobuf-project/kiln#79), but rules_go's default (1.26) is registered
