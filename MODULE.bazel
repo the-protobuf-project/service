@@ -1,7 +1,7 @@
 module(
     name = "tpp_service",
     # Stamped before the release tag by scripts/set-version.sh.
-    version = "0.0.0",
+    version = "0.9.0-rc.1",
 )
 
 # tpp_service: protoc-gen-service, the kiln plugin that turns AIP resources
