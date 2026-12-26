@@ -19,6 +19,10 @@ if [[ "$TAG" != v* || ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$
   exit 1
 fi
 REPO="${GITHUB_REPOSITORY:-the-protobuf-project/service}"
+# A pre-release (v1.2.3-rc.1) is on GitHub and the BSR only: the cask and the
+# Bazel Central Registry entry come with the release (release.yaml).
+PRERELEASE=false
+if [[ "$VERSION" == *-* ]]; then PRERELEASE=true; fi
 PREFIX="tpp_service-$VERSION"
 ARCHIVE="$PREFIX.tar.gz"
 
@@ -55,12 +59,18 @@ it.
 
 ### Install
 
+EOF
+if ! $PRERELEASE; then
+  cat <<'EOF'
 Homebrew (installs kiln as well):
 
-\`\`\`sh
+```sh
 brew install the-protobuf-project/tap/protoc-gen-service
-\`\`\`
+```
 
+EOF
+fi
+cat <<EOF
 Go:
 
 \`\`\`sh
@@ -92,11 +102,23 @@ The service.v1 options are on the Buf Schema Registry as
 
 ### Bazel
 
+EOF
+if $PRERELEASE; then
+  cat <<'EOF'
+This is a pre-release: `tpp_service` is not on the Bazel Central Registry
+yet. The source archive attached below is the module; use it with an
+`archive_override`.
+EOF
+else
+  cat <<EOF
 \`tpp_service\` on the Bazel Central Registry:
 
 \`\`\`starlark
 bazel_dep(name = "tpp_service", version = "$VERSION")
 \`\`\`
+EOF
+fi
+cat <<EOF
 
 | Target | What it is |
 | - | - |
