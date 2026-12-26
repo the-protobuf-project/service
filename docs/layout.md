@@ -6,6 +6,12 @@ as the store did. This plugin does not import the store: it derives the names
 itself, from kiln's API graph, in
 [`protoc-gen-service/internal/layout`](../protoc-gen-service/internal/layout).
 
+<p align="center">
+  <img src="assets/store-names.svg" alt="The store's names are derived in internal/layout from kiln's API graph, the entity.v1 options and the config file, and agree with protoc-gen-store's." width="900">
+</p>
+
+The figure shows what the layout reads, and the store output it must agree with.
+
 ## What agrees with the store, and how that is checked
 
 The target is protoc-gen-store v1.10.1.

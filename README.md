@@ -33,6 +33,12 @@ protoc-gen-service is a [kiln](https://github.com/the-protobuf-project/kiln)
 plugin (`abi/go` v0.4.4; Go 1.27 to build it). It is also an ordinary protoc
 plugin, so kiln, `protoc` and `buf` all run it, and they write the same files.
 
+<p align="center">
+  <img src="docs/assets/plugin-run.svg" alt="protoc-gen-service gets kiln's API graph and facts with the request when kiln runs it, and by running kiln itself when protoc or buf does." width="900">
+</p>
+
+The figure shows the three callers of the plugin and where kiln's graph and facts come from in each.
+
 **kiln 0.4.2 or newer must be installed in all three cases**, on `PATH` or named
 by the `KILN` environment variable. Under kiln the API graph and the facts come
 with the request; under protoc and buf the plugin runs kiln to get them. Without
@@ -172,6 +178,12 @@ repositories. `cache=true` (with `store=true`) also wires
 | Needs | Go: `go_module`; Rust: nothing more | protoc-gen-store's repository output; Go: `repository_module`; Rust: `rust_repository_module` |
 | Feeds, store adapters | not generated (a warning names them) | generated |
 | Go `app=` | refused: the Go shell builds over the repositories | generated |
+
+<p align="center">
+  <img src="docs/assets/two-models.svg" alt="Every call runs the generated checks and hooks, then reaches a handler you register by default, or protoc-gen-store's repositories with store=true." width="900">
+</p>
+
+The figure shows where the two models differ: what answers a call after the generated checks and hooks.
 
 
 ## The standard methods
