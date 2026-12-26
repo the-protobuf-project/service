@@ -35,11 +35,13 @@ fi
 
 # What the module needs, as it is at the tag, and nothing else: go.mod and
 # go.sum (go_deps reads them), the protos, the plugin with the templates it
-# embeds (internal/gotemplates) and e2e. Not the old plugin (plugin/), not the
-# examples. git archive leaves out what is not committed.
+# embeds (internal/gotemplates), e2e, and plugin.yaml with plugin_test.go (the
+# root BUILD.bazel's service_test names both, so without them `bazel build //...`
+# in the archive fails). Not the old plugin (plugin/), not the examples. git
+# archive leaves out what is not committed.
 git archive --format=tar --prefix="$PREFIX/" HEAD -- \
   MODULE.bazel REPO.bazel BUILD.bazel .bazelignore .bazelrc .bazelversion \
-  go.mod go.sum doc.go LICENSE NOTICE protobuf/service internal/gotemplates \
+  go.mod go.sum doc.go plugin.yaml plugin_test.go LICENSE NOTICE protobuf/service internal/gotemplates \
   protoc-gen-service e2e \
   | gzip -n > "$ARCHIVE"
 sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
