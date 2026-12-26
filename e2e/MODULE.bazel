@@ -28,9 +28,8 @@ go_deps.module(
 )
 use_repo(go_deps, "org_golang_google_protobuf")
 
-# Optional here (tpp_service declares the same SDK, not as a dev dependency).
-# tpp_kiln.abi 0.4.2 declares its own Go 1.27 SDK (kiln#79), but rules_go's
-# older default is registered before it when rules_go comes earlier in the
-# module order, so a consumer that lists rules_go still needs a 1.27 SDK.
+# Needed here: this module lists rules_go itself, and then rules_go's default
+# SDK (older than Go 1.27) wins over the SDKs of tpp_service and tpp_kiln.abi
+# (measured with tpp_kiln.abi 0.4.4 on Bazel 8.x and 9.x).
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.5")

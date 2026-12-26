@@ -66,17 +66,17 @@ bazel_dep(name = "tpp_service", version = "0.9.0")  # once the registry entry is
 That one line is all a consumer needs: `tpp_kiln.abi` (0.4.4) is in the Bazel
 Central Registry, so Bazel finds it through `tpp_service`, with no override.
 
-- **The Go SDK: nothing, unless you declare one.** The plugin needs Go 1.27, and
-  `tpp_kiln.abi` 0.4.2 declares a Go 1.27 SDK of its own
-  (the-protobuf-project/kiln#79), but rules_go's default (1.26) is registered
-  before it whenever rules_go comes earlier in the module order, so that SDK
-  alone does not help a module that depends on `tpp_service` or lists
-  `rules_go` itself (measured on Bazel 8.x and 9.x: `encoding/json/v2` not
-  found). `tpp_service` registers 1.27.5 itself (not as
-  a dev dependency), so a module whose `MODULE.bazel` has only the
-  `bazel_dep` above, and declares no Go SDK, builds on Bazel 8.x and 9.x. A
-  module that declares its own SDK must make it 1.27 or newer: it is
-  registered first and wins.
+- **The Go SDK: nothing, unless you list `rules_go` yourself.** The plugin needs
+  Go 1.27. `tpp_service` registers a 1.27.5 SDK (not as a dev dependency), so a
+  module whose `MODULE.bazel` has only the `bazel_dep` above builds the plugin
+  and `@tpp_kiln.abi//go/...` on Bazel 8.x and 9.x. Without that line it does
+  not: rules_go's default SDK (1.26) is used and `encoding/json/jsontext` is not
+  found, although `tpp_kiln.abi` declares a Go 1.27 SDK itself (measured with
+  0.4.4). A module that also lists `rules_go` before `tpp_service` gets
+  rules_go's default SDK in both cases, so it must declare its own Go 1.27 or
+  newer SDK, as [`e2e/MODULE.bazel`](../e2e/MODULE.bazel) does:
+  `go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")` and
+  `go_sdk.download(version = "1.27.5")`.
 
 A machine with the Android SDK activates
 `android_sdk_repository_extension`, which breaks toolchain resolution on

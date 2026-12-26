@@ -45,14 +45,14 @@ use_repo(
 # The plugin needs Go 1.27 (go.mod, and tpp_kiln.abi imports encoding/json/v2),
 # which is newer than the SDK rules_go picks by default. Not a dev dependency,
 # so a module that depends on tpp_service builds the plugin without declaring
-# an SDK. If that module declares its own SDK, its SDK is registered first and
-# wins; the plugin then builds only if that SDK is Go 1.27 or newer.
-# Still needed with tpp_kiln.abi 0.4.2, which declares a Go 1.27 SDK itself
-# (kiln#79): that SDK is registered after rules_go's default (1.26) whenever
-# rules_go comes earlier in the module order, as it does here (rules_go is
-# declared above tpp_kiln.abi) and in a consumer that lists rules_go itself.
-# Measured: without this line a consumer of tpp_service fails to compile
-# @tpp_kiln.abi//go/plugin (encoding/json/v2) on Bazel 8.x and 9.x.
+# an SDK. Measured with tpp_kiln.abi 0.4.4 from the registry (Bazel 8.x and
+# 9.x, a consumer whose MODULE.bazel has only bazel_dep(tpp_service)): with this
+# line the plugin and @tpp_kiln.abi//go/... build; without it they fail to
+# compile (encoding/json/jsontext not found, rules_go's default SDK is used,
+# although tpp_kiln.abi declares a Go 1.27 SDK, kiln#87 not fixed for that
+# consumer). A consumer that lists rules_go itself before tpp_service fails
+# with or without this line unless it declares its own Go 1.27 SDK (as
+# e2e/MODULE.bazel does).
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.5")
 
