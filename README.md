@@ -180,10 +180,10 @@ repositories. `cache=true` (with `store=true`) also wires
 | Go `app=` | refused: the Go shell builds over the repositories | generated |
 
 <p align="center">
-  <img src="docs/assets/two-models.svg" alt="Every call runs the generated checks and hooks, then reaches a handler you register by default, or protoc-gen-store's repositories with store=true." width="900">
+  <img src="docs/assets/two-models.svg" alt="A standard method runs the generated checks and your hooks, and is answered by a handler you register by default, or by protoc-gen-store's repositories with store=true." width="900">
 </p>
 
-The figure shows where the two models differ: what answers a call after the generated checks and hooks.
+The figure shows where the two models differ: what answers a standard method after the generated checks and hooks. A custom method skips both and goes straight to your code.
 
 
 ## The standard methods
