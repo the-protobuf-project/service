@@ -339,6 +339,12 @@ methods stay yours. Run protoc-gen-store beside this plugin (and
 
 Both examples are built and tested in CI.
 
+<p align="center">
+  <img src="assets/examples-plugins.svg" alt="One buf generate over examples/proto runs the Go, MCP, store and service plugins; the service output imports the repositories, which import the GORM models." width="900">
+</p>
+
+The figure shows the Go example's run, [`buf.gen.example.yaml`](../buf.gen.example.yaml): which plugin writes which directory.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

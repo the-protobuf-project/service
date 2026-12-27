@@ -21,6 +21,12 @@ release's `SHA256SUMS`). The plugin helpers come from the registry module
 `service_compile` runs protoc with the plugin on the direct sources of a
 `proto_library` as a build action, and declares the files the plugin writes.
 
+<p align="center">
+  <img src="assets/service-compile.svg" alt="service_compile runs protoc with the plugin on a proto_library as one build action; the plugin runs the pinned kiln, and the action declares the files in outs." width="900">
+</p>
+
+The figure shows the one action of `service_compile`, and that kiln runs inside it.
+
 | Attribute | |
 |---|---|
 | `proto` | the `proto_library` (required) |

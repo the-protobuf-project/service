@@ -180,10 +180,10 @@ repositories. `cache=true` (with `store=true`) also wires
 | Go `app=` | refused: the Go shell builds over the repositories | generated |
 
 <p align="center">
-  <img src="docs/assets/two-models.svg" alt="Every call runs the generated checks and hooks, then reaches a handler you register by default, or protoc-gen-store's repositories with store=true." width="900">
+  <img src="docs/assets/two-models.svg" alt="A standard method runs the generated checks and your hooks, and is answered by a handler you register by default, or by protoc-gen-store's repositories with store=true." width="900">
 </p>
 
-The figure shows where the two models differ: what answers a call after the generated checks and hooks.
+The figure shows where the two models differ: what answers a standard method after the generated checks and hooks. A custom method skips both and goes straight to your code.
 
 
 ## The standard methods
@@ -198,6 +198,12 @@ Around every standard method's handler, in every language, the server runs:
 | Update | the name and `update_mask`; with the stored record (read through the service's own Get handler) its etag, the merge, IMMUTABLE and REQUIRED fields; `allow_missing`; `Validate`, `BeforeUpdate`; `validate_only`; `AfterUpdate`. The handler receives the record to write and the canonical mask, carrying the request's etag |
 | Delete, Undelete | the name; with the stored record its etag and deleted state; `allow_missing`, `force`, `validate_only`; the before/after hooks |
 | Custom (unary or streaming) | nothing: straight to its handler |
+
+<p align="center">
+  <img src="docs/assets/create-path.svg" alt="A Create call passes the generated checks and your hooks in a fixed order before its handler writes, and AfterCreate after it." width="900">
+</p>
+
+The figure shows the order of one row of the table, Create; a step applies when the request has its field or the resource has a parent.
 
 An Update handler receives the merged record carrying the caller's etag and
 the canonical mask; handlers that write enforce the etag in the write. The
