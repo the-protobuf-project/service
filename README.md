@@ -199,6 +199,12 @@ Around every standard method's handler, in every language, the server runs:
 | Delete, Undelete | the name; with the stored record its etag and deleted state; `allow_missing`, `force`, `validate_only`; the before/after hooks |
 | Custom (unary or streaming) | nothing: straight to its handler |
 
+<p align="center">
+  <img src="docs/assets/create-path.svg" alt="A Create call passes the generated checks and your hooks in a fixed order before its handler writes, and AfterCreate after it." width="900">
+</p>
+
+The figure shows the order of one row of the table, Create; a step applies when the request has its field or the resource has a parent.
+
 An Update handler receives the merged record carrying the caller's etag and
 the canonical mask; handlers that write enforce the etag in the write. The
 standard outcomes are returned as errors (Go: `servicex.ErrNotFound`,

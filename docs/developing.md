@@ -83,6 +83,12 @@ servers, feeds and adapters on PostgreSQL
 runtime-go's `main`. The Rust examples build and test with Cargo
 (`just rust-examples`). CI is in [`.github/workflows/`](../.github/workflows).
 
+<p align="center">
+  <img src="assets/acme-tables.svg" alt="The ten tables protoc-gen-store generates for the acme examples, in five schemas, with an arrow from each foreign key to the table it references." width="900">
+</p>
+
+The figure shows the database of the Go examples; protoc-gen-store writes the same relations, with their columns, into [`examples/generated/gorm/acme/README.md`](../examples/generated/gorm/acme/README.md).
+
 ## Adding a language
 
 A language renders the same model: which methods are standard, the checks and
