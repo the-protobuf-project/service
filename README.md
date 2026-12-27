@@ -1,4 +1,13 @@
-# protoc-gen-service
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="protoc-gen-service" width="140">
+</p>
+
+<h1 align="center">protoc-gen-service</h1>
+
+<p align="center">
+  Generates the AIP standard-method service layer for gRPC, in Go and Rust.<br>
+  A server that runs each method's checks, and a hooks interface for the business logic around them.
+</p>
 
 `protoc-gen-service` generates the AIP standard-method service layer that
 services otherwise write by hand, in **Go** and **Rust**: a server per gRPC
